@@ -1,5 +1,6 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
 $fields[] = array(
     'id' => 'api_description',
     'section' => 'api',

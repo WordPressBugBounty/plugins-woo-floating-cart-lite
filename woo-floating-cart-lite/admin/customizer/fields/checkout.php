@@ -1,12 +1,7 @@
 <?php
 
-$fields[] = array(
-    'id'      => 'checkout_features',
-    'section' => 'checkout',
-    'type'    => 'xt-premium',
-    'default' => array(
-        'type'  => 'image',
-        'value' => $this->core->plugin_url() . 'admin/customizer/assets/images/checkout.png',
-        'link'  => $this->core->plugin_upgrade_url(),
-    ),
-);
+defined( 'ABSPATH' ) || exit;
+// Pro fields: includes/pro/ is only in Pro builds.
+if ( is_readable( $this->core->plugin_path( 'includes/pro/customizer-fields', 'checkout.php' ) ) ) {
+	require $this->core->plugin_path( 'includes/pro/customizer-fields', 'checkout.php' );
+}

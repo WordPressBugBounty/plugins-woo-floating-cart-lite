@@ -78,9 +78,10 @@ if ( ! class_exists( 'XTFW_Review_Notice' ) ) {
             // Add Ajax Events
             add_filter($this->core->plugin_prefix('ajax_add_events'), array($this, 'ajax_add_events'), 1);
 
-            // Append Inline Script, 1 time only for all plugins
+            // The click handler, attached once for all plugins. The `xtfw_admin_inline_scripts` filter it
+            // used to join was removed in 2.5.19, which left the notice's buttons doing nothing.
             if(!did_action('xtfw_review_scripts_appended')) {
-                add_action('xtfw_admin_inline_scripts', array($this, 'append_inline_script'), 1);
+                add_action('admin_enqueue_scripts', array($this, 'enqueue_inline_script'), 20);
                 do_action('xtfw_review_scripts_appended');
             }
 
@@ -204,60 +205,109 @@ if ( ! class_exists( 'XTFW_Review_Notice' ) ) {
 
         public function add_review_notice() {
 
-            $message = xtfw_ob_get_clean(function() {
+            $current_user = wp_get_current_user();
+            $first_name = ucfirst(strtolower(!empty($current_user->user_firstname) ? $current_user->user_firstname : $current_user->display_name));
 
-                $current_user = wp_get_current_user();
-                $first_name = ucfirst(strtolower(!empty($current_user->user_firstname) ? $current_user->user_firstname : $current_user->display_name));
+            $time_passed = $this->get_readable_days_passed();
+            $action = $this->core->ajax()->get_ajax_action('plugin_rate_action');
 
-                $time_passed = $this->get_readable_days_passed();
-                $action = $this->core->ajax()->get_ajax_action('plugin_rate_action');
+            $message = array(
+                'id'            => 'review-' . $this->core->plugin_slug(),
+                'label'         => '', // The sentence names the plugin.
+                'text'          => sprintf(
+                    /* translators: 1: user's first name, 2: plugin name, 3: time since installation. */
+                    esc_html__( 'Hey %1$s, you have been using %2$s for %3$s. Would you leave it a quick review on WordPress.org? It helps other store owners find it.', 'xt-framework' ),
+                    esc_html( $first_name ),
+                    '<strong>' . esc_html( $this->core->plugin_menu_name() ) . '</strong>',
+                    esc_html( $time_passed )
+                ),
+                // The click handler reads the Ajax action and nonce from the actions row.
+                'actions_attrs' => array(
+                    'data-action' => $action,
+                    'data-nonce'  => wp_create_nonce( $this->core->plugin_short_prefix('wp_rate_action_nonce') ),
+                ),
+                'actions'       => array(
+                    array(
+                        'label'   => __( 'Leave a review', 'xt-framework' ),
+                        'url'     => $this->review_url,
+                        'target'  => '_blank',
+                        'primary' => true,
+                        'attrs'   => array( 'data-rate-action' => 'done-rating' ),
+                    ),
+                    array(
+                        'label' => __( 'Maybe later', 'xt-framework' ),
+                        'url'   => '#',
+                        'attrs' => array( 'data-rate-action' => 'not-enough' ),
+                    ),
+                    array(
+                        'label' => __( 'I already did', 'xt-framework' ),
+                        'url'   => '#',
+                        'link'  => true,
+                        'attrs' => array( 'data-rate-action' => 'done-rating' ),
+                    ),
+                    array(
+                        'label'  => __( 'I need help first', 'xt-framework' ),
+                        'url'    => 'https://xplodedthemes.com/support/',
+                        'link'   => true,
+                        'target' => '_blank',
+                    ),
+                ),
+                'note'          => esc_html__( 'Georges, XplodedThemes', 'xt-framework' ),
+                // Closing it is "Maybe later".
+                'dismissible'   => true,
+                'dismiss_label' => __( 'Maybe later', 'xt-framework' ),
+                'dismiss_attrs' => array( 'data-rate-action' => 'not-enough' ),
+            );
 
-                /* translators: 1: user's first name, 2: plugin name, 3: time since installation. */
-                echo wp_kses_post( sprintf( __( 'Hey %1$s, I noticed you\'ve been using %2$s for the past %3$s – that’s awesome!', 'xt-framework' ), esc_html( $first_name ), '<strong>' . esc_html( $this->core->plugin_menu_name() ) . '</strong>', '<strong>' . esc_html( $time_passed ) . '</strong>' ) );
-                echo '&nbsp;';
-                /* translators: 1: opening strong tag, 2: closing strong tag. */
-                echo wp_kses_post( sprintf( __( 'Could you please do me a %1$sBIG favor%2$s and %1$sleave a review%2$s on WordPress.org? Just to %1$s help us%2$s spread the word and boost our motivation. Many thanks!', 'xt-framework' ), '<strong>', '</strong>' ) );
-                ?>
-                <br><em>~ Georges H</em>
-                <br><br>
-                <span data-action="<?php echo esc_attr($action);?>" data-nonce="<?php echo esc_attr( wp_create_nonce( $this->core->plugin_short_prefix('wp_rate_action_nonce') ) ); ?>">
-                    <span><span class="dashicons dashicons-thumbs-up"></span> <a target="_blank" href="<?php echo esc_url($this->review_url);?>"><?php echo esc_html__( 'Ok, you deserve it', 'xt-framework' ) ?></a></span>
-                    <span><span class="dashicons dashicons-thumbs-down"></span> <a data-rate-action="not-enough" href="#"><?php echo esc_html__( 'Nope, maybe later', 'xt-framework' ) ?></a></span>
-                    <span><span class="dashicons dashicons-yes"></span> <a data-rate-action="done-rating" href="#"><?php echo esc_html__( 'I already did', 'xt-framework' ) ?></a></span>
-                    <span><span class="dashicons dashicons-sos"></span> <a target="_blank" href="https://xplodedthemes.com/support/"><?php echo esc_html__( 'Help me first', 'xt-framework' ) ?></a></span>
-                </span>
-                <?php
-            });
+            $this->core->plugin_notices()->add_info_message($message, array('xtfw-wp-rate-notice'), false); // Queued on every request: no redirect parameter.
+        }
 
-            $this->core->plugin_notices()->add_success_message($message, array('xtfw-wp-rate-notice'));
+        /**
+         * Print the click handler with the framework's admin inline script, only while a review
+         * notice is queued.
+         */
+        public function enqueue_inline_script() {
+
+            if ( ! self::$active_notice ) {
+                return;
+            }
+
+            if ( ! wp_script_is( 'xtfw-inline', 'registered' ) ) {
+                wp_register_script( 'xtfw-inline', false, array( 'jquery' ), defined( 'XTFW_VERSION' ) ? XTFW_VERSION : false, false );
+            }
+
+            wp_add_inline_script( 'xtfw-inline', $this->append_inline_script( '' ) );
+            wp_enqueue_script( 'xtfw-inline' );
         }
 
         public function append_inline_script($scripts) {
 
+            // Delegated: the notice may be moved (Framework 3 admin apps) or printed after this runs.
+            // A rate link that opens a page (the review link) keeps its default and still dismisses.
             $scripts .= '
                 (function( $ ) {
-                    $(function() {
-                        var container = $(".xtfw-wp-rate-notice");
-                        if (container.length) {
-                            container.find("a[data-rate-action]").on("click", function(evt) {
-                            
-                                var rateAction = $(this).attr("data-rate-action");
-                         
-                                container.slideUp(function() {
-                                    $(this).remove();
-                                });
-                                
-                                evt.preventDefault();     
-                                                       
-                                $.post(ajaxurl, { 
-                                    action: container.find("[data-action]").attr("data-action"),
-                                    rate_action: rateAction,
-                                    _nonce: container.find("[data-nonce]").attr("data-nonce")
-                                }).fail(function(error) { 
-                                   console.log(error); 
-                                });
-                            });
+                    $(document).on("click", ".xtfw-wp-rate-notice [data-rate-action]", function(evt) {
+
+                        var link = $(this);
+                        var container = link.closest(".xtfw-wp-rate-notice");
+                        var data = container.find("[data-action]");
+
+                        if ("_blank" !== link.attr("target")) {
+                            evt.preventDefault();
                         }
+                        evt.stopImmediatePropagation(); // The generic dismiss handler would only hide it.
+
+                        container.slideUp(function() {
+                            $(this).remove();
+                        });
+
+                        $.post(window.ajaxurl, {
+                            action: data.attr("data-action"),
+                            rate_action: link.attr("data-rate-action"),
+                            _nonce: data.attr("data-nonce")
+                        }).fail(function(error) {
+                            window.console && console.log(error);
+                        });
                     });
                 })( jQuery );
             ';

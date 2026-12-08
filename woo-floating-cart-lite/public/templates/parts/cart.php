@@ -13,7 +13,7 @@
  * @see         https://docs.xplodedthemes.com/article/127-template-structure
  * @author 		XplodedThemes
  * @package     XT_Woo_Floating_Cart/Templates
- * @version     2.1.2
+ * @version     2.1.3
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 ?>
 
-<div class="xt_woofc-inner">
+<div class="xt_woofc-inner" role="dialog" aria-label="<?php echo esc_attr__( 'Cart', 'woo-floating-cart' ); ?>">
 
     <div class="xt_woofc-wrapper">
     <?php

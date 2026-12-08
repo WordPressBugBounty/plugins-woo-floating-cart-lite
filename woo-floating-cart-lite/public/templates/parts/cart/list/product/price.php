@@ -28,5 +28,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 
 <span class="xt_woofc-price amount">
-	<?php echo xt_woofc_item_price( $product, $cart_item, $cart_item_key ); ?>
+	<?php echo wp_kses_post( xt_woofc_item_price( $product, $cart_item, $cart_item_key ) ); ?>
 </span>

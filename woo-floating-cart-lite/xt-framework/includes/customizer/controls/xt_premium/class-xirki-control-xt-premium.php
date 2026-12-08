@@ -92,11 +92,11 @@ if ( ! class_exists( 'Xirki_Control_Xt_Premium' ) && class_exists( 'Xirki_Contro
 		public function render_content() {
 
             if(empty($this->label)) {
-                $this->label = esc_html('Premium Features', 'xt-framework');
+                $this->label = esc_html__( 'Premium Features', 'xt-framework' );
             }
 
             if(empty($this->description)) {
-                $this->description = esc_html('Activate or Upgrade your License to Unlock!', 'xt-framework');
+                $this->description = esc_html__( 'Available in the Pro version.', 'xt-framework' );
             }
 
             if(empty($this->alt)) {

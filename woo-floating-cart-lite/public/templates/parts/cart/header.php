@@ -25,26 +25,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
     <span class="xt_woofc-header-left">
         <span class="xt_woofc-title">
-            <?php echo apply_filters( 'xt_woofc_lang_header_title', esc_html__( 'Cart', 'woo-floating-cart' ) ); ?>
+            <?php echo wp_kses_post( apply_filters( 'xt_woofc_lang_header_title', esc_html__( 'Cart', 'woo-floating-cart' ) ) ); ?>
         </span>
     </span>
 
     <span class="xt_woofc-header-right">
         <span class="xt_woofc-notice xt_woofc-notice-na"></span>
 
-        <?php if ( xt_woofc_option_bool( 'enable_coupon_form', false ) ) : ?>
-        <span class="xt_woofc-coupon xt_woofc-visible">
-            <a class="xt_woofc-show-coupon" href="#"><?php echo apply_filters( 'xt_woofc_lang_header_have_coupon', esc_html__( 'Have a coupon ?', 'woo-floating-cart' ) ); ?></a>
-        </span>
-        <?php endif; ?>
-
-        <?php if( xt_woofc_option_bool('cart_header_clear_enabled', false)) : ?>
-            <span title="<?php echo esc_attr__('Clear Cart', 'woo-floating-cart');?>" class="<?php echo esc_attr(xt_woofc_header_clear_icon_class()); ?>"></span>
-        <?php endif; ?>
-
-        <?php if( xt_woofc_option_bool('cart_header_close_enabled', false)) : ?>
-        <span title="<?php echo esc_attr__('Close Cart', 'woo-floating-cart');?>" class="<?php echo esc_attr(xt_woofc_header_close_icon_class()); ?>"></span>
-        <?php endif; ?>
+        <?php do_action( 'xt_woofc_header_actions' ); ?>
     </span>
 
 </div>

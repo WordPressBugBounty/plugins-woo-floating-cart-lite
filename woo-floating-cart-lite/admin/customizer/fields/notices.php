@@ -1,4 +1,6 @@
 <?php
+
+defined( 'ABSPATH' ) || exit;
 $fields[] = array(
     'id'          => 'override_woo_notices',
     'section'     => 'notices',

@@ -1,5 +1,6 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
 $fields[] = array(
 	'id' => 'cart_zindex_desktop',
 	'section'   => 'visibility',

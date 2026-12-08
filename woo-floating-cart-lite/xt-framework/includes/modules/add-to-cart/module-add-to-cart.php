@@ -111,8 +111,11 @@ if ( ! class_exists( 'XTFW_Module_Add_To_Cart' ) ) {
             $xt_woofc = $this->core->get_instance('xt-woo-floating-cart');
 
             $overrideSpinner = $customizer->get_option_bool('override_spinner', false);
-            $spinnerIcon = $customizer->get_option('spinner_icon', 'xt_icon-spinner');
+            // A saved empty icon (some imported sites carry one) would leave the button blank while it adds.
+            $spinnerIcon = $customizer->get_option('spinner_icon', 'xt_icon-spinner2');
+            $spinnerIcon = ! empty( $spinnerIcon ) ? $spinnerIcon : 'xt_icon-spinner2';
             $checkmarkIcon = $customizer->get_option('checkmark_icon', 'xt_icon-checkmark');
+            $checkmarkIcon = ! empty( $checkmarkIcon ) ? $checkmarkIcon : 'xt_icon-checkmark';
             $ajaxAddToCart = $customizer->get_option_bool('ajax_add_to_cart', true);
             $ajaxSinglePageAddToCart = $customizer->get_option_bool('single_ajax_add_to_cart', true);
             $singleRefreshFragments = $customizer->get_option_bool('single_refresh_fragments', true);
@@ -391,6 +394,58 @@ if ( ! class_exists( 'XTFW_Module_Add_To_Cart' ) ) {
             if(($enable || $this->customizer()->get_option_bool('show_archive_add_to_cart_button', false)) && (!has_action('woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart') && !$disable_for_theme)) {
                 add_action('woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 20);
             }
+
+            // Block product grids: the same "force" adds a Product Button to Product Templates
+            // that have none.
+            if(($enable || $this->customizer()->get_option_bool('show_archive_add_to_cart_button', false)) && !$disable_for_theme) {
+                add_filter('render_block_data', array($this, 'maybe_add_block_loop_add_to_cart'), 10, 1);
+            }
+        }
+
+        /**
+         * Append a Product Button block to a Product Template that has none.
+         *
+         * @param array $parsed_block Parsed block.
+         * @return array
+         */
+        public function maybe_add_block_loop_add_to_cart($parsed_block) {
+
+            if (empty($parsed_block['blockName']) || 'woocommerce/product-template' !== $parsed_block['blockName']) {
+                return $parsed_block;
+            }
+
+            if ($this->has_inner_block($parsed_block, 'woocommerce/product-button')) {
+                return $parsed_block;
+            }
+
+            $button = array(
+                'blockName'    => 'woocommerce/product-button',
+                'attrs'        => array('isDescendentOfQueryLoop' => true, 'textAlign' => 'center'),
+                'innerBlocks'  => array(),
+                'innerHTML'    => '',
+                'innerContent' => array(),
+            );
+
+            $parsed_block['innerBlocks'][]  = $button;
+            $parsed_block['innerContent'][] = null;
+
+            return $parsed_block;
+        }
+
+        /**
+         * @param array  $block Parsed block.
+         * @param string $name  Block name.
+         * @return bool
+         */
+        protected function has_inner_block($block, $name) {
+
+            foreach (!empty($block['innerBlocks']) ? $block['innerBlocks'] : array() as $inner) {
+                if ((isset($inner['blockName']) && $inner['blockName'] === $name) || $this->has_inner_block($inner, $name)) {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 

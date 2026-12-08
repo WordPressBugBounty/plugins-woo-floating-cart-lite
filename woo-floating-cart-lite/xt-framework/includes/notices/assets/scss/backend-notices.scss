@@ -1,55 +1,216 @@
-.xt-framework-notice{
+// XT admin notice: a plain WordPress notice. WordPress draws the box, the coloured left border (the
+// tone), the buttons (.button, .button-primary), the links and the dismiss button. This file only
+// places the plugin's icon (40px, left) and spaces the actions row like WordPress' own notices.
+// Freemius' notices of XT plugins get the same icon (admin-notices.js adds it) and the native box.
 
-  line-height: initial!important;
-  display: flex;
-  align-items: center;
-  position: relative;
-  flex:1;
+.notice.xtfw-n--icon {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
 
-  p{
-    display: flex;
-    flex:1;
-    align-items: center;
-    text-align: left;
+.notice.xtfw-n--icon > .xtfw-n-icon {
+	flex: none;
+	width: 40px;
+	height: 40px;
+	margin: 10px 0;
+	border-radius: 8px;
+	object-fit: cover;
+}
 
-    @media screen and (max-width: 400px) {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
+.xtfw-n-body {
+	flex: 1 1 auto;
+	min-width: 0;
+}
 
-  .button,
-  .button-primary{
-    line-height: 25px;
-    min-height: 25px;
-  }
+.notice.xtfw-n .xtfw-n-text {
+	max-width: 80ch;
+}
 
-  .wp-core-ui &.is-dismissible {
-    padding-right: 0;
-  }
+// Buttons and text links on one row, like WordPress' update and setup notices.
+.notice.xtfw-n .xtfw-n-acts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
 
-  .notice-dismiss{
-    position: initial;
-    box-shadow: none;
-    outline: none;
-    padding: 0 10px;
-  }
+	.button {
+		margin: 0;
+	}
 
-  @media screen and (max-width: 400px) {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+	.xtfw-n-link[aria-disabled="true"] {
+		pointer-events: none;
+		opacity: 0.6;
+	}
+}
 
-  .xt-framework-notice-col-full,
-  .xt-framework-notice-col-left{
-    padding-right: 15px;
-    flex:1;
-  }
+.notice.xtfw-n .xtfw-n-note {
+	margin-top: 0;
+}
 
-  .xt-framework-notice-col-right{
+.notice.xtfw-n .xtfw-n-error {
+	color: #d63638;
+}
 
-    @media screen and (max-width: 400px) {
-      margin-top:12px;
-    }
-  }
+.notice.xtfw-n .xtfw-n-text:focus {
+	outline: none;
+}
+
+// Freemius' notices of XT plugins (opt-in, trial, activation, license…). admin-notices.js gives them
+// WordPress' own `notice notice-{tone}` classes, so WordPress draws the box, background and tone
+// border exactly as it draws every other notice on the screen. This only lays out the inside: the
+// plugin icon at left, the plugin name on its own line, the message under it, and Freemius'
+// "Dismiss" top right with the text kept clear of it at every width (phones show only the ×).
+div.fs-notice.xtfw-n--fs {
+	display: grid !important; // Freemius sets display: block !important on some notice types.
+	grid-template-columns: 40px minmax(0, 1fr);
+	gap: 0 12px;
+	align-items: start;
+	position: relative;
+	box-sizing: border-box;
+	overflow: visible;
+	font-size: 13px;
+	line-height: 1.5;
+
+	// Freemius tints the text of some types (green, red); WordPress notices keep the text colour.
+	&,
+	> .fs-notice-body {
+		color: #1e1e1e;
+	}
+
+	> .xtfw-n-icon {
+		grid-column: 1;
+		grid-row: 1 / span 2;
+		width: 40px;
+		height: 40px;
+		margin: 0;
+		border-radius: 8px;
+		object-fit: cover;
+	}
+
+	> label.fs-plugin-title {
+		grid-column: 2;
+		position: static;
+		display: block;
+		margin: 0;
+		padding: 0;
+		padding-inline-end: 84px;
+		background: none;
+		border: 0;
+		color: #1e1e1e;
+		font-size: 14px;
+		font-weight: 700;
+		line-height: 1.4;
+		text-transform: none;
+	}
+
+	> .fs-notice-body {
+		grid-column: 2;
+		margin: 0 !important;
+		padding: 0;
+		max-width: 80ch;
+	}
+
+	&.fs-has-title > .fs-notice-body {
+		margin-top: 2px !important;
+	}
+
+	// No title: the message is the first line, beside Dismiss; centred on the icon when short.
+	&:not(.fs-has-title) {
+		align-items: center;
+
+		> .fs-notice-body {
+			padding-inline-end: 84px;
+		}
+	}
+
+	> .fs-close {
+		position: absolute;
+		top: 8px;
+		right: auto;
+		inset-inline-end: 10px;
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		margin: 0;
+		color: #787c82;
+		font-size: 12px;
+		line-height: 20px;
+		cursor: pointer;
+
+		.dashicons {
+			width: 16px;
+			height: 16px;
+			margin: 0;
+			font-size: 16px;
+			line-height: 16px;
+		}
+
+		> span {
+			font-size: 12px;
+		}
+
+		&:hover {
+			color: #d63638;
+		}
+	}
+}
+
+// Inside an XT admin app the notice area restyles other plugins' notices with the app's tokens;
+// XT's Freemius notices take the same frame so the two sit side by side as one family.
+.xtfw-wpnotices > div.fs-notice.xtfw-n--fs {
+	margin: 0;
+	background: var(--surface, #fff);
+	border: 1px solid var(--border, #c3c4c7);
+	border-inline-start: 3px solid var(--xt-action, #72aee6);
+	border-radius: var(--r-field, 0);
+	box-shadow: none;
+
+	&.success,
+	&.updated {
+		border-inline-start-color: var(--ok, #00a32a);
+	}
+
+	&.error {
+		border-inline-start-color: var(--danger, #d63638);
+	}
+
+	&.warn,
+	&.warning {
+		border-inline-start-color: #c08a00;
+	}
+}
+
+@media screen and (max-width: 600px) {
+	.notice.xtfw-n--icon > .xtfw-n-icon,
+	div.fs-notice.xtfw-n--fs > .xtfw-n-icon {
+		width: 32px;
+		height: 32px;
+	}
+
+	div.fs-notice.xtfw-n--fs {
+		grid-template-columns: 32px minmax(0, 1fr);
+
+		> label.fs-plugin-title,
+		&:not(.fs-has-title) > .fs-notice-body {
+			padding-inline-end: 28px;
+		}
+
+		// Only the × on phones; the word stays for screen readers.
+		> .fs-close > span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+		}
+
+		> .fs-close .dashicons {
+			width: 20px;
+			height: 20px;
+			font-size: 20px;
+			line-height: 20px;
+		}
+	}
 }

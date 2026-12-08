@@ -1,5 +1,6 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
 // update multicolor field to 2 color fields	
 $fields = [
 	'cart_checkout_button_bg_color'     => array(

@@ -23,6 +23,12 @@
 	var replaying = false;
 	var lastButton = null;
 	var lastButtonTime = 0;
+	// Block Product Buttons pressed and still waiting for their add, oldest first. Several can
+	// be in flight at once (a shopper adding two products quickly) and WooCommerce may report
+	// them with a single event, yet each needs its own "added_to_cart", or the spinner of every
+	// button but one never stops. A button's add has landed once WooCommerce rewrites its label
+	// ("Add to cart" or "1 in cart" becomes "2 in cart").
+	var pressed = [];
 
 	if (!vars.ajaxUrl || !window.fetch) {
 		return;
@@ -41,6 +47,13 @@
 		if (button) {
 			lastButton = button;
 			lastButtonTime = Date.now();
+
+			if (isBlockButton(button) && button.classList.contains('ajax_add_to_cart') && !button.disabled) {
+				pressed = pressed.filter(function (entry) {
+					return entry.button !== button;
+				});
+				pressed.push({button: button, time: lastButtonTime, label: label(button)});
+			}
 		}
 	}, true);
 
@@ -52,6 +65,70 @@
 	function recentButton() {
 
 		return lastButton && (Date.now() - lastButtonTime) < 10000 ? lastButton : null;
+	}
+
+	function label(button) {
+
+		return (button.textContent || '').trim();
+	}
+
+	// The buttons whose adds just landed: every pressed block button whose label WooCommerce has
+	// rewritten, else the oldest pressed one. Without a pressed block button, the most recent
+	// button of any kind (Add to Cart with Options, the classic form) as before.
+	function finishedButtons() {
+
+		var now = Date.now();
+		var done = [];
+
+		pressed = pressed.filter(function (entry) {
+			return now - entry.time < 15000 && entry.button.isConnected;
+		});
+
+		pressed = pressed.filter(function (entry) {
+			if (label(entry.button) !== entry.label) {
+				done.push(entry.button);
+				return false;
+			}
+			return true;
+		});
+
+		if (!done.length && pressed.length) {
+			done.push(pressed.shift().button);
+		}
+
+		return done.length ? done : [recentButton()];
+	}
+
+	// Adds WooCommerce reported together leave buttons waiting after the first replay: watch
+	// their labels and replay again (with fresh fragments) as soon as one of them lands.
+	var watchTimer = null;
+
+	function watchPressed() {
+
+		clearInterval(watchTimer);
+
+		if (!pressed.length) {
+			return;
+		}
+
+		watchTimer = setInterval(function () {
+
+			var now = Date.now();
+
+			pressed = pressed.filter(function (entry) {
+				return now - entry.time < 15000 && entry.button.isConnected;
+			});
+
+			if (!pressed.length) {
+				clearInterval(watchTimer);
+				return;
+			}
+
+			if (pressed.some(function (entry) { return label(entry.button) !== entry.label; })) {
+				clearInterval(watchTimer);
+				schedule('added');
+			}
+		}, 200);
 	}
 
 	function fetchFragments() {
@@ -101,16 +178,20 @@
 
 			if ($) {
 				if (type === 'added') {
-					var button = recentButton();
-					$(document.body).trigger('added_to_cart', [fragments, cartHash, button ? $(button) : undefined]);
+					finishedButtons().forEach(function (button) {
 
-					// WooCommerce's classic handler appends a "View cart" link after the button it is
-					// given; block buttons show their own added state, so drop it there.
-					if (button && isBlockButton(button) && button.parentNode) {
-						button.parentNode.querySelectorAll(':scope > .added_to_cart.wc-forward').forEach(function (link) {
-							link.remove();
-						});
-					}
+						$(document.body).trigger('added_to_cart', [fragments, cartHash, button ? $(button) : undefined]);
+
+						// WooCommerce's classic handler appends a "View cart" link after the button it is
+						// given; block buttons show their own added state, so drop it there.
+						if (button && isBlockButton(button) && button.parentNode) {
+							button.parentNode.querySelectorAll(':scope > .added_to_cart.wc-forward').forEach(function (link) {
+								link.remove();
+							});
+						}
+					});
+
+					watchPressed();
 				}
 
 				$(document.body).trigger('wc_fragments_refreshed');

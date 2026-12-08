@@ -12,7 +12,7 @@
  * Plugin URI:  https://xplodedthemes.com/products/woo-floating-cart/
  * Description: An Interactive Side Cart / Floating Cart for WooCommerce that slides in when the user decides to buy an item. Fully customizable right from WordPress Customizer with Live Preview. Products, quantities and prices are updated instantly via Ajax.
  * Tags: woocommerce cart, floating cart, site cart, mini cart, interactive cart, cart
- * Version:     2.8.16
+ * Version:     2.9.3
  * WC requires at least: 3.0.0
  * WC tested up to: 11.2.1
  * Author:      XplodedThemes
@@ -36,7 +36,7 @@ $market = ( strpos( $market, 'XT_MARKET' ) !== false ) ? 'freemius' : $market;
 $market = ( defined( 'XT_MARKET' ) ) ? XT_MARKET : $market;
 
 $xt_woofc_plugin = array(
-	'version'      => '2.8.16',
+	'version'      => '2.9.3',
 	'name'         => 'Floating Cart for WooCommerce',
 	'menu_name'    => 'Floating Cart',
 	'url'          => 'https://xplodedthemes.com/products/woo-floating-cart/',
@@ -77,13 +77,19 @@ $xt_woofc_plugin = array(
             'path'  => 'woocommerce-side-cart-premium/xoo-wsc-main.php',
         )
     ),
+	// XT Framework 3: the settings app, live preview, modules and Insights come from this schema. It keeps
+	// every setting in the 2.x `xt_woofc` option (storage-compatible), so nothing is migrated. An older
+	// (2.x) framework copy ignores both keys and runs the plugin exactly as before.
+	'schema'    => __DIR__ . '/admin/settings-schema.php',
+	// WordPress.org build = the free build, which ships without the Pro files (the premium-only paths in the header above).
+	'wporg'     => ! is_file( __DIR__ . '/public/class-public-pro.php' ),
 	'file'      => __FILE__
 );
 
 
 if ( function_exists( 'xt_woo_floating_cart' ) ) {
 
-	xt_woo_floating_cart()->access_manager()->set_basename( false, __FILE__ );
+	xt_woo_floating_cart()->access_manager()->set_basename( true, __FILE__ );
 
 } else {
 
@@ -95,28 +101,45 @@ if ( function_exists( 'xt_woo_floating_cart' ) ) {
 	require_once plugin_dir_path( __FILE__ ) . 'xt-framework/start.php';
 
 	/**
-	 * Require main plugin file
+	 * Start the plugin once the XT Framework is loaded. Most builds load the framework as soon as
+	 * start.php is included, so the plugin starts right away. WordPress.org builds load the newest
+	 * bundled framework copy on plugins_loaded, and the plugin starts right after it.
 	 *
-	 * @since    1.0.0
+	 * @since    2.9.1
 	 */
-	require_once plugin_dir_path( __FILE__ ) . 'class-core.php';
+	$xt_woofc_boot = static function () {
 
-	/**
-	 * Begins execution of the plugin.
-	 *
-	 * Since everything within the plugin is registered via hooks,
-	 * then kicking off the plugin from this point in the file does
-	 * not affect the page life cycle.
-	 *
-	 * @since    1.0.0
-	 */
-	function xt_woo_floating_cart() {
+		if ( function_exists( 'xt_woo_floating_cart' ) ) {
+			// The other copy of this plugin started while this one waited for the framework.
+			xt_woo_floating_cart()->access_manager()->set_basename( false, __FILE__ );
+			return;
+		}
 
-		global $xt_woofc_plugin;
+		if ( ! class_exists( 'XT_Framework' ) ) {
+			return;
+		}
 
-		return XT_Woo_Floating_Cart::instance( $xt_woofc_plugin );
+		require_once plugin_dir_path( __FILE__ ) . 'class-core.php';
+
+		/**
+		 * Plugin instance.
+		 *
+		 * @return XT_Woo_Floating_Cart
+		 */
+		function xt_woo_floating_cart() {
+
+			global $xt_woofc_plugin;
+
+			return XT_Woo_Floating_Cart::instance( $xt_woofc_plugin );
+		}
+
+		// Run Plugin.
+		xt_woo_floating_cart();
+	};
+
+	if ( class_exists( 'XT_Framework' ) ) {
+		$xt_woofc_boot();
+	} else {
+		add_action( 'plugins_loaded', $xt_woofc_boot, -9999 );
 	}
-
-	// Run Plugin.
-	xt_woo_floating_cart();
 }

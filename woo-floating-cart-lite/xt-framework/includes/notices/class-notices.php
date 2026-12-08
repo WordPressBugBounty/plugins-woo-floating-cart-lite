@@ -29,6 +29,9 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 		/** the message id GET name */
 		const MESSAGE_ID_GET_NAME = 'xtfw_notice';
 
+		/** user meta holding the notices a user dismissed (id => time); delete it to see them again */
+		const DISMISSED_META = 'xtfw_dismissed_notices';
+
 		/** @var string unique message identifier, defaults to __FILE__ unless otherwise set */
 		private $message_id;
 
@@ -41,6 +44,9 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
         /** @var array array of message classes */
         private $classes = array();
 
+		/** @var array unique ids of messages that are queued again on every request, so a redirect doesn't carry them */
+		private $no_carry = array();
+
 		/** @var bool $frontend */
 		private $frontend;
 
@@ -49,6 +55,18 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 
 		/** @var bool $woocommerce_notices */
 		private $woocommerce_notices;
+
+		/** @var XTFW_Framework|null plugin the notices belong to (name, icon, modules) */
+		private $core;
+
+		/** @var array notice context without a plugin: `icon` URL */
+		private $context = array();
+
+		/** @var bool admin-post handler and the "deactivated" notice are hooked once per request */
+		private static $actions_hooked = false;
+
+		/** @var bool icon map for other notices (Freemius) printed once per page */
+		private static $icons_printed = false;
 
 		private $woocommerce_notice_types_map = array(
 			'error'   => 'error',
@@ -81,11 +99,31 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 				add_action( 'admin_notices', array( $this, 'render_backend_messages' ) );
                 add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_backend_assets' ) );
 
+				self::hook_actions();
+
             } else {
 
 				add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
 			}
 
+		}
+
+		/**
+		 * The plugin these notices belong to: its icon and name head each notice.
+		 *
+		 * @param XTFW_Framework $core Plugin core.
+		 */
+		public function set_core( $core ) {
+			$this->core = $core;
+		}
+
+		/**
+		 * Context for notices without a plugin core (the framework's own notices).
+		 *
+		 * @param array $context `icon` URL.
+		 */
+		public function set_context( array $context ) {
+			$this->context = $context;
 		}
 
 		/**
@@ -96,13 +134,24 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 		 */
 		public function set_messages() {
 
+			// Only messages a redirect would lose; ones queued again on every request stay behind.
+			$messages = array();
+
+			foreach ( $this->messages as $type => $list ) {
+				foreach ( (array) $list as $unique_id => $message ) {
+					if ( empty( $this->no_carry[ $unique_id ] ) ) {
+						$messages[ $type ][ $unique_id ] = $message;
+					}
+				}
+			}
+
 			// any messages to persist?
-			if ( $this->message_count() > 0 ) {
+			if ( $messages ) {
 
 				set_transient(
 					self::MESSAGE_TRANSIENT_PREFIX . $this->get_message_id(),
 					array(
-						'messages' => $this->messages
+						'messages' => $messages
 					),
 					60 * 60
 				);
@@ -125,7 +174,8 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 			if ( isset( $_GET[ self::MESSAGE_ID_GET_NAME ] ) && $this->get_message_id() == $_GET[ self::MESSAGE_ID_GET_NAME ] ) {
 			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 				
-				$message_id_get_name = filter_input(INPUT_GET, self::MESSAGE_ID_GET_NAME );
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only, see above.
+				$message_id_get_name = sanitize_key( wp_unslash( $_GET[ self::MESSAGE_ID_GET_NAME ] ) );
 
 				$transient_key = self::MESSAGE_TRANSIENT_PREFIX . $message_id_get_name;
 				
@@ -159,9 +209,9 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 		 *
 		 * @since 1.0
 		 */
-		public function add_error_message( $message, $classes = array() ) {
+		public function add_error_message( $message, $classes = array(), $carry = true ) {
 
-			$this->add_message( $message, 'error', $classes );
+			$this->add_message( $message, 'error', $classes, $carry );
 		}
 
 		/**
@@ -171,9 +221,9 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 		 *
 		 * @since 1.0
 		 */
-		public function add_warning_message( $message, $classes = array() ) {
+		public function add_warning_message( $message, $classes = array(), $carry = true ) {
 
-			$this->add_message( $message, 'warning', $classes );
+			$this->add_message( $message, 'warning', $classes, $carry );
 		}
 
 		/**
@@ -183,9 +233,9 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 		 *
 		 * @since 1.0
 		 */
-		public function add_success_message( $message, $classes = array() ) {
+		public function add_success_message( $message, $classes = array(), $carry = true ) {
 
-			$this->add_message( $message, 'success', $classes );
+			$this->add_message( $message, 'success', $classes, $carry );
 		}
 
 		/**
@@ -195,9 +245,9 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 		 *
 		 * @since 1.0
 		 */
-		public function add_info_message( $message, $classes = array() ) {
+		public function add_info_message( $message, $classes = array(), $carry = true ) {
 
-			$this->add_message( $message, 'info', $classes );
+			$this->add_message( $message, 'info', $classes, $carry );
 		}
 
 		/**
@@ -208,11 +258,26 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 		 *
 		 * @since 1.0
 		 */
-		public function add_message( $message, $type = 'info', $classes = array() ) {
+		public function add_message( $message, $type = 'info', $classes = array(), $carry = true ) {
+
+			$shared = $this->already_loaded_notice( $message );
+			if ( $shared ) {
+				$message = $shared;
+				$type    = 'info';
+				$carry   = false; // Recomputed on every request; a redirect must not carry it.
+			}
 
 		    $unique_id = $this->unique_id($type, $message);
 			$this->messages[ $type ][$unique_id ] = $message;
 			$this->classes[ $unique_id ] = $classes;
+
+			// $carry false: the message is queued again on every request (review, conflicts, status), so it
+			// is shown on the page after a redirect anyway and needs no `xtfw_notice` parameter.
+			if ( $carry ) {
+				unset( $this->no_carry[ $unique_id ] );
+			} else {
+				$this->no_carry[ $unique_id ] = true;
+			}
 		}
 
 
@@ -474,55 +539,584 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 		/**
 		 * get the error or message output for the backend.
 		 *
-		 * @param string $type type of message
-		 * @param string $message Message string
+		 * Every XT admin notice is a plain WordPress notice: `.notice notice-{type}`, the coloured left
+		 * border for the tone, WordPress' own buttons and links, and WordPress' dismiss button. The
+		 * plugin's icon (40px, left) is the one personal touch.
+		 *
+		 * `$message` is a string (`{title}` is the plugin's name), a 2.x `array( left, right )` pair
+		 * (text, action buttons) or a structured array:
+		 * `text`, `plugins` (array of `name`, `icon`), `actions` (array of `label`, `url`, `primary`,
+		 * `link` (a text link, not a button), `target`, `attrs`), `actions_attrs`, `note`, `icon`,
+		 * `label`, `id` (stable dismiss id), `dismissible`, `dismiss_label`, `dismiss_attrs`.
+		 *
+		 * @param string       $type           error|warning|success|info.
+		 * @param string|array $message        Message.
+		 * @param array        $extraClasses   Extra classes.
+		 * @param bool         $is_dismissible Dismissible.
 		 * @since 1.0
 		 */
 		public function get_backend_message_output( $type, $message, $extraClasses = array(), $is_dismissible = false ) {
 
-            $id = 'xtfw_hide_notice_' . $this->unique_id($type, $message);
+			$n = $this->normalize_message( $type, $message );
 
-            $dismissible = ( $type === 'info' || $is_dismissible);
-            $dismissible_button = $dismissible ? '<button type="button" class="notice-dismiss"><span class="screen-reader-text"></span></button>' : '';
+			$id = 'xtfw_hide_notice_' . ( '' !== $n['id'] ? $n['id'] : $this->unique_id( $type, $message ) );
 
-            if ( $dismissible && ( ! empty( $_COOKIE[ $id ] ) && 'yes' == $_COOKIE[ $id ] ) ) {
+			$dismissible = null !== $n['dismissible'] ? (bool) $n['dismissible'] : ( 'info' === $type || $is_dismissible );
+
+			if ( $dismissible && self::is_dismissed( $id ) ) {
 				return '';
 			}
 
-            $classes = array_merge(
-                array(
-                    'xt-framework-notice',
-                    'notice',
-                    'notice-' . esc_attr($type)
-                ),
-                $extraClasses
-            );
+			$tone = in_array( $type, array( 'error', 'warning', 'success', 'info' ), true ) ? $type : 'info';
 
-			if($dismissible) {
-                $classes[] = 'is-dismissible';
-            }
+			$classes = array_merge(
+				array(
+					'notice',
+					'notice-' . $tone,
+					'xt-framework-notice',
+					'xtfw-n',
+				),
+				(array) $extraClasses
+			);
 
-            $classes = implode(" ", $classes );
+			if ( '' !== $n['icon'] ) {
+				$classes[] = 'xtfw-n--icon';
+			}
 
-            if(is_array($message) && count($message) === 2) {
+			if ( $dismissible ) {
+				$classes[] = 'is-dismissible';
+			}
 
-                $message_left = $message[0];
-                $message_right = $message[1];
+			$out = '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" data-id="' . esc_attr( $id ) . '">';
 
-                $message_left = str_replace( array('{title}', '{title:}'), '<strong>' . $this->title . '</strong>', $message_left );
+			if ( '' !== $n['icon'] ) {
+				$out .= '<img class="xtfw-n-icon" src="' . esc_url( $n['icon'] ) . '" alt="" width="40" height="40" loading="lazy" decoding="async">';
+			}
 
-                $message = '<span class="xt-framework-notice-col-left">'.$message_left.'</span>';
-                $message .= '<span class="xt-framework-notice-col-right">'.$message_right.'</span>';
+			$out .= '<div class="xtfw-n-body">';
 
-            }else{
+			// The plugin's name leads the sentence, once.
+			$text = $n['text'];
+			if ( '' !== $n['label'] && false === strpos( wp_strip_all_tags( $text ), $n['label'] ) ) {
+				$text = '<strong>' . esc_html( $n['label'] ) . ':</strong> ' . $text;
+			}
+			$out .= '<p class="xtfw-n-text">' . $text . '</p>';
 
-                $message = str_replace( array('{title}', '{title:}'), '<strong>' . $this->title . '</strong>', $message );
+			if ( ! empty( $n['plugins'] ) ) {
+				$names = array();
+				foreach ( $n['plugins'] as $plugin ) {
+					$names[] = esc_html( $plugin['name'] );
+				}
+				$out .= '<p class="xtfw-n-plugins">' . implode( ', ', $names ) . '</p>';
+			}
 
-                $message = '<span class="xt-framework-notice-col-full">'.$message.'</span>';
-            }
+			if ( ! empty( $n['actions'] ) || '' !== $n['actions_html'] ) {
+				$out .= '<p class="xtfw-n-acts"' . self::html_attrs( $n['actions_attrs'] ) . '>';
+				foreach ( $n['actions'] as $action ) {
+					if ( ! empty( $action['link'] ) ) {
+						$class = 'xtfw-n-link';
+					} else {
+						$class = 'button' . ( ! empty( $action['primary'] ) ? ' button-primary' : '' );
+					}
+					$attrs = array_merge(
+						array(
+							'class' => $class,
+							'href'  => isset( $action['url'] ) ? $action['url'] : '#',
+						),
+						isset( $action['attrs'] ) ? (array) $action['attrs'] : array()
+					);
+					if ( ! empty( $action['target'] ) ) {
+						$attrs['target'] = $action['target'];
+						if ( '_blank' === $action['target'] ) {
+							$attrs['rel'] = 'noopener';
+						}
+					}
+					$out .= '<a' . self::html_attrs( $attrs ) . '>' . esc_html( $action['label'] );
+					if ( ! empty( $action['target'] ) && '_blank' === $action['target'] ) {
+						$out .= '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'xt-framework' ) . '</span>';
+					}
+					$out .= '</a> ';
+				}
+				$out .= $n['actions_html'];
+				$out .= '</p>';
+			}
 
-            return '<div class="' . esc_attr( $classes ) . '" data-id="'.esc_attr($id).'"><p>' . $message . $dismissible_button . '</p></div>';
+			if ( '' !== $n['note'] ) {
+				$out .= '<p class="xtfw-n-note description">' . $n['note'] . '</p>';
+			}
 
+			$out .= '</div>';
+
+			if ( $dismissible ) {
+				// WordPress' own dismiss button: core skips notices that already have one.
+				$dismiss_attrs = array_merge(
+					array(
+						'type'  => 'button',
+						'class' => 'notice-dismiss',
+					),
+					$n['dismiss_attrs']
+				);
+				$out .= '<button' . self::html_attrs( $dismiss_attrs ) . '><span class="screen-reader-text">' . esc_html( '' !== $n['dismiss_label'] ? $n['dismiss_label'] : __( 'Dismiss this notice.', 'xt-framework' ) ) . '</span></button>';
+			}
+
+			$out .= '</div>';
+
+			return $out;
+		}
+
+		/**
+		 * Dismissed notices, per user: `xtfw_dismissed_notices` user meta (notice id => time).
+		 * To show them again (testing): `wp user meta delete <user> xtfw_dismissed_notices`.
+		 * The `xtfw_hide_notice_*` cookie of earlier versions still counts.
+		 *
+		 * @param string $id Notice id (`xtfw_hide_notice_…`).
+		 * @return bool
+		 */
+		public static function is_dismissed( $id ) {
+
+			if ( ! empty( $_COOKIE[ $id ] ) && 'yes' === $_COOKIE[ $id ] ) {
+				return true;
+			}
+
+			$user = get_current_user_id();
+			if ( ! $user ) {
+				return false;
+			}
+
+			$dismissed = get_user_meta( $user, self::DISMISSED_META, true );
+
+			return is_array( $dismissed ) && isset( $dismissed[ $id ] );
+		}
+
+		/**
+		 * Ajax: remember a dismissed notice for the current user.
+		 */
+		public static function ajax_dismiss() {
+
+			check_ajax_referer( 'xtfw_notices', '_nonce' );
+
+			$id = isset( $_POST['id'] ) && is_scalar( $_POST['id'] ) ? sanitize_key( wp_unslash( $_POST['id'] ) ) : '';
+
+			if ( 0 !== strpos( $id, 'xtfw_hide_notice_' ) || ! current_user_can( 'read' ) ) {
+				wp_send_json_error( null, 400 );
+			}
+
+			$user      = get_current_user_id();
+			$dismissed = get_user_meta( $user, self::DISMISSED_META, true );
+			$dismissed = is_array( $dismissed ) ? $dismissed : array();
+
+			$dismissed[ $id ] = time();
+
+			// Shared with the XT dashboard's notices (XTFW\Dashboard\Dashboard): same shape, newest 200.
+			arsort( $dismissed );
+			$dismissed = array_slice( $dismissed, 0, 200, true );
+
+			update_user_meta( $user, self::DISMISSED_META, $dismissed );
+
+			wp_send_json_success();
+		}
+
+		/**
+		 * Ajax: deactivate a plugin from its notice (the "already built in" notice), without a reload.
+		 * The link's admin-post URL stays as the no-JavaScript fallback.
+		 */
+		public static function ajax_deactivate() {
+
+			$basename = isset( $_POST['plugin'] ) && is_scalar( $_POST['plugin'] ) ? sanitize_text_field( wp_unslash( $_POST['plugin'] ) ) : '';
+
+			check_ajax_referer( 'xtfw_deactivate_' . $basename, '_nonce' );
+
+			if ( ! function_exists( 'deactivate_plugins' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			$plugins = get_plugins();
+
+			if ( '' === $basename || ! isset( $plugins[ $basename ] ) || ! current_user_can( 'deactivate_plugin', $basename ) || ( is_multisite() && is_plugin_active_for_network( $basename ) ) ) {
+				wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to deactivate this plugin.', 'xt-framework' ) ), 403 );
+			}
+
+			deactivate_plugins( $basename );
+
+			if ( is_plugin_active( $basename ) ) {
+				wp_send_json_error( array( 'message' => esc_html__( 'The plugin could not be deactivated. Try again from the Plugins screen.', 'xt-framework' ) ), 500 );
+			}
+
+			// Names as the notice showed them (menu names); only text, escaped when printed.
+			$name = isset( $_POST['name'] ) && is_scalar( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
+			$by   = isset( $_POST['by'] ) && is_scalar( $_POST['by'] ) ? sanitize_text_field( wp_unslash( $_POST['by'] ) ) : '';
+
+			wp_send_json_success( array( 'message' => self::deactivated_text( '' !== $name ? $name : $plugins[ $basename ]['Name'], $by ) ) );
+		}
+
+		/**
+		 * "X is deactivated. Its features keep working through Y." (escaped HTML).
+		 *
+		 * @param string $name Deactivated plugin's name.
+		 * @param string $by   Names of the plugins that include it, or ''.
+		 * @return string
+		 */
+		public static function deactivated_text( $name, $by = '' ) {
+
+			if ( '' !== $by ) {
+				return sprintf(
+					/* translators: 1: plugin name, 2: names of the plugins that include it. */
+					esc_html__( '%1$s is deactivated. Its features keep working through %2$s.', 'xt-framework' ),
+					'<strong>' . esc_html( $name ) . '</strong>',
+					'<strong>' . esc_html( $by ) . '</strong>'
+				);
+			}
+
+			return sprintf(
+				/* translators: %s: plugin name. */
+				esc_html__( '%s is deactivated. Its features keep working through the plugins that include it.', 'xt-framework' ),
+				'<strong>' . esc_html( $name ) . '</strong>'
+			);
+		}
+
+		/**
+		 * One shape for the three message formats get_backend_message_output() accepts.
+		 *
+		 * @param string       $type    Type.
+		 * @param string|array $message Message.
+		 * @return array
+		 */
+		private function normalize_message( $type, $message ) {
+
+			$n = array(
+				'text'          => '',
+				'label'         => $this->notice_label(),
+				'icon'          => $this->notice_icon(),
+				'plugins'       => array(),
+				'actions'       => array(),
+				'actions_html'  => '',
+				'actions_attrs' => array(),
+				'note'          => '',
+				'id'            => '',
+				'dismissible'   => null,
+				'dismiss_label' => '',
+				'dismiss_attrs' => array(),
+			);
+
+			if ( is_array( $message ) && isset( $message['text'] ) ) {
+
+				foreach ( $n as $key => $default ) {
+					if ( isset( $message[ $key ] ) ) {
+						$n[ $key ] = is_array( $default ) ? (array) $message[ $key ] : $message[ $key ];
+					}
+				}
+				$n['text']  = (string) $n['text'];
+				$n['label'] = (string) $n['label'];
+				$n['note']  = (string) $n['note'];
+				$n['id']    = (string) $n['id'];
+
+			} elseif ( is_array( $message ) && count( $message ) === 2 ) {
+
+				$values          = array_values( $message );
+				$n['text']       = $this->strip_title( (string) $values[0] );
+				$n['actions_html'] = (string) $values[1];
+
+			} else {
+
+				$n['text'] = $this->strip_title( (string) $message );
+			}
+
+			return $n;
+		}
+
+		/**
+		 * The plugin's name heads the notice, so a leading `{title}:` goes; a `{title}` inside the
+		 * sentence stays as the bold name.
+		 *
+		 * @param string $text Message.
+		 * @return string
+		 */
+		private function strip_title( $text ) {
+
+			$label = $this->notice_label();
+
+			if ( '' !== $label ) {
+				$text = preg_replace( '/^\s*(?:<strong>)?\{title:?\}(?:<\/strong>)?\s*:?\s*/', '', $text );
+			}
+
+			$text = str_replace( array( '{title}', '{title:}' ), '<strong>' . esc_html( (string) $this->title ) . '</strong>', $text );
+
+			// A sentence that starts lowercase after the name went ("plugin requires…") reads as a fragment.
+			if ( '' !== $label && preg_match( '/^(plugin\s+)/i', $text ) ) {
+				$text = '<strong>' . esc_html( (string) $this->title ) . '</strong> ' . $text;
+			}
+
+			return trim( $text );
+		}
+
+		/**
+		 * @return string The name over every notice: the plugin's menu name, else the title.
+		 */
+		private function notice_label() {
+
+			if ( $this->core && method_exists( $this->core, 'plugin_menu_name' ) && '' !== (string) $this->core->plugin_menu_name() ) {
+				return (string) $this->core->plugin_menu_name();
+			}
+
+			return (string) $this->title;
+		}
+
+		/**
+		 * @return string Icon URL.
+		 */
+		private function notice_icon() {
+
+			if ( $this->core && method_exists( $this->core, 'plugin_icon_url' ) ) {
+				return $this->core->plugin_icon_url();
+			}
+
+			if ( ! empty( $this->context['icon'] ) ) {
+				return $this->context['icon'];
+			}
+
+			return xtfw_dir_url( XTFW_DIR . '/assets/images' ) . '/xt-mark.svg';
+		}
+
+		/**
+		 * 2.x plugins (Ajax Add To Cart) queue "{title}: This plugin can be disabled since it is already
+		 * loaded by …" as a plain warning. The framework knows which plugins load it, so it becomes a
+		 * structured notice: those plugins as chips and a real "Deactivate" action.
+		 *
+		 * @param mixed $message Message.
+		 * @return array|null Structured message, or null when it is not that notice.
+		 */
+		private function already_loaded_notice( $message ) {
+
+			if ( ! is_string( $message ) || ! $this->core || ! method_exists( $this->core, 'has_modules' ) || ! $this->core->has_modules() ) {
+				return null;
+			}
+
+			/* translators: %s: name of the plugin that already loads this one. */
+			$format = esc_html__( '{title}: This plugin can be disabled since it is already loaded by %s', 'xt-framework' );
+			$parts  = explode( '%s', $format );
+
+			if ( count( $parts ) !== 2 || 0 !== strpos( $message, $parts[0] ) ) {
+				return null;
+			}
+
+			$by = array();
+			foreach ( (array) $this->core->modules()->all( true ) as $module ) {
+				if ( ! is_object( $module ) || ! method_exists( $module, 'shared_by' ) ) {
+					continue;
+				}
+				foreach ( (array) $module->shared_by() as $slug => $name ) {
+					if ( $slug !== $this->core->plugin_slug() ) {
+						$by[ $slug ] = $name;
+					}
+				}
+			}
+
+			if ( empty( $by ) ) {
+				return null;
+			}
+
+			$instances = array();
+			foreach ( XTFW_Framework::instances() as $instance ) {
+				$instances[ $instance->plugin_slug() ] = $instance;
+			}
+
+			$names = array();
+			foreach ( $by as $slug => $name ) {
+				$names[] = isset( $instances[ $slug ] ) ? $instances[ $slug ]->plugin_menu_name() : $name;
+			}
+			$by_names = wp_sprintf( '%l', $names );
+
+			$name     = $this->core->plugin_menu_name();
+			$basename = plugin_basename( $this->core->plugin_file() );
+
+			$actions = array();
+			$url     = self::deactivate_url( $basename );
+			if ( '' !== $url ) {
+				$actions[] = array(
+					'label'   => __( 'Deactivate', 'xt-framework' ),
+					'url'     => $url,
+					'primary' => true,
+					// Read by admin-notices.js, which deactivates over Ajax; the URL is the no-JavaScript fallback.
+					'attrs'   => array(
+						'data-xtfw-deactivate' => $basename,
+						'data-nonce'           => wp_create_nonce( 'xtfw_deactivate_' . $basename ),
+						'data-name'            => $name,
+						'data-by'              => $by_names,
+						'data-busy'            => __( 'Deactivating…', 'xt-framework' ),
+					),
+				);
+			}
+			$actions[] = array(
+				'label' => __( 'Keep activated', 'xt-framework' ),
+				'url'   => '#',
+				'attrs' => array( 'data-xtfw-dismiss' => '1' ),
+			);
+
+			return array(
+				'id'          => md5( 'already-loaded-' . $this->core->plugin_slug() . '-' . implode( ',', array_keys( $by ) ) ),
+				'text'        => sprintf(
+					/* translators: 1: plugin name, 2: names of the plugins that include it. */
+					esc_html__( '%1$s is already included in %2$s, so you can deactivate it. Its features keep working.', 'xt-framework' ),
+					'<strong>' . esc_html( $name ) . '</strong>',
+					'<strong>' . esc_html( $by_names ) . '</strong>'
+				),
+				'label'       => '', // The sentence starts with the name.
+				'actions'     => $actions,
+				'dismissible' => true,
+			);
+		}
+
+		/**
+		 * Nonce'd link that deactivates a plugin and comes back to this page, or '' when the user
+		 * cannot (a network-active plugin is managed from the network's Plugins screen).
+		 *
+		 * @param string $basename Plugin basename.
+		 * @return string URL (not escaped).
+		 */
+		public static function deactivate_url( $basename ) {
+
+			if ( ! function_exists( 'is_plugin_active_for_network' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			if ( ! current_user_can( 'deactivate_plugin', $basename ) || ( is_multisite() && is_plugin_active_for_network( $basename ) ) ) {
+				return '';
+			}
+
+			return wp_nonce_url(
+				add_query_arg(
+					array(
+						'action' => 'xtfw_deactivate_plugin',
+						'plugin' => rawurlencode( $basename ),
+					),
+					admin_url( 'admin-post.php' )
+				),
+				'xtfw_deactivate_' . $basename
+			);
+		}
+
+		/**
+		 * Hooks shared by every notices instance (once per request).
+		 */
+		private static function hook_actions() {
+
+			if ( self::$actions_hooked ) {
+				return;
+			}
+			self::$actions_hooked = true;
+
+			add_action( 'admin_post_xtfw_deactivate_plugin', array( __CLASS__, 'handle_deactivate' ) );
+			add_action( 'wp_ajax_xtfw_deactivate_plugin', array( __CLASS__, 'ajax_deactivate' ) );
+			add_action( 'wp_ajax_xtfw_dismiss_notice', array( __CLASS__, 'ajax_dismiss' ) );
+			add_action( 'admin_notices', array( __CLASS__, 'render_deactivated_notice' ), 5 );
+			add_filter( 'removable_query_args', array( __CLASS__, 'removable_query_args' ) );
+		}
+
+		/**
+		 * admin-post: deactivate a plugin from its notice, then go back where the user was.
+		 */
+		public static function handle_deactivate() {
+
+			$basename = isset( $_GET['plugin'] ) && is_scalar( $_GET['plugin'] ) ? sanitize_text_field( wp_unslash( $_GET['plugin'] ) ) : '';
+
+			check_admin_referer( 'xtfw_deactivate_' . $basename );
+
+			if ( ! function_exists( 'deactivate_plugins' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			$plugins = get_plugins();
+
+			if ( '' === $basename || ! isset( $plugins[ $basename ] ) || ! current_user_can( 'deactivate_plugin', $basename ) || ( is_multisite() && is_plugin_active_for_network( $basename ) ) ) {
+				wp_die( esc_html__( 'You are not allowed to deactivate this plugin.', 'xt-framework' ), 403 );
+			}
+
+			deactivate_plugins( $basename );
+
+			$back = wp_get_referer();
+			if ( ! $back ) {
+				$back = admin_url( 'plugins.php' );
+			}
+
+			wp_safe_redirect( add_query_arg( 'xtfw_deactivated', rawurlencode( $basename ), remove_query_arg( 'xtfw_deactivated', $back ) ) );
+			exit;
+		}
+
+		/**
+		 * After handle_deactivate(): say what happened, in the same component.
+		 */
+		public static function render_deactivated_notice() {
+
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only: names a plugin that is now inactive.
+			$basename = isset( $_GET['xtfw_deactivated'] ) && is_scalar( $_GET['xtfw_deactivated'] ) ? sanitize_text_field( wp_unslash( $_GET['xtfw_deactivated'] ) ) : '';
+
+			if ( '' === $basename || ! current_user_can( 'activate_plugins' ) ) {
+				return;
+			}
+
+			if ( ! function_exists( 'get_plugins' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			$plugins = get_plugins();
+
+			if ( ! isset( $plugins[ $basename ] ) || is_plugin_active( $basename ) ) {
+				return;
+			}
+
+			// The plugins folder, from this framework copy's own location (<plugins>/<plugin>/xt-framework).
+			$dir  = trailingslashit( wp_normalize_path( dirname( XTFW_DIR, 2 ) ) ) . dirname( $basename );
+			$icon = xtfw_dir_url( XTFW_DIR . '/assets/images' ) . '/xt-mark.svg';
+			foreach ( array( 'assets/icon-256x256.png', 'assets/images/icon.png', 'admin/assets/images/icon.png' ) as $rel ) {
+				if ( is_readable( $dir . '/' . $rel ) ) {
+					$icon = plugins_url( $rel, $basename );
+					break;
+				}
+			}
+
+			$notices = new self( 'xtfw-deactivated', $plugins[ $basename ]['Name'] );
+			$notices->set_context( array( 'icon' => $icon ) );
+
+			echo wp_kses_post(
+				$notices->get_backend_message_output(
+					'success',
+					array(
+						'id'          => 'deactivated-' . md5( $basename ),
+						'label'       => '',
+						'text'        => self::deactivated_text( $plugins[ $basename ]['Name'] ),
+						'dismissible' => true,
+					)
+				)
+			);
+		}
+
+		/**
+		 * @param string[] $args Query args WordPress removes from the address bar.
+		 * @return string[]
+		 */
+		public static function removable_query_args( $args ) {
+			$args[] = 'xtfw_deactivated';
+			return $args;
+		}
+
+		/**
+		 * Attributes as HTML (values escaped).
+		 *
+		 * @param array $attrs name => value.
+		 * @return string
+		 */
+		private static function html_attrs( array $attrs ) {
+
+			$out = '';
+			foreach ( $attrs as $name => $value ) {
+				if ( null === $value || false === $value ) {
+					continue;
+				}
+				$value = 'href' === $name ? esc_url( $value ) : esc_attr( $value );
+				$out  .= ' ' . preg_replace( '/[^a-z0-9_:-]/i', '', $name ) . '="' . $value . '"';
+			}
+
+			return $out;
 		}
 
 
@@ -560,12 +1154,127 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
         public function enqueue_backend_assets() {
 
             wp_enqueue_style( self::MESSAGE_ID_GET_NAME, xtfw_dir_url( XTFW_DIR_NOTICES_ASSETS ) . '/css/backend-notices.css', array(), XTFW_VERSION );
-            wp_enqueue_script( self::MESSAGE_ID_GET_NAME, xtfw_dir_url(XTFW_DIR_NOTICES_ASSETS) . '/js/admin-notices' . XTFW_SCRIPT_SUFFIX . '.js', array('jquery'), XTFW_VERSION, true);
+            wp_enqueue_script( self::MESSAGE_ID_GET_NAME, xtfw_dir_url(XTFW_DIR_NOTICES_ASSETS) . '/js/admin-notices' . XTFW_SCRIPT_SUFFIX . '.js', array( 'jquery', 'wp-a11y' ), XTFW_VERSION, true );
+
+			// Freemius notices of XT plugins take the same look; the script gives them the plugin's icon.
+			if ( ! self::$icons_printed && class_exists( 'XTFW_Framework' ) ) {
+				self::$icons_printed = true;
+				$icons = array();
+				foreach ( (array) ( method_exists( 'XTFW_Framework', 'loaded_instances' ) ? XTFW_Framework::loaded_instances() : XTFW_Framework::instances() ) as $instance ) {
+					if ( is_object( $instance ) && method_exists( $instance, 'plugin_icon_url' ) ) {
+						$icon                              = $instance->plugin_icon_url();
+						$icons[ $instance->plugin_slug() ] = $icon;
+						// The licensing service may know the plugin by its WordPress.org slug (…-lite).
+						$fs = method_exists( $instance, 'is_freemius' ) && $instance->is_freemius() ? $instance->access_manager() : null;
+						if ( is_object( $fs ) && method_exists( $fs, 'get_slug' ) ) {
+							$icons[ $fs->get_slug() ] = $icon;
+						}
+					}
+				}
+				wp_add_inline_script( self::MESSAGE_ID_GET_NAME, 'window.xtfwNoticeIcons = ' . wp_json_encode( $icons ) . ';', 'before' );
+
+				// Network admin: XT plugins have no network admin pages, so a Freemius link to
+				// network/admin.php?page=… only works when Freemius registered that page itself.
+				if ( is_multisite() && is_network_admin() ) {
+					$this->network_freemius_notices();
+				}
+				wp_add_inline_script(
+					self::MESSAGE_ID_GET_NAME,
+					'window.xtfwNotices = ' . wp_json_encode(
+						array(
+							'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+							'nonce'   => wp_create_nonce( 'xtfw_notices' ),
+							'error'   => __( 'Something went wrong. Please try again.', 'xt-framework' ),
+						)
+					) . ';',
+					'before'
+				);
+			}
         }
+
+		/**
+		 * Freemius notices of XT plugins in the network admin. Freemius adds network level notices
+		 * only while a plugin is network active; they stay stored after a network deactivation and keep
+		 * showing (opt-in, trial, activation) with links to network admin pages that do not exist.
+		 *
+		 * - Not network active: the notices are hidden (nothing in the network admin acts on them).
+		 * - Network active, and the linked page is not registered in the network admin: the links go to
+		 *   the same page on the main site, where the plugin's settings app runs.
+		 */
+		private function network_freemius_notices() {
+
+			global $_registered_pages;
+
+			$hide    = array();
+			$rewrite = array();
+
+			$loaded = method_exists( 'XTFW_Framework', 'loaded_instances' ) ? XTFW_Framework::loaded_instances() : XTFW_Framework::instances();
+			foreach ( (array) $loaded as $instance ) {
+				if ( ! is_object( $instance ) || ! method_exists( $instance, 'is_freemius' ) || ! $instance->is_freemius() ) {
+					continue;
+				}
+				$fs    = $instance->access_manager();
+				$slugs = array_unique( array_filter( array( $instance->plugin_slug(), is_object( $fs ) && method_exists( $fs, 'get_slug' ) ? $fs->get_slug() : '' ) ) );
+
+				if ( ! $instance->is_network_active() ) {
+					$hide = array_merge( $hide, $slugs );
+					continue;
+				}
+
+				foreach ( $slugs as $slug ) {
+					$registered = false;
+					foreach ( array_keys( (array) $_registered_pages ) as $hook ) {
+						if ( 'toplevel_page_' . $slug === $hook || '_page_' . $slug === substr( $hook, - strlen( '_page_' . $slug ) ) ) {
+							$registered = true;
+							break;
+						}
+					}
+					if ( ! $registered ) {
+						$rewrite[] = $slug;
+					}
+				}
+			}
+
+			if ( ! empty( $hide ) ) {
+				$css = implode(
+					',',
+					array_map(
+						function ( $slug ) {
+							return '.fs-notice[data-slug="' . esc_attr( $slug ) . '"]';
+						},
+						array_unique( $hide )
+					)
+				);
+				wp_add_inline_style( self::MESSAGE_ID_GET_NAME, $css . '{display:none !important}' );
+			}
+
+			wp_add_inline_script(
+				self::MESSAGE_ID_GET_NAME,
+				'window.xtfwNoticeNetwork = ' . wp_json_encode(
+					array(
+						'hide'     => array_values( array_unique( $hide ) ),
+						'rewrite'  => array_values( array_unique( $rewrite ) ),
+						'network'  => network_admin_url( 'admin.php' ),
+						'mainSite' => get_admin_url( get_main_site_id(), 'admin.php' ),
+					)
+				) . ';',
+				'before'
+			);
+		}
 
 		public function enqueue_frontend_assets() {
 
 			wp_enqueue_style( self::MESSAGE_ID_GET_NAME, xtfw_dir_url( XTFW_DIR_NOTICES_ASSETS ) . '/css/frontend-notices.css', array(), XTFW_VERSION );
+
+			// Same stylesheet and handle, but it only blocks the first paint when this page has a notice
+			// to show; otherwise it loads without blocking (notices added later, by Ajax, find it loaded).
+			if ( class_exists( '\XTFW\Assets\Styles' ) ) {
+				if ( $this->message_count() > 0 ) {
+					\XTFW\Assets\Styles::block( self::MESSAGE_ID_GET_NAME );
+				} else {
+					\XTFW\Assets\Styles::defer( self::MESSAGE_ID_GET_NAME );
+				}
+			}
 		}
 
 		/**

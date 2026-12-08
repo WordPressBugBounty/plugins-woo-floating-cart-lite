@@ -25,6 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <div class="xt_woofc-actions">
     <?php
+    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- remove link built here; WooCommerce filter.
     echo apply_filters(
         'woocommerce_cart_item_remove_link', '
         <a href="#" class="xt_woofc-delete-item">

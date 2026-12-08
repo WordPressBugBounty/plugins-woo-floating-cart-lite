@@ -69,21 +69,7 @@ if(!class_exists('XTFW_Framework_Tabs')) {
 
         public function add_default_tabs() {
 
-            $this->tabs[] = array(
-                'id'         => 'changelog',
-                'title'      => esc_html__( 'Change Log', 'xt-framework' ),
-                'show_menu'  => false,
-                'hide_title' => true,
-                'icon'       => 'dashicons-media-text',
-                'order'      => 100,
-                'content'    => array(
-                    'title'        => esc_html__( 'Change Log', 'xt-framework' ),
-                    'type'         => 'changelog',
-                    'show_refresh' => true
-                ),
-                'secondary'  => true
-            );
-
+            // Support is a route of the XT dashboard (3.0.0.36); What's new moved there too.
             $this->tabs[] = array(
                 'id'         => 'support',
                 'title'      => esc_html__( 'Get Support', 'xt-framework' ),
@@ -91,10 +77,9 @@ if(!class_exists('XTFW_Framework_Tabs')) {
                 'hide_title' => true,
                 'icon'       => 'dashicons-sos',
                 'order'      => 110,
-                'external'   => $this->core->get_xt_url('admin-support-icon', 'https://xplodedthemes.com/support'),
+                'redirect'   => admin_url( 'admin.php?page=' . $this->core->framework_slug() . '#/support' ),
                 'secondary'  => true
             );
-
 
             $this->tabs[] = array(
                 'id'         => 'home',
@@ -128,7 +113,7 @@ if(!class_exists('XTFW_Framework_Tabs')) {
             ), $this->core->framework_icon());
 
             // Add menu divider
-            $divider_hook = add_submenu_page($this->core->framework_slug(), '', '<span class="xtfw-admin-menu-divider"></span>', $this->capability, $this->core->framework_slug() . '-divider', '__return_null', 0);
+            $divider_hook = add_submenu_page($this->core->framework_slug(), '', '<span class="xtfw-admin-menu-divider"></span>', $this->capability, 'xtfw-admin-menu-divider', '__return_null', 0);
 
             if ( $divider_hook ) {
                 // The divider is not a real screen: send anyone who clicks it to the XT Plugins dashboard.
@@ -248,13 +233,6 @@ if(!class_exists('XTFW_Framework_Tabs')) {
         public function move_menu_element( &$array, $a, $b ) {
             $out = array_splice( $array, $a, 1 );
             array_splice( $array, $b, 0, $out );
-        }
-
-        public function get_changelog() {
-
-            $readme_file = $this->core->plugin_framework_path( '/', 'readme.txt', true );
-
-            return xtfw_changelog_html($readme_file);
         }
 
         /**

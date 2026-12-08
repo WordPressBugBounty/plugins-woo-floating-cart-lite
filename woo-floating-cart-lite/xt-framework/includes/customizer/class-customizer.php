@@ -722,6 +722,9 @@ if(!class_exists('XTFW_Customizer')) {
 				            $value = json_decode( urldecode( $value ), true );
 			            }
 
+			            // Only this one previewed setting is read; its value is sanitized right away.
+			            $value = is_array( $value ) ? xtfw_clean( $value ) : ( is_string( $value ) ? wp_kses_post( $value ) : ( is_scalar( $value ) ? $value : $default ) );
+
 		            }
 
                 }
@@ -752,6 +755,11 @@ if(!class_exists('XTFW_Customizer')) {
         function update_option( $id, $value ) {
 
             $options = $this->get_options();
+
+            // Nothing saved yet: get_option() gives false (PHP 8.1+ deprecates using false as an array).
+            if ( ! is_array( $options ) ) {
+                $options = array();
+            }
 
             $options[ $id ] = $value;
 
@@ -804,7 +812,7 @@ if(!class_exists('XTFW_Customizer')) {
             if(!empty($responsive_controls_styles)) {
                 wp_add_inline_style(
                     $handle,
-                    $responsive_controls_styles
+                    wp_strip_all_tags( $responsive_controls_styles )
                 );
             }
 
@@ -879,11 +887,11 @@ if(!class_exists('XTFW_Customizer')) {
                 return null;
             }
 
-            $key_prefix = '#customize-control-'.$this->config_id().'-';
+            $key_prefix = '#customize-control-' . sanitize_html_class( $this->config_id() ) . '-';
 
             $desktop_selectors = array_map(
                 function($field) use($key_prefix) {
-                    return $key_prefix.$field['id'];
+                    return $key_prefix . sanitize_html_class( $field['id'] );
                 },
                 array_filter($repsonsive_fields, function($field) {
                     return $field['screen'] == 'desktop';
@@ -892,7 +900,7 @@ if(!class_exists('XTFW_Customizer')) {
 
             $tablet_selectors = array_map(
                 function($field) use($key_prefix){
-                    return $key_prefix.$field['id'];
+                    return $key_prefix . sanitize_html_class( $field['id'] );
                 },
                 array_filter($repsonsive_fields, function($field) {
                     return $field['screen'] == 'tablet';
@@ -901,7 +909,7 @@ if(!class_exists('XTFW_Customizer')) {
 
             $mobile_selectors = array_map(
                 function($field) use($key_prefix){
-                    return $key_prefix.$field['id'];
+                    return $key_prefix . sanitize_html_class( $field['id'] );
                 },
                 array_filter($repsonsive_fields, function($field){
                     return $field['screen'] == 'mobile';
@@ -910,7 +918,7 @@ if(!class_exists('XTFW_Customizer')) {
 
             $desktop_tablet_selectors = array_map(
                 function($field) use($key_prefix){
-                    return $key_prefix.$field['id'];
+                    return $key_prefix . sanitize_html_class( $field['id'] );
                 },
                 array_filter($repsonsive_fields, function($field){
                     return $field['screen'] == 'desktop_tablet';
@@ -919,7 +927,7 @@ if(!class_exists('XTFW_Customizer')) {
 
             $tablet_mobile_selectors = array_map(
                 function($field) use($key_prefix){
-                    return $key_prefix.$field['id'];
+                    return $key_prefix . sanitize_html_class( $field['id'] );
                 },
                 array_filter($repsonsive_fields, function($field){
                     return $field['screen'] == 'tablet_mobile';

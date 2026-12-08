@@ -332,6 +332,36 @@ abstract class XTFW_Framework {
     protected $backend;
 
     /**
+     * Framework 3 services (settings schema, store, modules, admin app), when the plugin declares a schema.
+     *
+     * @since    3.0.0
+     * @access   protected
+     * @var      \XTFW\Core\Services|null $v3
+     */
+    protected $v3;
+
+    /**
+     * Framework 3 declaration from the plugin array: schema source and required framework version.
+     *
+     * @since    3.0.0
+     * @access   protected
+     * @var      array $v3_declaration
+     */
+    protected $v3_declaration = array(
+        'schema'             => null,
+        'requires_framework' => '',
+    );
+
+    /**
+     * Free/Pro gate (Framework 3).
+     *
+     * @since    3.0.0
+     * @access   protected
+     * @var      \XTFW\Access\Gate|null $gate
+     */
+    protected $gate;
+
+    /**
      * Define the core functionality of the plugin.
      *
      * Set the plugin name and the plugin version that can be used throughout the plugin.
@@ -366,6 +396,12 @@ abstract class XTFW_Framework {
      */
     private function init_plugin( $params ) {
         if ( empty( $this->plugin ) ) {
+            if ( is_array( $params ) ) {
+                $this->v3_declaration = array(
+                    'schema'             => ( isset( $params['schema'] ) ? $params['schema'] : null ),
+                    'requires_framework' => ( isset( $params['requires_framework'] ) ? (string) $params['requires_framework'] : '' ),
+                );
+            }
             $this->plugin = new XTFW_Plugin($params);
             // Register the plugin globally
             self::register_instance( $this->plugin->slug, $this );
@@ -388,8 +424,50 @@ abstract class XTFW_Framework {
                 add_action( 'before_woocommerce_init', array($this, 'wc_declare_compatibility') );
             }
             $this->load_framework();
+            if ( !$this->framework_requirement_met() ) {
+                // An older framework copy is running: this plugin needs a newer one, so it stays idle.
+                add_action( 'admin_notices', array(__CLASS__, 'framework_requirement_notice') );
+                add_action( 'network_admin_notices', array(__CLASS__, 'framework_requirement_notice') );
+                return;
+            }
             $this->load_plugin();
         }
+    }
+
+    /**
+     * Is the running framework new enough for this plugin ('requires_framework' in the plugin array).
+     *
+     * @since    3.0.0
+     * @return   bool
+     */
+    public function framework_requirement_met() {
+        $required = $this->v3_declaration['requires_framework'];
+        return '' === $required || version_compare( XTFW_VERSION, $required, '>=' );
+    }
+
+    /**
+     * One admin notice, whatever the number of plugins waiting for a newer framework.
+     *
+     * @since    3.0.0
+     */
+    public static function framework_requirement_notice() {
+        static $shown = false;
+        if ( $shown || !current_user_can( 'activate_plugins' ) ) {
+            return;
+        }
+        $shown = true;
+        $names = array();
+        foreach ( self::instances() as $instance ) {
+            if ( !$instance->framework_requirement_met() ) {
+                $names[] = $instance->plugin_name();
+            }
+        }
+        printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html( sprintf( 
+            /* translators: 1: plugin names, 2: running framework version. */
+            __( 'Update your other XT plugins: %1$s needs a newer XT Framework than the one they load (%2$s), so it is paused until they are updated.', 'xt-framework' ),
+            implode( ', ', $names ),
+            XTFW_VERSION
+         ) ) );
     }
 
     public function init() {
@@ -430,6 +508,10 @@ abstract class XTFW_Framework {
         if ( is_admin() ) {
             add_action( 'admin_enqueue_scripts', array($this, 'enqueue_framework_assets'), 1 );
             add_action( 'admin_enqueue_scripts', array($this, 'register_common_assets'), 1 );
+            // XT admin screens cut the link to a cross-origin opener (COOP same-origin-allow-popups).
+            if ( class_exists( '\\XTFW\\Admin\\Isolation' ) ) {
+                \XTFW\Admin\Isolation::register();
+            }
             $this->init_framework_notices();
             $this->init_recommended_plugins();
             $this->init_system_status();
@@ -467,6 +549,87 @@ abstract class XTFW_Framework {
             $this->init_plugin_migrations();
             $this->init_plugin_review_notice();
         }
+        $this->init_v3();
+    }
+
+    /**
+     * Does the plugin declare a Framework 3 settings schema (plugin array key or filter).
+     *
+     * @since    3.0.0
+     * @return   bool
+     */
+    public function has_schema() {
+        return !empty( $this->v3_declaration['schema'] ) || has_filter( $this->plugin_prefix( 'settings_schema' ) );
+    }
+
+    /**
+     * Start the Framework 3 services when the plugin declares a schema. Plugins without one load no v3 code.
+     *
+     * @since    3.0.0
+     */
+    public function init_v3() {
+        if ( !empty( $this->v3 ) || !$this->has_schema() ) {
+            return;
+        }
+        $this->v3 = new \XTFW\Core\Services(\XTFW\Core\Plugin_Context::from_core( $this ), $this->v3_declaration['schema'], $this->gate());
+        $this->v3->boot();
+    }
+
+    /**
+     * Framework 3 services.
+     *
+     * @since    3.0.0
+     * @return   \XTFW\Core\Services|null
+     */
+    public function v3() {
+        return $this->v3;
+    }
+
+    /**
+     * Settings schema (Framework 3).
+     *
+     * @since    3.0.0
+     * @return   \XTFW\Settings\Schema|null
+     */
+    public function schema() {
+        return ( $this->v3 ? $this->v3->schema() : null );
+    }
+
+    /**
+     * Settings store (Framework 3).
+     *
+     * @since    3.0.0
+     * @return   \XTFW\Settings\Store|null
+     */
+    public function options() {
+        return ( $this->v3 ? $this->v3->store() : null );
+    }
+
+    /**
+     * Modules registry (Framework 3). Named to leave the 2.x modules() accessor (XTFW_Modules) unchanged.
+     *
+     * @since    3.0.0
+     * @return   \XTFW\Modules\Registry|null
+     */
+    public function modules_v3() {
+        return ( $this->v3 ? $this->v3->modules() : null );
+    }
+
+    /**
+     * Free/Pro gate over the plugin's access manager (Free when it has none).
+     *
+     * @since    3.0.0
+     * @return   \XTFW\Access\Gate
+     */
+    public function gate() {
+        if ( empty( $this->gate ) ) {
+            $this->gate = new \XTFW\Access\Gate(function () {
+                return $this->access_manager();
+            }, $this->plugin_prefix(), function () {
+                return \XTFW\Core\Plugin_Context::wporg_flag( $this, $this->plugin() );
+            });
+        }
+        return $this->gate;
     }
 
     /**
@@ -669,6 +832,9 @@ abstract class XTFW_Framework {
     public function init_framework_notices() {
         if ( empty( $this->framework_notices ) ) {
             $this->framework_notices = new XTFW_Notices($this->framework_slug(), $this->framework_menu_name());
+            $this->framework_notices->set_context( array(
+                'icon' => xtfw_dir_url( XTFW_DIR . '/assets/images' ) . '/xt-mark.svg',
+            ) );
         }
     }
 
@@ -681,6 +847,7 @@ abstract class XTFW_Framework {
     public function init_plugin_notices() {
         if ( empty( $this->plugin_notices ) ) {
             $this->plugin_notices = new XTFW_Notices($this->plugin_slug(), $this->plugin_name());
+            $this->plugin_notices->set_core( $this );
         }
     }
 
@@ -750,12 +917,57 @@ abstract class XTFW_Framework {
      * @since    1.0.0
      * @access   protected
      */
+    /**
+     * Save the Freemius SDK entries of XT plugins that Freemius only holds in memory.
+     *
+     * Freemius lists every SDK copy in the `fs_active_plugins` option, but writes a copy's entry only
+     * when that copy becomes the newest or is activated. When another plugin already holds the newest
+     * SDK, an XT plugin's entry stays unsaved, and on every request Freemius looks the plugin up again
+     * by rereading every plugin's header (WooCommerce makes it drop WordPress' plugin cache each time):
+     * tens of milliseconds per XT plugin. Missing or stale entries are saved once; the newest-SDK record
+     * is left to Freemius.
+     *
+     * @since    3.0.0
+     */
+    protected static function save_freemius_sdk_entries() {
+        global $fs_active_plugins;
+        if ( !is_object( $fs_active_plugins ) || empty( $fs_active_plugins->plugins ) || !is_array( $fs_active_plugins->plugins ) ) {
+            return;
+        }
+        $stored = get_option( 'fs_active_plugins' );
+        if ( !is_object( $stored ) || !isset( $stored->plugins ) || !is_array( $stored->plugins ) || empty( $stored->abspath ) || ABSPATH !== $stored->abspath ) {
+            return;
+        }
+        $changed = false;
+        foreach ( $fs_active_plugins->plugins as $sdk_path => $entry ) {
+            if ( !is_object( $entry ) || empty( $entry->version ) || empty( $entry->plugin_path ) ) {
+                continue;
+            }
+            if ( !isset( $stored->plugins[$sdk_path] ) || !is_object( $stored->plugins[$sdk_path] ) || $stored->plugins[$sdk_path]->version !== $entry->version ) {
+                $stored->plugins[$sdk_path] = $entry;
+                $changed = true;
+            }
+        }
+        if ( $changed ) {
+            update_option( 'fs_active_plugins', $stored );
+        }
+    }
+
     protected function init_access_manager() {
         if ( !empty( $this->access_manager ) || $this->is_free() ) {
             return;
         }
         if ( $this->is_freemius() ) {
             $this->access_manager = $this->freemius_access_manager();
+            self::save_freemius_sdk_entries();
+            // A plugin whose licensing service could not start (placeholder IDs, missing SDK) runs as a free plugin
+            // instead of taking every XT plugin on the site down with a fatal error.
+            if ( !is_object( $this->access_manager ) ) {
+                $this->access_manager = null;
+                $this->plugin()->market = 'wordpress';
+                // every later is_freemius()/is_free() check now agrees
+                return;
+            }
             $this->access_manager->add_filter( 'hide_account_tabs', '__return_true' );
             $this->access_manager->add_filter(
                 'is_submenu_visible',
@@ -768,11 +980,15 @@ abstract class XTFW_Framework {
                 new XTFW_Checkout_Tracking($this, $this->access_manager);
             }
             $this->access_manager->add_filter( 'freemius_pricing_js_path', array($this, 'pricing_js_path') );
+            // No paid plan on sale yet (new plugins): "Pro is on its way" instead of a blank pricing app.
+            if ( class_exists( '\\XTFW\\Admin\\Pro_Soon' ) ) {
+                \XTFW\Admin\Pro_Soon::attach( $this, $this->access_manager );
+            }
             $this->access_manager->add_filter( 'hide_freemius_powered_by', '__return_true' );
             $this->access_manager->add_filter( 'hide_billing_and_payments_info', '__return_true' );
-            $this->access_manager->add_filter( 'plugin_icon', function () {
-                return dirname( $this->plugin->file ) . '/admin/assets/images/icon.png';
-            } );
+            // A local icon, so the SDK never falls back to fetching one (WordPress.org has none for
+            // new plugins, which left a broken image on the opt-in, account and pricing screens).
+            $this->access_manager->add_filter( 'plugin_icon', array($this, 'freemius_icon_path') );
             //            $this->access_manager->add_filter('default_currency', function() {
             //                return 'auto';
             //            });
@@ -809,8 +1025,16 @@ abstract class XTFW_Framework {
         return $is_visible;
     }
 
-    public function pricing_js_path() {
-        return XTFW_DIR . '/dist/pricing/freemius-pricing.js';
+    /**
+     * XT's pricing page bundle when the package ships it; WordPress.org packages leave it out (it
+     * bundles its own React), so the Freemius SDK's default pricing page loads there instead.
+     *
+     * @param string $default_path The SDK's pricing script.
+     * @return string
+     */
+    public function pricing_js_path( $default_path = '' ) {
+        $path = XTFW_DIR . '/dist/pricing/freemius-pricing.js';
+        return ( '' === $default_path || is_readable( $path ) ? $path : $default_path );
     }
 
     /**
@@ -1277,6 +1501,39 @@ abstract class XTFW_Framework {
      */
     public function plugin_short_prefix( $suffix = null ) {
         return $this->plugin()->short_prefix . (( !empty( $suffix ) ? '_' . $suffix : '' ));
+    }
+
+    /**
+     * The icon file Freemius shows for this plugin: the plugin's own `assets/icon-256x256.png`,
+     * else the 2.x `admin/assets/images/icon.png`, else the framework's XT mark.
+     *
+     * @return string Absolute path.
+     */
+    public function freemius_icon_path() {
+        $dir = dirname( $this->plugin()->file );
+        foreach ( array('/assets/icon-256x256.png', '/assets/images/icon.png', '/admin/assets/images/icon.png') as $icon ) {
+            if ( is_readable( $dir . $icon ) ) {
+                return $dir . $icon;
+            }
+        }
+        return XTFW_DIR . '/assets/images/xt-mark.svg';
+    }
+
+    /**
+     * URL of the plugin's icon for admin notices and chips: the same file Freemius shows
+     * (`assets/icon-256x256.png`, else the 2.x `admin/assets/images/icon.png`, else the XT mark).
+     *
+     * @return string URL (not escaped).
+     */
+    public function plugin_icon_url() {
+        $file = $this->plugin()->file;
+        $dir = dirname( $file );
+        foreach ( array('assets/icon-256x256.png', 'assets/images/icon.png', 'admin/assets/images/icon.png') as $icon ) {
+            if ( is_readable( $dir . '/' . $icon ) ) {
+                return plugin_dir_url( $file ) . $icon;
+            }
+        }
+        return xtfw_dir_url( XTFW_DIR . '/assets/images' ) . '/xt-mark.svg';
     }
 
     /**
@@ -2015,13 +2272,20 @@ abstract class XTFW_Framework {
             return $template;
         }
         if ( $template ) {
-            extract( $vars );
+            // The template sees its variables (as wc_get_template() does) but none of them can replace
+            // the file path: the path lives in a closure argument that extract() skips.
+            $render = function ( $xtfw_template_file, $xtfw_template_vars ) {
+                // phpcs:disable WordPress.PHP.DontExtract.extract_extract -- Template variables; EXTR_SKIP keeps the path.
+                extract( (array) $xtfw_template_vars, EXTR_SKIP );
+                // phpcs:enable WordPress.PHP.DontExtract.extract_extract
+                require $xtfw_template_file;
+            };
             if ( !$return ) {
-                require $template;
+                $render( $template, $vars );
                 return '';
             } else {
                 ob_start();
-                require $template;
+                $render( $template, $vars );
                 return ob_get_clean();
             }
         }
@@ -2147,6 +2411,18 @@ abstract class XTFW_Framework {
      */
     public static function instances() {
         return ( !is_network_admin() ? self::$_instances : self::first_instance()->framework_tabs()->network_registered_plugins );
+    }
+
+    /**
+     * Every XT plugin loaded on this request, also in the network admin (where instances() lists the
+     * network registered plugins instead).
+     *
+     * @return array
+     * @since 3.0.0.28
+     * @static
+     */
+    public static function loaded_instances() {
+        return (array) self::$_instances;
     }
 
     /**

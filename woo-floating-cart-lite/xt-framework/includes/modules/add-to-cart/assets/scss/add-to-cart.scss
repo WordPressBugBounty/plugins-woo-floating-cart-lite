@@ -55,6 +55,25 @@
 	}
 }
 
+// Block Product Buttons keep their own markup: overlay the spinner and hide the label meanwhile.
+.xt_atc_override_spinner .wc-block-components-product-button__button.xt_atc-loading {
+
+	position: relative;
+
+	> :not(.xt_atc-button-spinner-wrap) {
+		visibility: hidden;
+	}
+
+	.xt_atc-button-spinner-wrap {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		height: auto;
+	}
+}
+
 .added_to_cart {
 	margin-left: 10px;
 

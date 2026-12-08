@@ -27,5 +27,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 
 <span class="xt_woofc-product-title">
-	<?php echo xt_woofc_item_title( $product, $cart_item, $cart_item_key ); ?>
+	<?php echo wp_kses_post( xt_woofc_item_title( $product, $cart_item, $cart_item_key ) ); ?>
 </span>

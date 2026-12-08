@@ -1,5 +1,6 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
 $version = get_option( 'woo-floating-cart-version' );
 $options = get_option( 'woofc' );
 

@@ -1,11 +1,13 @@
 <?php
+
+defined( 'ABSPATH' ) || exit;
 $fields[] = array(
     'id'        => 'bg_color',
     'section'   => 'colors',
     'label'     => esc_html__( 'Bg Color', 'woo-floating-cart' ),
     'type'      => 'color',
     'priority'  => 10,
-    'default'   => '#ffffff',
+    'default'   => '',
     'transport' => 'postMessage',
     'js_vars' => array(
         array(
@@ -32,7 +34,7 @@ $fields[] = array(
     'label'     => esc_html__( 'Text Color', 'woo-floating-cart' ),
     'type'      => 'color',
     'priority'  => 10,
-    'default'   => '#666666',
+    'default'   => '',
     'transport' => 'auto',
     'output'    => array(
         array(
@@ -48,7 +50,7 @@ $fields[] = array(
     'label'     => esc_html__( 'Primary Color', 'woo-floating-cart' ),
     'type'      => 'color',
     'priority'  => 10,
-    'default'   => '#263646',
+    'default'   => '',
     'transport' => 'auto',
     'output'    => array(
         array(
@@ -64,7 +66,7 @@ $fields[] = array(
     'label'     => esc_html__( 'Accent Color', 'woo-floating-cart' ),
     'type'      => 'color',
     'priority'  => 10,
-    'default'   => '#2c97de',
+    'default'   => '',
     'transport' => 'auto',
     'output'    => array(
         array(
@@ -80,7 +82,7 @@ $fields[] = array(
     'label'     => esc_html__( 'Link Color', 'woo-floating-cart' ),
     'type' => 'color',
     'priority'  => 10,
-    'default'   => '#263646',
+    'default'   => '',
     'transport' => 'auto',
     'output'    => array(
         array(
@@ -96,7 +98,7 @@ $fields[] = array(
     'label'     => esc_html__( 'Link Hover Color', 'woo-floating-cart' ),
     'type'      => 'color',
     'priority'  => 10,
-    'default'   => '#2c97de',
+    'default'   => '',
     'transport' => 'auto',
     'output'    => array(
         array(
@@ -115,7 +117,7 @@ $fields[] = array(
         'alpha' => true,
     ),
     'priority'  => 10,
-    'default'   => '#e6e6e6',
+    'default'   => '',
     'transport' => 'auto',
     'output'    => array(
         array(
@@ -131,7 +133,7 @@ $fields[] = array(
     'label'     => esc_html__( 'Error Color', 'woo-floating-cart' ),
     'type'      => 'color',
     'priority'  => 10,
-    'default'   => '#dd3333',
+    'default'   => '',
     'transport' => 'auto',
     'output'    => array(
         array(
@@ -147,7 +149,7 @@ $fields[] = array(
     'label'     => esc_html__( 'Success Color', 'woo-floating-cart' ),
     'type'      => 'color',
     'priority'  => 10,
-    'default'   => '#4b9b12',
+    'default'   => '',
     'transport' => 'auto',
     'output'    => array(
         array(

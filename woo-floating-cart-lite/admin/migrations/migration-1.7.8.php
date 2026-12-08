@@ -1,5 +1,6 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
 $customizer = xt_woo_floating_cart()->customizer();
 $module = xt_woo_floating_cart()->modules()->get('add-to-cart');
 

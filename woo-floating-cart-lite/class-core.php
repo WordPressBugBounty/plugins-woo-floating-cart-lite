@@ -38,8 +38,29 @@ class XT_Woo_Floating_Cart extends XT_Framework {
      * @access   public
      */
     public function bootstrap() {
+        // Helpers the Framework 3 settings schema calls (harmless on an older framework copy).
+        require_once __DIR__ . '/admin/settings-schema-functions.php';
         parent::bootstrap();
+        // Framework 3 parts (settings app preview, Insights). With a 2.x framework copy running, the cart
+        // runs exactly as 2.8 did: Customizer settings, same storefront.
+        // Needs 3.0.0.22 (storage-compatible reads); an older 3.x copy elected by another plugin runs the 2.x path.
+        if ( defined( 'XTFW_VERSION' ) && version_compare( XTFW_VERSION, '3.0.0.22', '>=' ) && class_exists( 'XTFW\\Settings\\Legacy_Reads' ) && method_exists( $this, 'options' ) && $this->options() ) {
+            require_once __DIR__ . '/includes/class-xt-woofc-v3.php';
+            // Pro preview parts: includes/pro/ is only in Pro builds.
+            if ( is_readable( __DIR__ . '/includes/pro/class-xt-woofc-v3-pro.php' ) ) {
+                require_once __DIR__ . '/includes/pro/class-xt-woofc-v3-pro.php';
+            }
+            $v3_class = ( class_exists( 'XT_Woo_Floating_Cart_V3_Pro' ) ? 'XT_Woo_Floating_Cart_V3_Pro' : 'XT_Woo_Floating_Cart_V3' );
+            $this->v3_glue = new $v3_class($this);
+        }
     }
+
+    /**
+     * Framework 3 glue.
+     *
+     * @var XT_Woo_Floating_Cart_V3|null
+     */
+    protected $v3_glue = null;
 
     /**
      * Load Freemius License Manager

@@ -70,21 +70,6 @@ if ( ! class_exists( 'XTFW_System_Status' ) ) {
 
             $this->core = $core;
 
-            $this->_requirement_labels = array(
-                'min_wp_version'    => esc_html__( 'WordPress Version', 'xt-framework' ),
-                'min_wc_version'    => esc_html__( 'WooCommerce Version', 'xt-framework' ),
-                'wp_memory_limit'   => esc_html__( 'Available Memory', 'xt-framework' ),
-                'min_php_version'   => esc_html__( 'PHP Version', 'xt-framework' ),
-                'min_tls_version'   => esc_html__( 'TLS Version', 'xt-framework' ),
-                'wp_cron_enabled'   => esc_html__( 'WordPress Cron', 'xt-framework' ),
-                'simplexml_enabled' => esc_html__( 'SimpleXML', 'xt-framework' ),
-                'mbstring_enabled'  => esc_html__( 'MultiByte String', 'xt-framework' ),
-                'gd_enabled'        => esc_html__( 'GD Library', 'xt-framework' ),
-                'iconv_enabled'     => esc_html__( 'Iconv Module', 'xt-framework' ),
-                'opcache_enabled'   => esc_html__( 'OPCache Save Comments', 'xt-framework' ),
-                'url_fopen_enabled' => esc_html__( 'URL FOpen', 'xt-framework' ),
-            );
-
             add_filter( 'xtfw_admin_tabs', array( $this, 'add_system_status_tab'), 1, 1 );
             add_filter( 'xtfw_global_menu_badges', array( $this, 'global_menu_badges'), 1, 1 );
             add_action( 'upgrader_process_complete', array( $this, 'flush_cache'), 10, 2 );
@@ -92,25 +77,42 @@ if ( ! class_exists( 'XTFW_System_Status' ) ) {
 
             add_action('xtfw_plugins_loaded', function() {
 
-                if($this->core->framework_tabs()->is_tab($this->slug)) {
-                    $this->flush_cache(false);
-                }
-
                 $this->render_notices();
 
             }, 99);
         }
 
-        public function flush_cache($flushSystemInfo = true) {
+        /**
+         * Requirement labels, translated on first use (never before init: no early textdomain load).
+         *
+         * @return array<string,string>
+         */
+        protected function requirement_labels() {
 
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified below before mutation.
-            $refresh_requested = isset( $_GET['xtfw-refresh-sysinfo'] ) && is_scalar( $_GET['xtfw-refresh-sysinfo'] ) && 'true' === sanitize_text_field( wp_unslash( $_GET['xtfw-refresh-sysinfo'] ) );
-
-            if ( $refresh_requested ) {
-                $this->verify_system_status_action( 'xtfw_refresh_system_info' );
+            if ( empty( $this->_requirement_labels ) ) {
+                $this->_requirement_labels = array(
+                    'min_wp_version'    => esc_html__( 'WordPress Version', 'xt-framework' ),
+                    'min_wc_version'    => esc_html__( 'WooCommerce Version', 'xt-framework' ),
+                    'wp_memory_limit'   => esc_html__( 'Available Memory', 'xt-framework' ),
+                    'min_php_version'   => esc_html__( 'PHP Version', 'xt-framework' ),
+                    'min_tls_version'   => esc_html__( 'TLS Version', 'xt-framework' ),
+                    'wp_cron_enabled'   => esc_html__( 'WordPress Cron', 'xt-framework' ),
+                    'simplexml_enabled' => esc_html__( 'SimpleXML', 'xt-framework' ),
+                    'mbstring_enabled'  => esc_html__( 'MultiByte String', 'xt-framework' ),
+                    'gd_enabled'        => esc_html__( 'GD Library', 'xt-framework' ),
+                    'iconv_enabled'     => esc_html__( 'Iconv Module', 'xt-framework' ),
+                    'opcache_enabled'   => esc_html__( 'OPCache Save Comments', 'xt-framework' ),
+                    'url_fopen_enabled' => esc_html__( 'URL FOpen', 'xt-framework' ),
+                );
             }
 
-            if($flushSystemInfo || $refresh_requested) {
+            return $this->_requirement_labels;
+        }
+
+        public function flush_cache($flushSystemInfo = true) {
+
+            // "Run checks again" is POST /xtfw/v1/system-status (XTFW\Dashboard\Hub).
+            if($flushSystemInfo) {
                 delete_option('xtfw_system_info');
             }
 
@@ -164,64 +166,17 @@ if ( ! class_exists( 'XTFW_System_Status' ) ) {
 
         public function add_system_status_tab( $tabs ) {
 
+            // The menu item (with its warning badge); the page is the XT dashboard's System status route (3.0.0.36).
             $tabs[] = array(
                 'id'        => $this->slug,
                 'title'     => esc_html__( 'System Status', 'xt-framework' ),
                 'badges'    => array($this, 'get_badges'),
                 'order'     => 0,
                 'show_menu' => true,
-                'content'   => array(
-                    'type'     => 'function',
-                    'function' => array( $this, 'show_information_panel' )
-                ),
-                'callback' => array($this, 'system_status_tab_callback')
+                'redirect'  => admin_url( 'admin.php?page=' . $this->core->framework_slug() . '#/system-status' ),
             );
 
             return $tabs;
-        }
-
-        /**
-         * System status callback function
-         *
-         * @since    1.0.0
-         */
-        public function system_status_tab_callback() {
-
-            add_action( 'admin_enqueue_scripts', array($this, 'enqueue_assets'));
-        }
-
-        /**
-         * Register the JavaScript & stylesheets for the System Status tabs area.
-         *
-         * @since    1.0.0
-         */
-        public function enqueue_assets() {
-
-            wp_add_inline_script( 'xt-jquery-tiptip', "
-			    
-			    jQuery(document).on('ready', function() {
-                    jQuery( '.xtfw-help-tip' ).tipTip( {
-                        'attribute': 'data-tip',
-                        'fadeIn': 50,
-                        'fadeOut': 50,
-                        'delay': 200
-                    });
-                    
-                    jQuery('.template-overrides thead').on('click', function() {
-                    
-                        var table = jQuery(this).closest('table');
-                        if(!table.hasClass('active-meta-box')) {
-                            table.addClass('active-meta-box');
-                        }else{
-                            table.removeClass('active-meta-box');
-                        }
-                            
-                    });
-			    });
-			");
-
-            wp_enqueue_style('xt-jquery-tiptip');
-            wp_enqueue_script('xt-jquery-tiptip');
         }
 
         /**
@@ -232,7 +187,9 @@ if ( ! class_exists( 'XTFW_System_Status' ) ) {
          */
         public function get_latest_theme_version( $theme ) {
 
-            include_once ABSPATH . 'wp-admin/includes/theme.php';
+            if ( ! function_exists( 'themes_api' ) ) {
+                require_once ABSPATH . 'wp-admin/includes/theme.php';
+            }
 
             $api = themes_api(
                 'theme_information',
@@ -442,527 +399,6 @@ if ( ! class_exists( 'XTFW_System_Status' ) ) {
         }
 
         /**
-         * Add "System Information" page template under the framework menu
-         *
-         * @return void
-         * @since  1.0.0
-         * @author XplodedThemes
-         */
-        public function show_information_panel() {
-
-            $this->verify_system_status_capability();
-
-            $this->check_system_status();
-
-            $labels = $this->_requirement_labels;
-
-            $system_info        = get_option( 'xtfw_system_info' );
-
-            $recommended_memory = 134217728;
-            $server_ip          = 'n/a';
-
-            if ( isset( $_SERVER['SERVER_ADDR'] ) && is_scalar( $_SERVER['SERVER_ADDR'] ) ) {
-                $candidate_ip = sanitize_text_field( wp_unslash( $_SERVER['SERVER_ADDR'] ) );
-
-                if ( filter_var( $candidate_ip, FILTER_VALIDATE_IP ) ) {
-                    $server_ip = $candidate_ip;
-                }
-            }
-
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified below before sensitive output.
-            $show_php_info = isset( $_GET['xtfw-phpinfo'] ) && is_scalar( $_GET['xtfw-phpinfo'] ) && 'true' === sanitize_text_field( wp_unslash( $_GET['xtfw-phpinfo'] ) );
-
-            if ( $show_php_info ) {
-                $this->verify_system_status_action( 'xtfw_view_php_info' );
-            }
-
-            ?>
-            <div id="xt-framework-sysinfo" class="wrap xt-framework-system-info">
-
-                <?php if ( ! $show_php_info ): ?>
-
-                    <h3><?php echo esc_html__( 'General Info', 'xt-framework' ); ?></h3>
-                    <table class="widefat striped general-info-table">
-                        <tr>
-                            <th>
-                                <?php esc_html_e( 'Site URL', 'xt-framework' ); ?>
-                            </th>
-                            <td class="requirement-value">
-                                <a target="_blank"
-                                   href="<?php echo esc_url( get_site_url() ); ?>"><?php echo esc_url( get_site_url() ); ?></a>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>
-                                <?php esc_html_e( 'Server IP Address', 'xt-framework' ); ?>
-                            </th>
-                            <td class="requirement-value">
-                                <?php echo esc_html( $server_ip ); ?>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>
-                                <?php esc_html_e( 'XT Framework Active PATH', 'xt-framework' ); ?>
-                            </th>
-                            <td class="requirement-value">
-                                <?php echo esc_html( plugin_basename( $this->core->plugin_framework_path( null, null, true ) ) ); ?>
-
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>
-                                <?php esc_html_e( 'XT Framework Active Version', 'xt-framework' ); ?>
-                            </th>
-                            <td class="requirement-value success">
-                                <strong><?php echo esc_html($this->core->framework_version()); ?></strong>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>
-                                <?php esc_html_e( 'Freemius SDK Active Version', 'xt-framework' ); ?>
-                            </th>
-                            <td class="requirement-value success">
-                                <strong><?php echo esc_html($this->core->access_manager()->get_sdk_version()); ?></strong>
-                            </td>
-                        </tr>
-                    </table>
-
-                    <h3><?php echo esc_html__( 'Active XT Plugins', 'xt-framework' ); ?><?php echo (is_network_admin() ? ' <span class="xtfw-heading-badge">'.esc_html__( 'Network Activated', 'xt-framework' ).'</span>' : ''); ?></h3>
-                    <?php if(count($this->core->instances())):?>
-                        <table class="widefat striped xt-plugins-table">
-                            <thead>
-                            <tr>
-                                <th>
-                                    <?php echo esc_html('Plugin Name', 'xt-framework');?>
-                                </th>
-                                <th>
-                                    <?php echo esc_html('Version', 'xt-framework');?>
-                                </th>
-                                <th>
-                                    <?php echo esc_html('FW Version', 'xt-framework');?>
-                                </th>
-                                <th>
-                                    <?php echo esc_html('Path', 'xt-framework');?>
-                                </th>
-                                <th>
-                                    <?php echo esc_html('License Type', 'xt-framework');?>
-                                </th>
-                                <th>
-                                </th>
-                            </tr>
-                            </thead>
-                            <?php
-
-                            foreach ( $this->core->instances() as $instance ) : ?>
-
-                                <?php
-                                $version_class = !$instance->plugin_is_latest_framework_version() ? 'error' : 'success';
-                                ?>
-                                <tr>
-                                    <th class="requirement-name">
-                                        <a href="<?php echo esc_url($instance->plugin_self_admin_url()); ?>">
-                                            <?php echo esc_html($instance->plugin_name()); ?>
-                                        </a>
-                                    </th>
-                                    <td class="requirement-value">
-                                        <strong>v.<?php echo esc_html($instance->plugin_version()); ?></strong>
-                                    </td>
-                                    <td class="requirement-value <?php echo esc_attr($version_class);?>">
-                                        <strong>v.<?php echo esc_html($instance->plugin_framework_version()); ?></strong>
-                                    </td>
-                                    <td class="requirement-value">
-                                        <?php echo esc_html( plugin_basename( $instance->plugin_path() ) ); ?>
-                                    </td>
-                                    <td class="requirement-value">
-                                        <img src="<?php echo esc_url( xtfw_dir_url( XTFW_DIR_ADMIN_TABS_ASSETS ) ); ?>/images/markets/<?php echo esc_attr( $instance->market() ); ?>.svg" class="xtfw-market-logo xtfw-market-<?php echo esc_attr( $instance->market() ) ?>"/>
-                                    </td>
-                                    <td class="requirement-value align-right">
-                                        <?php $instance->plugin_tabs()->render_header_badges( false ); ?>
-                                    </td>
-                                </tr>
-
-                            <?php endforeach; ?>
-                        </table>
-                    <?php else : ?>
-                        <table class="widefat striped xt-module-na" cellspacing="0">
-                            <tr>
-                                <td class="requirement-name" data-export-label="XT Modules"><?php esc_html_e( 'No Active XT Plugins Found', 'xt-framework'); ?> <?php echo (is_network_admin() ? esc_html__( 'at the Network Level', 'xt-framework' ) : ''); ?></td>
-                            </tr>
-                        </table>
-                    <?php endif; ?>
-
-                    <h3><?php echo esc_html__( 'Active XT Shared Modules', 'xt-framework' ); ?></h3>
-                    <?php if($this->core->has_modules()):?>
-                        <table class="widefat striped xt-plugins-table">
-                            <thead>
-                            <tr>
-                                <th>
-                                    <?php echo esc_html__('Module Name', 'xt-framework');?>
-                                </th>
-                                <th>
-                                    <?php echo esc_html__('Loaded From', 'xt-framework');?>
-                                </th>
-                                <th>
-                                    <?php echo esc_html__('Shared By', 'xt-framework');?>
-                                </th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <?php foreach ( $this->core->modules()->all() as $module ) : ?>
-                                <tr>
-                                    <th class="requirement-name">
-                                        <?php if(!is_network_admin()):?>
-                                            <a href="<?php echo esc_url($module->admin_url()); ?>">
-                                                <?php echo esc_html($module->menu_name()); ?>
-                                            </a>
-                                        <?php else: ?>
-                                            <strong><?php echo esc_html($module->menu_name()); ?></strong>
-                                        <?php endif; ?>
-                                    </th>
-                                    <td class="requirement-value">
-                                        <?php echo esc_html( plugin_basename( $module->path() ) ); ?>
-                                    </td>
-                                    <td class="requirement-value">
-                                        <ul class="module_shared_by">
-                                            <?php if(!empty($module->shared_by())):?>
-                                                <?php foreach($module->shared_by() as $plugin): ?>
-                                                    <li><?php echo esc_html($plugin);?></li>
-                                                <?php endforeach; ?>
-                                            <?php else: ?>
-                                                <li><?php echo esc_html__('None', 'xt-framework');?></li>
-                                            <?php endif; ?>
-                                        </ul>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    <?php else : ?>
-                        <table class="widefat striped xt-module-na" cellspacing="0">
-                            <tr>
-                                <td class="requirement-name" data-export-label="XT Modules"><?php esc_html_e( 'No shared modules found', 'xt-framework'); ?></td>
-                            </tr>
-                        </table>
-                    <?php endif; ?>
-
-                    <h3><?php echo esc_html__( 'Active Theme', 'xt-framework' ); ?></h3>
-                    <table class="widefat striped active-theme" cellspacing="0">
-                        <tbody>
-                        <tr>
-                            <th class="requirement-name" style="width: 25%" data-export-label="Name"><?php esc_html_e( 'Name', 'xt-framework'); ?>:</th>
-                            <td style="width: 3%" class="help"><?php xtfw_help_tip( esc_html__( 'The name of the current active theme.', 'xt-framework') ); /* phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped */ ?></td>
-                            <td><?php echo esc_html( $this->_theme['name'] ); ?></td>
-                        </tr>
-                        <tr>
-                            <th class="requirement-name" data-export-label="Version"><?php esc_html_e( 'Version', 'xt-framework'); ?>:</th>
-                            <td class="help"><?php xtfw_help_tip( esc_html__( 'The installed version of the current active theme.', 'xt-framework') ); /* phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped */ ?></td>
-                            <td>
-                                <?php
-                                if ( version_compare( $this->_theme['version'], $this->_theme['version_latest'], '<' ) ) {
-                                    /* translators: 1: current version. 2: latest version */
-                                    echo esc_html( sprintf( __( '%1$s (update to version %2$s is available)', 'xt-framework'), $this->_theme['version'], $this->_theme['version_latest'] ) );
-                                } else {
-                                    echo esc_html( $this->_theme['version'] );
-                                }
-                                ?>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th class="requirement-name" data-export-label="Author URL"><?php esc_html_e( 'Author URL', 'xt-framework'); ?>:</th>
-                            <td class="help"><?php xtfw_help_tip( esc_html__( 'The theme developers URL.', 'xt-framework') ); /* phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped */ ?></td>
-                            <td><a target="_blank" href="<?php echo esc_url( $this->_theme['author_url'] ); ?>"><?php echo esc_html( $this->_theme['author_url'] ); ?></a></td>
-                        </tr>
-                        <tr>
-                            <th class="requirement-name" data-export-label="Child Theme"><?php esc_html_e( 'Child theme', 'xt-framework'); ?>:</th>
-                            <td class="help"><?php xtfw_help_tip( esc_html__( 'Displays whether or not the current theme is a child theme.', 'xt-framework') ); /* phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped */ ?></td>
-                            <td>
-                                <?php
-                                if ( $this->_theme['is_child_theme'] ) {
-                                    echo '<mark class="yes"><span class="dashicons dashicons-yes"></span></mark>';
-                                } else {
-                                    /* Translators: %s docs link. */
-                                    echo '<span class="dashicons dashicons-no-alt"></span> &ndash; ' . wp_kses_post( sprintf( __( 'If you are modifying WooCommerce on a parent theme that you did not build personally we recommend using a child theme. See: <a href="%s" target="_blank">How to create a child theme</a>', 'xt-framework'), 'https://developer.wordpress.org/themes/advanced-topics/child-themes/' ) );
-                                }
-                                ?>
-                            </td>
-                        </tr>
-                        <?php if ( $this->_theme['is_child_theme'] ) : ?>
-                            <tr>
-                                <th class="requirement-name" data-export-label="Parent Theme Name"><?php esc_html_e( 'Parent theme name', 'xt-framework'); ?>:</th>
-                                <td class="help"><?php xtfw_help_tip( esc_html__( 'The name of the parent theme.', 'xt-framework') ); /* phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped */ ?></td>
-                                <td><?php echo esc_html( $this->_theme['parent_name'] ); ?></td>
-                            </tr>
-                            <tr>
-                                <th class="requirement-name" data-export-label="Parent Theme Version"><?php esc_html_e( 'Parent theme version', 'xt-framework'); ?>:</th>
-                                <td class="help"><?php xtfw_help_tip( esc_html__( 'The installed version of the parent theme.', 'xt-framework') ); /* phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped */ ?></td>
-                                <td>
-                                    <?php
-                                    echo esc_html( $this->_theme['parent_version'] );
-                                    if ( version_compare( $this->_theme['parent_version'], $this->_theme['parent_version_latest'], '<' ) ) {
-                                        /* translators: %s: parent theme latest version */
-                                        echo ' &ndash; <strong style="color:red;">' . sprintf( esc_html__( '%s is available', 'xt-framework'), esc_html( $this->_theme['parent_version_latest'] ) ) . '</strong>';
-                                    }
-                                    ?>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th class="requirement-name" data-export-label="Parent Theme Author URL"><?php esc_html_e( 'Parent theme author URL', 'xt-framework'); ?>:</th>
-                                <td class="help"><?php xtfw_help_tip( esc_html__( 'The parent theme developers URL.', 'xt-framework') ); /* phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped */ ?></td>
-                                <td><a target="_blank" href="<?php echo esc_url( $this->_theme['parent_author_url'] ); ?>"><?php echo esc_html( $this->_theme['parent_author_url'] ); ?></a></td>
-                            </tr>
-                        <?php endif ?>
-                        <tr>
-                            <th class="requirement-name" data-export-label="WooCommerce Support"><?php esc_html_e( 'WooCommerce support', 'xt-framework'); ?>:</th>
-                            <td class="help"><?php xtfw_help_tip( esc_html__( 'Displays whether or not the current active theme declares WooCommerce support.', 'xt-framework') ); /* phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped */ ?></td>
-                            <td>
-                                <?php
-                                if ( ! $this->_theme['has_woocommerce_support'] ) {
-                                    echo '<mark class="error"><span class="dashicons dashicons-warning"></span> ' . esc_html__( 'Not declared', 'xt-framework') . '</mark>';
-                                } else {
-                                    echo '<mark class="yes"><span class="dashicons dashicons-yes"></span></mark>';
-                                }
-                                ?>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-
-                    <h3 id="template-overrides">
-                        <?php echo esc_html__( 'Template Overrides', 'xt-framework' ); ?>
-                        <span class="info-link">
-                            <a href="https://docs.xplodedthemes.com/article/127-template-structure" target="_blank">
-                                <?php xtfw_help_tip(esc_html__( 'Click here to learn how to override plugin templates within your theme', 'xt-framework')); ?>
-                            </a>
-                        </span>
-                        <?php if ( !empty($this->_theme['templates']) && $this->_theme['templates']['outdated'] > 0) : ?>
-                            <span class="action-link">
-                            <mark class="error">
-                                <span class="dashicons dashicons-warning"></span>
-                            </mark>
-                            <a href="https://docs.xplodedthemes.com/article/128-fixing-outdated-plugin-templates" target="_blank">
-                                <?php esc_html_e( 'Learn how to update outdated templates', 'xt-framework'); ?>
-                            </a>
-                        </span>
-                        <?php endif; ?>
-                    </h3>
-
-                    <?php if ( !empty($this->_theme['templates']) && ! empty( $this->_theme['templates']['overrides'] ) ) :
-
-                        foreach ($this->_theme['templates']['overrides'] as $plugin_name => $data) : ?>
-                            <table class="widefat striped template-overrides">
-                                <thead>
-                                <tr>
-                                    <th class="requirement-name" style="width: 25%;font-weight: bold;vertical-align: top;" data-export-label="Overrides">
-                                        <?php echo esc_html($plugin_name); ?>
-                                        <?php if(!empty($data['outdated'])): ?>
-                                            <mark class="error"><?php /* translators: %s: number of outdated templates. */ printf( esc_html( _n( '%s outdated template', '%s outdated templates', $data['outdated'], 'xt-framework' ) ), esc_html( number_format_i18n( $data['outdated'] ) ) ); ?> </mark>
-                                        <?php endif; ?>
-                                        <span class="arrow-up dashicons dashicons-arrow-up-alt2"></span>
-                                        <span class="arrow-down dashicons dashicons-arrow-down-alt2"></span>
-                                    </th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr>
-                                    <td class="requirement-value">
-                                        <?php
-                                        $i = 0;
-                                        foreach($data['overrides'] as $override) {
-                                            if ( $override['core_version'] && ( empty( $override['version'] ) || version_compare( $override['version'], $override['core_version'], '<' ) ) ) {
-                                                $current_version = $override['version'] ? $override['version'] : '-';
-                                                printf(
-                                                /* Translators: %1$s: Template name, %2$s: Template version, %3$s: Core version. */
-                                                    esc_html__( '%1$s version %2$s is out of date. The core version is %3$s', 'xt-framework' ),
-                                                    '<code>' . esc_html( $override['file'] ) . '</code>',
-                                                    '<strong style="color:red">' . esc_html( $current_version ) . '</strong>',
-                                                    '<strong style="color:green">' .esc_html( $override['core_version'] ) . '</strong>'
-                                                );
-                                            } else {
-                                                echo '<code>' . esc_html( $override['file'] ) . '</code>';
-                                            }
-                                            echo '<br>';
-                                            $i++;
-                                        }
-                                        ?>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
-
-                        <?php endforeach; ?>
-
-                    <?php else : ?>
-                        <table class="widefat striped template-overrides-na" cellspacing="0">
-                            <tr>
-                                <td class="requirement-name" data-export-label="Overrides"><?php esc_html_e( 'No template overrides found', 'xt-framework'); ?></td>
-                            </tr>
-                        </table>
-                    <?php endif; ?>
-
-                    <h3>
-                        <?php echo esc_html__( 'System Info', 'xt-framework' ); ?>
-                        <span class="action-link">
-                            <a href="<?php echo esc_url( wp_nonce_url( add_query_arg( array( 'xtfw-refresh-sysinfo' => 'true' ) ), 'xtfw_refresh_system_info', '_xtfw_nonce' ) ) ?>" title="<?php esc_attr_e( 'Refresh System Info', 'xt-framework'); ?>">
-                                <span class="dashicons dashicons-image-rotate"></span>
-                            </a>
-                        </span>
-                    </h3>
-                    <table class="widefat striped system-info-table">
-                        <?php foreach ( $system_info['system_info'] as $key => $item ): ?>
-                            <?php
-                            $to_be_enabled = strpos( $key, '_enabled' ) !== false;
-                            $has_errors    = isset( $item['errors'] );
-                            $has_warnings  = false;
-
-                            if ( $key == 'wp_memory_limit' && ! $has_errors ) {
-                                $has_warnings = $item['value'] < $recommended_memory;
-                            } elseif ( ( $key == 'min_tls_version') && ! $has_errors ) {
-                                $has_warnings = $item['value'] == 'n/a';
-                            }
-
-                            if(empty($labels[ $key ])) {
-                                continue;
-                            }
-                            ?>
-                            <tr>
-                                <th class="requirement-name">
-                                    <?php echo wp_kses_post($labels[ $key ]); ?>
-                                </th>
-                                <td class="requirement-value <?php echo( $has_errors ? 'has-errors' : '' ) ?> <?php echo( $has_warnings ? 'has-warnings' : '' ) ?>">
-                                    <span class="dashicons dashicons-<?php echo( $has_errors || $has_warnings ? 'warning' : 'yes' ) ?>"></span>
-
-                                    <?php if ( $to_be_enabled ) {
-                                        echo ($item['value']) ? esc_html__( 'Enabled', 'xt-framework' ) : esc_html__( 'Disabled', 'xt-framework' );
-                                    } elseif ( $key == 'wp_memory_limit' ) {
-                                        echo esc_html( size_format( $item['value'] ) );
-                                    } else {
-
-                                        if ( $item['value'] == 'n/a' ) {
-                                            echo esc_html__( 'N/A', 'xt-framework' );
-                                        } else {
-                                            echo esc_html($item['value']);
-                                        }
-
-                                    } ?>
-
-                                </td>
-                                <td class="requirement-messages">
-                                    <?php if ( $has_errors ) : ?>
-                                        <ul>
-                                            <?php foreach ( $item['errors'] as $plugin => $requirement ) : ?>
-                                                <li>
-                                                    <?php
-                                                    if ( $to_be_enabled ) {
-                                                        /* translators: 1: plugin name, 2: required PHP extension or setting. */
-                                                        echo sprintf( esc_html__( '%1$s needs %2$s enabled', 'xt-framework' ), '<b>' . esc_html($plugin) . '</b>', '<b>' . esc_html($labels[ $key ]) . '</b>' );
-                                                    } elseif ( $key == 'wp_memory_limit' ) {
-                                                        /* translators: 1: plugin name, 2: memory size. */
-                                                        echo sprintf( esc_html__( '%1$s needs at least %2$s of available memory', 'xt-framework' ), '<b>' . esc_html($plugin) . '</b>', '<span class="error">' . esc_html( size_format( $this->memory_size_to_num( $requirement ) ) ) . '</span>' );
-                                                        if ( $this->memory_size_to_num( $requirement ) < $recommended_memory ) {
-                                                            echo '<br/>';
-                                                            /* translators: %s: memory size. */
-                                                            echo sprintf( esc_html__( 'For optimal functioning of our plugins, we suggest setting at least %s of available memory', 'xt-framework' ), '<span class="error">' . esc_html( size_format( $recommended_memory ) ) . '</span>' );
-                                                        }
-                                                    } else {
-                                                        /* translators: 1: plugin name, 2: version number. */
-                                                        echo sprintf( esc_html__( '%1$s needs at least %2$s version', 'xt-framework' ), '<b>' . esc_html($plugin) . '</b>', '<span class="error">' . esc_html($requirement) . '</span>' );
-                                                    }
-                                                    ?>
-                                                </li>
-                                            <?php endforeach; ?>
-                                        </ul>
-                                        <?php switch ( $key ) {
-
-                                            case 'min_wp_version':
-                                            case 'min_wc_version':
-                                                echo esc_html__( 'Update it to the latest version in order to benefit of all new features and security updates.', 'xt-framework' );
-                                                break;
-                                            case 'min_php_version':
-                                            case 'min_tls_version':
-                                                if ( $item['value'] != 'n/a' ) {
-                                                    echo esc_html__( 'Contact your hosting company in order to update it.', 'xt-framework' );
-                                                }
-                                                break;
-                                            case 'wp_cron_enabled':
-                                                /* translators: 1: PHP code, 2: file name. */
-                                                echo sprintf( esc_html__( 'Remove %1$s from %2$s file', 'xt-framework' ), '<code>define( "DISABLE_WP_CRON", true );</code>', '<b>wp-config.php</b>' );
-                                                break;
-                                            case 'mbstring_enabled':
-                                            case 'simplexml_enabled':
-                                            case 'gd_enabled':
-                                            case 'iconv_enabled':
-                                            case 'opcache_enabled':
-                                            case 'url_fopen_enabled':
-                                                echo esc_html__( 'Contact your hosting company in order to enable it.', 'xt-framework' );
-                                                break;
-                                            case 'wp_memory_limit':
-                                                /* translators: 1: opening link tag, 2: closing link tag. */
-                                                echo wp_kses_post( sprintf( __( 'Read more %1$s here%2$s or contact your hosting company in order to increase it.', 'xt-framework' ), '<a href="https://codex.wordpress.org/Editing_wp-config.php#Increasing_memory_allocated_to_PHP" target="_blank">', '</a>' ) );
-                                                break;
-                                            default:
-                                                                                    echo wp_kses_post( apply_filters( 'xtfw_system_generic_message', '', $item ) );
-
-                                        } ?>
-                                    <?php endif; ?>
-
-                                    <?php if ( $has_warnings ) {
-
-                                        if ( $item['value'] != 'n/a' ) {
-
-                                            /* translators: %s: memory size. */
-                                            echo sprintf( esc_html__( 'For optimal functioning of our plugins, we suggest setting at least %s of available memory', 'xt-framework' ), '<span class="error">' . esc_html( size_format( $recommended_memory ) ) . '</span>' );
-                                            echo '<br/>';
-                                            /* translators: 1: opening link tag, 2: closing link tag. */
-                                            echo sprintf( esc_html__( 'Read more %1$s here%2$s or contact your hosting company in order to increase it.', 'xt-framework' ), '<a href="https://codex.wordpress.org/Editing_wp-config.php#Increasing_memory_allocated_to_PHP" target="_blank">', '</a>' );
-
-                                        } else {
-
-                                            switch ( $key ) {
-                                                case 'min_tls_version':
-                                                    /* translators: 1: opening strong tag, 2: closing strong tag. */
-                                                    echo sprintf( esc_html__( 'We cannot determine which %1$sTLS%2$s version is installed.', 'xt-framework' ), '<strong>', '</strong>' );
-                                                    break;
-                                            }
-
-                                        }
-
-                                    } ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </table>
-                    <br>
-                    <p>
-                        <a href="<?php echo esc_url( wp_nonce_url( add_query_arg( array( 'xtfw-phpinfo' => 'true' ) ), 'xtfw_view_php_info', '_xtfw_nonce' ) ) ?>"><?php esc_html_e( 'Show Full PHP Info', 'xt-framework' ) ?></a>
-                    </p>
-                <?php else : ?>
-                    <p>
-                        <a href="<?php echo esc_url( remove_query_arg( array( 'xtfw-phpinfo', '_xtfw_nonce' ) ) ) ?>"><?php esc_html_e( 'Back to System Status', 'xt-framework' ) ?></a>
-                    </p>
-                    <?php
-
-                    ob_start();
-                    // phpcs:disable WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_phpinfo -- Shown only to administrators who open System Status > PHP info (capability and nonce checked).
-                    phpinfo( 61 );
-                    // phpcs:enable WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_phpinfo
-                    $pinfo = ob_get_contents();
-                    ob_end_clean();
-
-                    $pinfo = preg_replace( '%^.*<div class="center">(.*)</div>.*$%ms', '$1', $pinfo );
-                    $pinfo = preg_replace( '%(^.*)<a name=\".*\">(.*)</a>(.*$)%m', '$1$2$3', $pinfo );
-                    $pinfo = str_replace( '<table>', '<table class="widefat striped xtfw-phpinfo">', $pinfo );
-                    $pinfo = str_replace( '<td class="e">', '<th class="e">', $pinfo );
-                    echo wp_kses_post($pinfo);
-                    ?>
-
-                    <a href="#xt-framework-sysinfo"><?php esc_html_e( 'Back to top', 'xt-framework' ) ?></a>
-
-                <?php endif; ?>
-            </div>
-            <?php
-        }
-
-        /**
          * Perform system status check
          *
          * @return void
@@ -1061,7 +497,7 @@ if ( ! class_exists( 'XTFW_System_Status' ) ) {
          */
         public function add_requirements( $plugin_name, $requirements ) {
 
-            $allowed_requirements = array_keys( $this->_requirement_labels );
+            $allowed_requirements = array( 'min_wp_version', 'min_wc_version', 'wp_memory_limit', 'min_php_version', 'min_tls_version', 'wp_cron_enabled', 'simplexml_enabled', 'mbstring_enabled', 'gd_enabled', 'iconv_enabled', 'opcache_enabled', 'url_fopen_enabled' );
 
             foreach ( $requirements as $requirement => $value ) {
 
@@ -1084,7 +520,7 @@ if ( ! class_exists( 'XTFW_System_Status' ) ) {
             if (!empty($system_info) && !empty($system_info['errors']) && ! $this->core->framework_is_admin_url() && ! $this->core->framework_is_admin_url( $this->slug ) ) {
                 /* translators: 1: opening link tag, 2: closing link tag. */
                 $message = sprintf( esc_html__( '{title:}: The system check has detected some compatibility issues on your installation. %1$sClick here%2$s to know more', 'xt-framework' ), '<a href="' . esc_url( $this->core->framework_admin_url( $this->slug ) ) . '"><strong>', '</strong></a>' );
-                $this->core->framework_notices()->add_warning_message( $message );
+                $this->core->framework_notices()->add_warning_message( $message, array(), false ); // Recomputed on every request: no redirect parameter.
             }
 
             $template_overrides = $this->get_cached_template_overrides();
@@ -1092,7 +528,7 @@ if ( ! class_exists( 'XTFW_System_Status' ) ) {
             if(!empty($template_overrides) && $template_overrides['outdated'] > 0) {
                 /* translators: 1: opening link tag, 2: number of templates, 3: closing link tag. */
                 $message =  sprintf( _n( '{title:}: The system check has detected %1$s%2$s outdated plugin template%3$s ', '{title:}: The system check has detected %1$s%2$s outdated plugin templates%3$s', $template_overrides['outdated'], 'xt-framework' ), '<a href="' . esc_url( $this->core->framework_admin_url( $this->slug ).'#template-overrides' ) . '"><strong>', number_format_i18n( $template_overrides['outdated'] ), '</strong></a>' );
-                $this->core->framework_notices()->add_warning_message( $message );
+                $this->core->framework_notices()->add_warning_message( $message, array(), false ); // Recomputed on every request: no redirect parameter.
             }
         }
 
@@ -1143,36 +579,6 @@ if ( ! class_exists( 'XTFW_System_Status' ) ) {
         }
 
         /**
-         * Ensure the current user can access sensitive system information.
-         *
-         * @return void
-         */
-        private function verify_system_status_capability() {
-
-            $capability = $this->core->plugin_dependencies()->depends_on( 'WooCommerce' ) ? 'manage_woocommerce' : 'manage_options';
-
-            if ( ! current_user_can( $capability ) ) {
-                wp_die(
-                    esc_html__( 'You are not allowed to view system information.', 'xt-framework' ),
-                    esc_html__( 'Forbidden', 'xt-framework' ),
-                    array( 'response' => 403 )
-                );
-            }
-        }
-
-        /**
-         * Verify a nonce-protected system-status action.
-         *
-         * @param string $action Nonce action.
-         * @return void
-         */
-        private function verify_system_status_action( $action ) {
-
-            $this->verify_system_status_capability();
-            check_admin_referer( $action, '_xtfw_nonce' );
-        }
-
-        /**
          * Convert site into number
          *
          * @param   $memory_size string
@@ -1201,6 +607,188 @@ if ( ! class_exists( 'XTFW_System_Status' ) ) {
             }
 
             return $size;
+        }
+
+        /**
+         * The System Status as data, for the XT dashboard's System status route (Framework 3).
+         *
+         * Same content as show_information_panel(): general info, active XT plugins, shared modules,
+         * the theme, template overrides and the requirement checks with what to do about each problem.
+         *
+         * @param bool $refresh Re-run the requirement checks first.
+         * @return array
+         */
+        public function report( $refresh = false ) {
+
+            if ( $refresh ) {
+                delete_option( 'xtfw_system_info' );
+                delete_transient( 'xtfw_system_info_templates' );
+                wp_cache_delete( 'xtfw_system_info_templates' );
+            }
+
+            $this->check_system_status();
+
+            if ( empty( $this->_theme ) ) {
+                $this->_theme = $this->get_theme_info();
+            }
+
+            $info        = get_option( 'xtfw_system_info' );
+            $recommended = 134217728;
+            $server_ip   = 'n/a';
+
+            if ( isset( $_SERVER['SERVER_ADDR'] ) && is_scalar( $_SERVER['SERVER_ADDR'] ) ) {
+                $candidate = sanitize_text_field( wp_unslash( $_SERVER['SERVER_ADDR'] ) );
+                if ( filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
+                    $server_ip = $candidate;
+                }
+            }
+
+            $access = $this->core->access_manager();
+            $sdk    = ( $access && method_exists( $access, 'get_sdk_version' ) ) ? $access->get_sdk_version() : ( defined( 'WP_FS__SDK_VERSION' ) ? WP_FS__SDK_VERSION : '' );
+
+            $plugins = array();
+            foreach ( $this->core->instances() as $instance ) {
+                $tier = 'free';
+                $am   = $instance->access_manager();
+                if ( $am && method_exists( $am, 'is_premium' ) && $am->is_premium() ) {
+                    $services = class_exists( '\\XTFW\\Core\\Framework' ) ? \XTFW\Core\Framework::services( $instance->plugin_slug() ) : null;
+                    $tier     = ( $services && $services->gate()->is_pro() ) ? 'pro' : 'pro-inactive';
+                }
+                $plugins[] = array(
+                    'name'      => $instance->plugin_name(),
+                    'version'   => $instance->plugin_version(),
+                    'framework' => $instance->plugin_framework_version(),
+                    'latestFw'  => (bool) $instance->plugin_is_latest_framework_version(),
+                    'path'      => plugin_basename( $instance->plugin_path() ),
+                    'market'    => (string) $instance->market(),
+                    'tier'      => $tier,
+                    'url'       => $instance->plugin_self_admin_url(),
+                );
+            }
+
+            $modules = array();
+            if ( $this->core->has_modules() ) {
+                foreach ( $this->core->modules()->all() as $module ) {
+                    $modules[] = array(
+                        'name'     => $module->menu_name(),
+                        'path'     => plugin_basename( $module->path() ),
+                        'sharedBy' => array_values( (array) $module->shared_by() ),
+                        'url'      => $module->admin_url(),
+                    );
+                }
+            }
+
+            $templates = array();
+            if ( ! empty( $this->_theme['templates']['overrides'] ) ) {
+                foreach ( $this->_theme['templates']['overrides'] as $plugin_name => $data ) {
+                    $files = array();
+                    foreach ( $data['overrides'] as $override ) {
+                        $files[] = array(
+                            'file'     => $override['file'],
+                            'version'  => (string) $override['version'],
+                            'core'     => (string) $override['core_version'],
+                            'outdated' => $override['core_version'] && ( empty( $override['version'] ) || version_compare( $override['version'], $override['core_version'], '<' ) ),
+                        );
+                    }
+                    $templates[] = array(
+                        'plugin'   => $plugin_name,
+                        'outdated' => (int) $data['outdated'],
+                        'files'    => $files,
+                    );
+                }
+            }
+
+            $checks = array();
+            $items  = ( is_array( $info ) && ! empty( $info['system_info'] ) ) ? $info['system_info'] : array();
+            foreach ( $items as $key => $item ) {
+                $value  = $item['value'];
+                $state  = isset( $item['errors'] ) ? 'error' : 'ok';
+                $notes  = array();
+                if ( false !== strpos( $key, '_enabled' ) ) {
+                    $display = $value ? __( 'Enabled', 'xt-framework' ) : __( 'Disabled', 'xt-framework' );
+                } elseif ( 'wp_memory_limit' === $key ) {
+                    $display = size_format( $value );
+                    if ( 'ok' === $state && $value < $recommended ) {
+                        $state   = 'warn';
+                        /* translators: %s: memory size. */
+                        $notes[] = sprintf( __( 'For best results, set at least %s of memory. Ask your host to raise it.', 'xt-framework' ), size_format( $recommended ) );
+                    }
+                } else {
+                    $display = 'n/a' === $value ? __( 'N/A', 'xt-framework' ) : (string) $value;
+                    if ( 'min_tls_version' === $key && 'n/a' === $value && 'ok' === $state ) {
+                        $state   = 'warn';
+                        $notes[] = __( 'The TLS version could not be read. Updates and licence checks need TLS 1.2 or later.', 'xt-framework' );
+                    }
+                }
+                if ( isset( $item['errors'] ) ) {
+                    foreach ( $item['errors'] as $plugin => $requirement ) {
+                        if ( false !== strpos( $key, '_enabled' ) ) {
+                            /* translators: 1: plugin name, 2: requirement. */
+                            $notes[] = sprintf( __( '%1$s needs %2$s enabled.', 'xt-framework' ), $plugin, $this->requirement_labels()[ $key ] );
+                        } elseif ( 'wp_memory_limit' === $key ) {
+                            /* translators: 1: plugin name, 2: memory size. */
+                            $notes[] = sprintf( __( '%1$s needs at least %2$s of memory.', 'xt-framework' ), $plugin, size_format( $this->memory_size_to_num( $requirement ) ) );
+                        } else {
+                            /* translators: 1: plugin name, 2: version. */
+                            $notes[] = sprintf( __( '%1$s needs at least version %2$s.', 'xt-framework' ), $plugin, $requirement );
+                        }
+                    }
+                    if ( 'wp_cron_enabled' === $key ) {
+                        $notes[] = __( 'Remove define( "DISABLE_WP_CRON", true ); from wp-config.php.', 'xt-framework' );
+                    } elseif ( in_array( $key, array( 'min_wp_version', 'min_wc_version' ), true ) ) {
+                        $notes[] = __( 'Update it for the latest features and security fixes.', 'xt-framework' );
+                    } else {
+                        $notes[] = __( 'Ask your hosting company to fix it.', 'xt-framework' );
+                    }
+                }
+                $checks[] = array(
+                    'id'    => $key,
+                    'label' => isset( $this->requirement_labels()[ $key ] ) ? $this->requirement_labels()[ $key ] : $key,
+                    'value' => $display,
+                    'state' => $state,
+                    'notes' => $notes,
+                );
+            }
+
+            $theme = $this->_theme;
+
+            return array(
+                'general'   => array(
+                    'siteUrl'   => get_site_url(),
+                    'serverIp'  => $server_ip,
+                    'path'      => plugin_basename( $this->core->plugin_framework_path( null, null, true ) ),
+                    'framework' => $this->core->framework_version(),
+                    'sdk'       => (string) $sdk,
+                    'wordpress' => get_bloginfo( 'version' ),
+                    'php'       => phpversion(),
+                    'multisite' => is_multisite(),
+                    'network'   => is_network_admin(),
+                ),
+                'plugins'   => $plugins,
+                'modules'   => $modules,
+                'theme'     => array(
+                    'name'          => (string) $theme['name'],
+                    'version'       => (string) $theme['version'],
+                    'latest'        => (string) $theme['version_latest'],
+                    'authorUrl'     => (string) $theme['author_url'],
+                    'child'         => (bool) $theme['is_child_theme'],
+                    'parent'        => $theme['is_child_theme'] ? array(
+                        'name'    => (string) $theme['parent_name'],
+                        'version' => (string) $theme['parent_version'],
+                        'latest'  => (string) $theme['parent_version_latest'],
+                    ) : null,
+                    'woocommerce'   => (bool) $theme['has_woocommerce_support'],
+                ),
+                'templates' => $templates,
+                'outdated'  => ! empty( $theme['templates']['outdated'] ) ? (int) $theme['templates']['outdated'] : 0,
+                'checks'    => $checks,
+                'errors'    => is_array( $info ) && ! empty( $info['errors'] ),
+                'links'     => array(
+                    'templates' => 'https://docs.xplodedthemes.com/article/127-template-structure',
+                    'outdated'  => 'https://docs.xplodedthemes.com/article/128-fixing-outdated-plugin-templates',
+                    'phpinfo'   => add_query_arg( '_wpnonce', wp_create_nonce( 'xtfw_view_php_info' ), admin_url( 'admin-post.php?action=xtfw_phpinfo' ) ),
+                ),
+            );
         }
 
         /**

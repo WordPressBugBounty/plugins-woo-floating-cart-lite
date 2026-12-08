@@ -5,10 +5,10 @@ Contributors: XplodedThemes
 Author: XplodedThemes
 Author URI: https://www.xplodedthemes.com
 Tags: floating cart, woocommerce side cart, ajax add to cart, mini cart, upsell
-Requires at least: 4.6
+Requires at least: 6.6
 Tested up to: 7.1
-Stable tag: 2.8.16
-Requires PHP: 5.4
+Stable tag: 2.9.3
+Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,30 @@ Installing "Floating Cart for WooCommerce" can be done by following these steps:
 3. Activate the plugin through the 'Plugins' menu in WordPress
 
 == Changelog ==
+
+#### V.2.9.3 - 2026-12-08
+- **security**: XT Framework 3.0.0.43: the Plans and Pricing screen no longer acts on redirect messages posted by other websites (one could send the screen to any address, javascript: links included), and the plugin's admin screens now tell the browser to cut the link to a window from another site that opened them
+- **new**: the first release on XT Framework 3: a new settings screen with a live preview of your store (cart open included), search, Free and Pro side by side, Insights and Modules, and the licence, account and changelog screens in the same place. Every saved setting stays exactly as it is
+- **update**: Versions 2.9.0 to 2.9.2 below were not released separately; their changes ship in this version
+
+#### V.2.9.2 - 2026-12-04
+- **update**: The cart's Pro scripts and styles load only in Pro: the free version's cart script and stylesheet contain only Free features
+
+#### V.2.9.1 - 2026-12-04
+- **update**: The free version contains only Free features: Pro settings and Pro code ship only in Pro
+- **new**: Theme Cart Opens Floating Cart (on by default): your theme's own cart button, WooCommerce's Mini-Cart in block themes or the header cart link in classic themes, opens the Floating Cart instead of the theme's drawer or the cart page. Its count and total stay in step with changes made in the Floating Cart
+- **new**: Hide Theme Cart is in the settings for every theme (it was only shown for Storefront and Divi): the Cart Menu Item takes the place of WooCommerce's Mini-Cart
+- **update**: Cart Trigger Hidden and Theme Cart Opens Floating Cart change the settings preview instantly
+
+#### V.2.9.0 - 2026-11-20
+- **new**: A new settings screen (XT Framework 3) with a live preview of your store, search, Free and Pro side by side, and a "Cart open" preview. Every setting you saved stays exactly as it is: same values, same storefront, nothing to migrate, and the Customizer keeps working on the same settings
+- **new**: Insights: anonymous counts of quantity changes, removed products and coupons applied in the cart, with the most removed products. Can be switched off under Modules
+- **new**: The cart menu item works in block themes (core Navigation and the WooCommerce Mini-Cart block), and the total savings show in the Cart and Checkout blocks
+- **update**: Accessibility: the cart panel is a labelled dialog, 44px tap areas for product names, Remove and the quantity buttons, reduced motion respected, and the trigger keeps clear of phone browser bars and follows the icon colours in dark mode
+- **update**: Colours you never set now follow your theme's palette (block themes and Global Styles): text, buttons, borders, counter badges and coupons. Colours you saved stay exactly as they are; classic themes without a palette keep the old defaults
+- **update**: Coupons: the Apply buttons are 44px tall with a centred label, coupon cards in a row share one height, and the saving uses the theme's success colour instead of a fixed green
+- **fix**: Suggested products no longer switch Variation Swatches on after the cart renders
+- **update**: XT Framework 3.0.0.22
 
 #### V.2.8.16 - 2026-11-08
 - **update**: Faster page loads: the body scroll lock and the suggested products slider scripts now load in the footer instead of blocking the page head. The cart looks and behaves exactly as before

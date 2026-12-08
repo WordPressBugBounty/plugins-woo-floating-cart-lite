@@ -1,0 +1,19 @@
+/* The "available in Pro" strip some settings screens show (product, coupon, term and settings screens of
+   the plugin). Every rule targets the strip's own classes. */
+.xtfw-pro-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px;padding:10px 12px 10px 10px;border:1px solid #dcdde1;border-radius:12px;background:linear-gradient(180deg,#fff,#f6f7f9);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d2229;box-shadow:0 1px 2px rgba(16,21,31,.04)}
+.woocommerce_options_panel .xtfw-pro-strip{margin:12px 12px 4px}
+.xtfw-pro-pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;background:#0b0f17;color:#f7f8f8;font-size:11.5px;font-weight:600;letter-spacing:.01em}
+.xtfw-pro-pill:before{content:"";width:5px;height:5px;border-radius:50%;background:#1b95e0}
+.xtfw-pro-text{flex:1 1 220px;min-width:0;color:#4b525c}
+.xtfw-pro-acts{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.xtfw-pro-strip a{text-decoration:none;box-shadow:none}
+.xtfw-pro-link{color:#1373b7;font-weight:600}
+.xtfw-pro-link:hover{text-decoration:underline;text-underline-offset:3px}
+.xtfw-pro-btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;border-radius:999px;background:#1373b7;color:#fff!important;font-weight:600;transition:background .2s,transform .12s}
+.xtfw-pro-btn:hover{background:#1479c0}.xtfw-pro-btn:active{transform:scale(.97)}
+.xtfw-pro-btn:focus-visible,.xtfw-pro-link:focus-visible{outline:2px solid #1373b7;outline-offset:2px}
+.xtfw-pro-strip.is-big{padding:18px 20px;background:radial-gradient(120% 160% at 100% 0,rgba(27,149,224,.18),transparent 55%),linear-gradient(160deg,#161c29,#0b0f17);border-color:#0b0f17}
+.xtfw-pro-strip.is-big .xtfw-pro-text{color:#b0bcd6;font-size:14px}.xtfw-pro-strip.is-big .xtfw-pro-pill{background:#1f2737}.xtfw-pro-strip.is-big .xtfw-pro-link{color:#4aaced}
+tr.xtfw-pro-row>td{padding:0}
+@media (max-width:782px){.xtfw-pro-btn{height:40px}.xtfw-pro-acts{width:100%}}
+@media (prefers-reduced-motion:reduce){.xtfw-pro-btn{transition:none}}

@@ -15,6 +15,14 @@
 class Xirki_Field_Text extends Xirki_Field_Xirki_Generic {
 
 	/**
+	 * Placeholder text (declared so PHP 8.2+ does not warn about a dynamic property).
+	 *
+	 * @access protected
+	 * @var string
+	 */
+	protected $placeholder = '';
+
+	/**
 	 * Sets the $choices
 	 *
 	 * @access protected

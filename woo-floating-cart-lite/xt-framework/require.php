@@ -12,6 +12,14 @@ require_once XTFW_DIR_INCLUDES . '/functions-formatting.php';
 require_once XTFW_DIR_INCLUDES . '/functions-helpers.php';
 require_once XTFW_DIR_INCLUDES . '/functions-metabox.php';
 
+// Customizer, settings and admin-tabs classes load on first use (by their XTFW_ or XT_Framework_ name).
+require_once XTFW_DIR_INCLUDES . '/legacy/autoload.php';
+
+// Framework 3: PSR-4 autoloader for XTFW\ (nothing loads until a plugin declares a schema) and template helpers.
+require_once XTFW_DIR_INCLUDES . '/v3/autoload.php';
+require_once XTFW_DIR_INCLUDES . '/functions-v3.php';
+require_once XTFW_DIR_INCLUDES . '/functions-bundle.php';
+
 require_once XTFW_DIR_INCLUDES . '/class-framework.php';
 
 // Freemius checkout purchase tracking. WordPress.org packages don't include this file.
@@ -31,8 +39,6 @@ require_once XTFW_DIR_INCLUDES . '/class-wc-ajax.php';
 require_once XTFW_DIR_INCLUDES . '/class-woocommerce.php';
 require_once XTFW_DIR_MODULES . '/class-modules.php';
 require_once XTFW_DIR_MODULES . '/class-module.php';
-require_once XTFW_DIR_CUSTOMIZER . '/class-customizer.php';
-require_once XTFW_DIR_SETTINGS . '/class-settings.php';
 require_once XTFW_DIR_NOTICES . '/class-notices.php';
 
 if ( is_admin() ) {
@@ -40,8 +46,5 @@ if ( is_admin() ) {
 	require_once XTFW_DIR_INCLUDES . '/class-recommended-plugins.php';
 	require_once XTFW_DIR_INCLUDES . '/class-admin-messages.php';
 	require_once XTFW_DIR_INCLUDES . '/class-system-status.php';
-	require_once XTFW_DIR_ADMIN_TABS . '/class-admin-tabs.php';
-	require_once XTFW_DIR_ADMIN_TABS . '/class-framework-tabs.php';
-	require_once XTFW_DIR_ADMIN_TABS . '/class-plugin-tabs.php';
     require_once XTFW_DIR_INCLUDES . '/class-review-notice.php';
 }

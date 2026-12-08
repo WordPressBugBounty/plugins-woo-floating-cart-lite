@@ -10,6 +10,9 @@
  * @subpackage XT_Woo_Floating_Cart/includes
  */
 
+defined( 'ABSPATH' ) || exit;
+
+
 /**
  * Fired during plugin deactivation.
  *

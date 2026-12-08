@@ -1,5 +1,6 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
 $customizer = xt_woo_floating_cart()->customizer();
 
 $convert_bool_to_string = array(

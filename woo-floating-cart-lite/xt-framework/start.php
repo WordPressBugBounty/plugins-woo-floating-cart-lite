@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var string
  */
-$this_fw_version = '2.6.0'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Read by other framework copies (first 450 bytes of this file); keep name and position.
+$this_fw_version = '3.0.0.43'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Read by other framework copies (first 450 bytes of this file); keep name and position.
 
 /**
  * Special logic to make sure that every XT plugin framework
@@ -114,7 +114,27 @@ if ( ! isset( $xtfw_active_plugins->plugins[ $xtfw_this_fw_relative_path ] ) ||
         'timestamp'   => time(),
         'plugin_path' => $xtfw_plugin_path,
     );
+
+    /*
+     * Save it now. The branches below save only when this copy becomes the newest, so after an update
+     * (or for a copy that never becomes the newest) the stale entry sent every request back here, and
+     * the lookup above rereads every plugin's header (WooCommerce makes it drop WordPress' plugin
+     * cache): tens of milliseconds per XT plugin on every request.
+     */
+    if ( false !== strpos( (string) $xtfw_plugin_path, '/' ) ) {
+        update_option( 'xtfw_active_plugins', $xtfw_active_plugins );
+    }
 }
+
+/*
+ * The one-time refresh after a newer copy takes over is only safe on a normal page load. A CLI command,
+ * cron run, AJAX call or non-GET request (REST, form posts) would be cut off by it, so those just carry on;
+ * the newer copy runs from the next request.
+ */
+$xtfw_can_refresh = ! ( defined( 'WP_CLI' ) && WP_CLI )
+    && ! ( defined( 'DOING_CRON' ) && DOING_CRON )
+    && ! ( defined( 'DOING_AJAX' ) && DOING_AJAX )
+    && isset( $_SERVER['REQUEST_METHOD'] ) && in_array( strtoupper( (string) $_SERVER['REQUEST_METHOD'] ), array( 'GET', 'HEAD' ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Compared against a fixed list only.
 
 $xtfw_is_current_fw_newest = isset( $xtfw_active_plugins->newest ) && ( $xtfw_this_fw_relative_path == $xtfw_active_plugins->newest->fw_path );
 
@@ -167,7 +187,9 @@ if ( ! isset( $xtfw_active_plugins->newest ) ) {
         }
 
         if(empty($xtfw_network_activated_plugins)) {
-            xtfw_redirect( xtfw_get_refresh_url() );
+            if ( $xtfw_can_refresh ) {
+                xtfw_redirect( xtfw_get_refresh_url() );
+            }
         }
     }
 
@@ -188,7 +210,14 @@ if ( ! isset( $xtfw_active_plugins->newest ) ) {
         unset( $xtfw_active_plugins->plugins[ $xtfw_active_plugins->newest->fw_path ] );
     }
 
-    if ( ! ( $xtfw_active_plugins->newest->in_activation ) ||
+    /*
+     * Only fall back when the plugin that holds the newest copy is really gone (inactive and not being
+     * activated). 2.x tested `! in_activation` alone, so once activation finished every request fell back
+     * instead of reordering, and a newer copy whose plugin loads later than an older one never took over.
+     */
+    $xtfw_is_newest_plugin_active = ! empty( $xtfw_active_plugins->newest->plugin_path ) && is_plugin_active( $xtfw_active_plugins->newest->plugin_path );
+
+    if ( ! ( $xtfw_is_newest_plugin_active || $xtfw_active_plugins->newest->in_activation ) ||
         ! $xtfw_is_newest_fw_path_valid ||
         // Is newest FW downgraded.
         ( $xtfw_this_fw_relative_path == $xtfw_active_plugins->newest->fw_path &&
@@ -215,10 +244,22 @@ if ( ! isset( $xtfw_active_plugins->newest ) ) {
                 update_option( 'xtfw_active_plugins', $xtfw_active_plugins );
             }
 
-            // Reorder plugins to load plugin with newest FW first.
-            if ( xtfw_newest_fw_plugin_first() ) {
+            /*
+             * Reorder plugins to load the plugin with the newest copy first, then refresh once so it runs.
+             * At most one reorder-and-refresh per newest copy every 5 minutes: if the plugin list is
+             * filtered on read or the write doesn't stick, the reorder reports success every time, and
+             * without this guard every page load would redirect forever.
+             */
+            // Kept in its own option: older copies rewrite xtfw_active_plugins->newest on every request.
+            // Up to 3 takeovers per 5 minutes: a normal (re)activation always takes over at once, a loop stops.
+            $xtfw_takeovers = get_option( 'xtfw_takeover_at', array() );
+            $xtfw_takeovers = is_array( $xtfw_takeovers ) ? array_filter( $xtfw_takeovers, function ( $t ) { return time() - (int) $t < 300; } ) : array();
+            if ( count( $xtfw_takeovers ) < 3 && xtfw_newest_fw_plugin_first() ) {
+                $xtfw_takeovers[] = time();
+                update_option( 'xtfw_takeover_at', array_values( $xtfw_takeovers ), true );
+
                 // Refresh page after re-order to make sure activated plugin loads newest FW.
-                if ( class_exists( 'XTFW_Framework' ) ) {
+                if ( class_exists( 'XTFW_Framework' ) && $xtfw_can_refresh ) {
                     xtfw_redirect( xtfw_get_refresh_url() );
                 }
             }

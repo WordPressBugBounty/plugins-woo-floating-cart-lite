@@ -56,18 +56,14 @@ if ( ! class_exists( 'XTFW_Recommended_Plugins' ) ) {
 
             $this->core = $core;
 
-            add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'), 99);
-            add_filter('admin_body_class', array($this, 'admin_body_class'), 10, 1);
+            // Nothing here contacts WordPress.org by itself: the XT Plugins tab of Plugins > Add New lists
+            // our plugins only when the user opens it (WordPress runs that query, like its other tabs), and
+            // the menu count comes from the XT dashboard's Browse plugins screen, once the user opened it.
             add_filter('xtfw_admin_tabs', array( $this, 'add_plugins_tab'), 10, 1 );
             add_filter('install_plugins_tabs', array( $this, 'add_native_plugins_tab'), 10, 1);
             add_filter('install_plugins_table_api_args_'.$this->tab, array( $this, 'native_plugins_args'), 10, 1);
             add_action('install_plugins_'.$this->tab,  array( $this, 'browse_plugins') );
             add_action('network_install_plugins_'.$this->tab,  array( $this, 'browse_plugins') );
-            add_filter('plugins_api_result', array( $this, 'plugin_results' ), 1, 3 );
-
-            foreach(XTFW_Framework::instances() as $instance) {
-                add_action($instance->plugin_prefix('migration_complete'), array($this, 'flush_transients'), 10, 1);
-            }
         }
 
         public function is_plugin_install_page() {
@@ -82,7 +78,12 @@ if ( ! class_exists( 'XTFW_Recommended_Plugins' ) ) {
 
             $isPluginInstallPage = $this->is_plugin_install_page();
 
-            $tab = !empty(filter_input(INPUT_POST, 'tab')) ? filter_input(INPUT_POST, 'tab') : filter_input(INPUT_GET, 'tab');
+            // phpcs:disable WordPress.Security.NonceVerification -- Read-only: which plugin-install tab is open.
+            $tab = isset( $_POST['tab'] ) ? sanitize_key( wp_unslash( $_POST['tab'] ) ) : '';
+            if ( '' === $tab ) {
+                $tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+            }
+            // phpcs:enable WordPress.Security.NonceVerification
 
             if($_tab) {
 
@@ -92,97 +93,16 @@ if ( ! class_exists( 'XTFW_Recommended_Plugins' ) ) {
             return $isPluginInstallPage && in_array($tab, array('recommended', 'popular', 'search'));
         }
 
-        public function is_framework_plugins_page() {
-
-            return $this->core->framework_tabs()->is_tab($this->slug);
-        }
-
-        /**
-         * Required so the plugin grid on the framework Browse Plugins page gets
-         * WordPress core's flexbox layout, which is scoped to the
-         * .plugin-install-php body class since the list-tables.css refactor.
-         *
-         * @param string $classes
-         * @return string
-         */
-        public function admin_body_class($classes) {
-
-            if ($this->is_framework_plugins_page()) {
-                $classes .= ' plugin-install-php';
-            }
-
-            return $classes;
-        }
-
-        public function enqueue_assets() {
-
-            if(!$this->is_framework_plugins_page() && !$this->is_plugin_install_page_xt_tabs()) {
-                return;
-            }
-
-            if($this->is_framework_plugins_page()) {
-
-                wp_add_inline_style('common', '@media screen and (min-width: 1600px) { .plugin-install-php.xt-plugins_page_xt-plugins-plugins .xtfw-plugins-tab .plugin-card { width: calc((100% - 32px) / 3); } }');
-            }
-
-            wp_add_inline_script('xtfw-inline', '
-                (function( $ ) {
-                   
-                    function alter_frame(frame) {
-                    
-                        var doc = $(frame).contents().get(0);
-                        var filter = 5;
-                    
-                        $(".counter-container", doc).each(function() {
-                    
-                            var has_reviews = parseInt($(this, doc).find(".counter-count").text().trim()) > 0;
-                            var link = $(this, doc).find(".counter-label a");
-                            var plugin_link = $("#plugin-information-content > .fyi > ul:first-child", doc).find("li").last().find("a");
-                    
-                            if(!has_reviews) {
-                    
-                                link.removeAttr("href");
-                    
-                            }else if(plugin_link.length){
-                    
-                                link.attr("href", plugin_link.attr("href")+"?filter="+filter+"#ratings");
-                            }
-                    
-                            filter--;
-                        });
-                    }
-                    
-                    var observer = new MutationObserver(function (mutations) {
-                        mutations.forEach(function (mutation) {
-                            [].filter.call(mutation.addedNodes, function (node) {
-                                return node.nodeName == "IFRAME" && node.id === "TB_iframeContent";
-                            }).forEach(function (frame) {
-                                frame.addEventListener("load", function (e) {
-                                    alter_frame(frame);
-                                });
-                            });
-                        });
-                    });
-                    $(document).ready(function() {
-                        observer.observe(window.document.body, { childList: true, subtree: true });
-                    });
-                })( jQuery );
-            ');
-        }
-
         public function add_plugins_tab($tabs) {
 
+            // The menu item (with its count badge); the page is the XT dashboard's Browse plugins route (3.0.0.36).
             $tabs[] = array(
                 'id'        => $this->slug,
                 'title'     => esc_html__( 'Browse Plugins', 'xt-framework' ),
                 'badges'    => array($this, 'get_badges'),
                 'show_menu' => true,
                 'order'     => 20,
-                'content'   => array(
-                    'type'     => 'function',
-                    'function' => array( $this, 'browse_plugins' )
-                ),
-                'callback'  => array( $this, 'browse_plugins_assets' )
+                'redirect'  => admin_url( 'admin.php?page=' . $this->core->framework_slug() . '#/plugins' ),
             );
 
             return $tabs;
@@ -201,7 +121,7 @@ if ( ! class_exists( 'XTFW_Recommended_Plugins' ) ) {
             return array(
                 'page'     => $this->get_pagenum(),
                 'per_page' => 36,
-                'browse' => $this->tab,
+                'author'   => $this->author,
                 // Send the locale to the API so it can provide context-sensitive results.
                 'locale'   => get_user_locale(),
             );
@@ -209,16 +129,17 @@ if ( ! class_exists( 'XTFW_Recommended_Plugins' ) ) {
 
         public function get_badges() {
 
-            $total = $this->core->transient()->result('total_plugins', function() {
+            // The count the XT dashboard's Browse plugins screen saved when the user last opened it; no
+            // request is made for a badge.
+            $total = get_site_transient( 'xtfw_hub_available' );
 
-                $data = $this->get_plugins();
-                return !empty($data) ? $data->info['results'] : 0;
-
-            }, WEEK_IN_SECONDS);
+            if ( false === $total || (int) $total < 1 ) {
+                return array();
+            }
 
             return array(
                 array(
-                    'content' => $total,
+                    'content' => (int) $total,
                     'hide_global' => true
                 )
             );
@@ -236,26 +157,6 @@ if ( ! class_exists( 'XTFW_Recommended_Plugins' ) ) {
             // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
             return max( 1, $pagenum );
-        }
-
-        public function get_plugins() {
-
-            return $this->core->cache()->result('get_plugins', function() {
-
-                require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
-
-                $result = plugins_api('query_plugins', array(
-                    'page'     => $this->get_pagenum(),
-                    'per_page' => 36,
-                    'author' => $this->author,
-                    'xt_plugins_query' => true
-                ));
-
-                $result->plugins = $this->alter_plugin_results($result->plugins);
-
-                return $result;
-
-            });
         }
 
         public function get_plugins_table() {
@@ -294,220 +195,6 @@ if ( ! class_exists( 'XTFW_Recommended_Plugins' ) ) {
                 $table->display();
                 echo '</form>';
             }
-        }
-
-        public function browse_plugins_assets() {
-
-            wp_enqueue_script( 'plugin-install' );
-            wp_enqueue_script( 'updates' );
-            wp_add_inline_script( 'updates', 'window.pagenow = "plugin-install";', 'before');
-            add_thickbox();
-        }
-
-        public function plugin_results( $res, $action, $args ) {
-
-            if (is_wp_error( $res ) ) {
-                return $res;
-            }
-
-            if ( $action === 'query_plugins' ) {
-
-                $new_result = $this->alter_query_plugins($res, $action, $args);
-
-                if (is_wp_error( $new_result ) ) {
-                    return $res;
-                }
-
-                if($this->is_plugin_install_page_xt_tabs()) {
-
-                    $position = empty( $args->search ) && empty( $args->tag ) ? 8 : 4;
-
-                    $top_plugins   = array_splice( $res->plugins, 0, $position );
-                    $below_plugins = array_splice( $res->plugins, $position );
-
-                    $top_plugins = array_merge( $new_result->plugins, $top_plugins );
-
-                    shuffle($top_plugins);
-
-                    $res->plugins = array_merge( $top_plugins, $below_plugins );
-
-                }else if($this->is_plugin_install_page_xt_tabs($this->tab) || $this->is_framework_plugins_page()) {
-
-                    $res->plugins = $new_result->plugins;
-                    $res->info['results'] = $new_result->info['results'];
-                }
-
-            }else if($action === 'plugin_information') {
-
-                if(!empty($res->author) && strpos($res->author, $this->author)) {
-
-                    $res = json_decode(json_encode($res), true);
-
-                    return (object) $this->alter_plugin_info($res);
-                }
-            }
-
-            return $res;
-        }
-
-        function search_contains($needles, $haystack) {
-            return count(array_intersect($needles, explode(" ", preg_replace("/[^A-Za-z0-9' -]/", "", $haystack))));
-        }
-
-        function search_terms() {
-            return array('xplodedthemes', 'woo', 'woocommerce', 'cart', 'quick view', 'quickview', 'points', 'rewards', 'swatches', 'attributes', 'variation', 'variations');
-        }
-
-        public function alter_query_plugins( $res, $action, $args ) {
-
-            $args = (array) $args;
-
-            if (
-                !empty( $args['xt_plugins_query'] ) ||
-                !empty( $args['author'] ) ||
-                (!empty( $args['search'] ) && !$this->search_contains($this->search_terms(), $args['search'])) ||
-                (!empty( $args['tag'] ) && !$this->search_contains($this->search_terms(), $args['tag']))
-            ) {
-                return $res;
-            }
-
-            return $this->get_plugins();
-        }
-
-        function is_plugin_active($slug) {
-
-            $slug = str_replace('-lite', '', $slug);
-
-            static $active_plugins = null;
-            if ( null === $active_plugins ) {
-                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core's active_plugins filter.
-            $active_plugins = (array) apply_filters( 'active_plugins', get_option( 'active_plugins', array() ) );
-            }
-
-            foreach ( $active_plugins as $plugin ) {
-
-                if ( strpos( $plugin, $slug ) !== false ) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        public function alter_plugin_results( $plugins ) {
-
-            $slugs = array();
-
-            $plugins = array_map(function($plugin) use(&$slugs) {
-
-                if(is_object($plugin)) {
-                    return $plugin;
-                }
-
-                if(strpos($plugin['author'], $this->author)) {
-
-                    if(in_array($plugin['slug'], $slugs)) {
-                        $plugin['duplicated'] = true;
-                    }
-
-                    $slugs[] = $plugin['slug'];
-
-                    return $this->alter_plugin_info($plugin);
-                }
-
-                return $plugin;
-
-            }, $plugins);
-
-            $plugins = array_filter($plugins, function($plugin) {
-
-                if(is_object($plugin)) {
-                    return $plugin;
-                }
-
-                if(!empty($plugin['duplicated'])) {
-                    return false;
-                }
-
-                if(strpos($plugin['author'], $this->author) && $this->is_plugin_install_page_xt_tabs() && $this->is_plugin_active($plugin['slug'])) {
-                    return false;
-                }
-
-                return true;
-            });
-
-            if($this->is_plugin_install_page_xt_tabs()) {
-                shuffle($plugins);
-                $count = $this->is_plugin_install_page_xt_tabs('search') ? 5 : 3;
-                $plugins = array_slice($plugins, 0 , $count);
-            }
-
-            return $plugins;
-        }
-
-        public function alter_plugin_info($plugin) {
-
-            if(!empty($plugin['ratings'])) {
-
-                $total_rating_value = 0;
-                $ratings = array();
-
-                foreach($plugin['ratings'] as $rating => $total) {
-
-                    $total =  absint($total);
-
-                    if(absint($rating) < 4 && $total > 0) {
-                        $total = 0;
-                    }
-
-                    $ratings[$rating] = $total;
-                    $total_rating_value += ($rating * $total);
-                }
-
-                $plugin['ratings'] = $ratings;
-                if(!empty($plugin['num_ratings'])) {
-                    $plugin['num_ratings'] = $plugin['ratings']['5'] + $plugin['ratings']['4'];
-                    $plugin['rating'] = ((($total_rating_value / $plugin['num_ratings']) * 100) / 5);
-                }
-            }
-
-            if(!empty($plugin['sections']) && !empty($plugin['sections']['reviews'])) {
-
-                $reviews = str_replace('<div class="review">', '|<div class="review">', $plugin['sections']['reviews']);
-                $reviews = substr($reviews, 1);
-                $reviews = explode('|', $reviews);
-
-                $reviews = array_filter($reviews, function($review) {
-
-                    preg_match('/data-rating\=\"(4|5)\"/', $review, $match);
-                    return !empty($match[1]);
-                });
-
-                $plugin['sections']['reviews'] = implode('', $reviews);
-            }
-
-            $plugin['external'] = true;
-            $plugin['homepage'] = $this->core->get_xt_url('plugin-info', $plugin['homepage']);
-            $plugin['author_profile'] = $this->core->get_xt_url('plugin-info');
-            $plugin['author'] = sprintf('<a href="%s" target="_blank">%s</a>', $plugin['author_profile'], $this->author);
-
-            if(!empty($plugin['contributors'])) {
-                foreach ($plugin['contributors'] as $key => $contributor) {
-
-                    if($key === strtolower($this->author)) {
-
-                        $contributor['profile'] = $plugin['author_profile'];
-                        $contributor['display_name'] = $this->author;
-                        $plugin['contributors'][$key] = $contributor;
-                    }
-                }
-            }
-
-            return $plugin;
-        }
-
-        public function flush_transients($instance) {
-
-            $instance->transient()->delete('total_plugins');
         }
 
         /**

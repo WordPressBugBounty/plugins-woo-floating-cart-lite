@@ -1,4 +1,6 @@
 <?php
+
+defined( 'ABSPATH' ) || exit;
 $customizer = xt_woo_floating_cart()->customizer();
 
 $value = $customizer->get_option('woo_info_notice_hide', 'flex');

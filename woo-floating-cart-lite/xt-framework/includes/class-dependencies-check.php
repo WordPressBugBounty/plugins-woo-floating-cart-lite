@@ -39,6 +39,8 @@ if ( ! class_exists( 'XTFW_Dependencies_Check' ) ) {
 			$this->core = $core;
 
 			if ( empty( $core->plugin()->dependencies() ) ) {
+				// Nothing to depend on (e.g. a plugin that needs only WordPress): nothing can fail.
+				$this->passed = true;
 				return;
 			}
 
@@ -117,7 +119,7 @@ if ( ! class_exists( 'XTFW_Dependencies_Check' ) ) {
 						$this->core->plugin_name(),
 						'</strong>',
 						'<a class="'.esc_attr($class).'" target="'.esc_attr($target).'" href="' . esc_url($url) . '"><strong>' . $item->name . '</strong></a>'
-					) );
+					), array(), false ); // Checked on every request: no redirect parameter.
 
 				}
 			}

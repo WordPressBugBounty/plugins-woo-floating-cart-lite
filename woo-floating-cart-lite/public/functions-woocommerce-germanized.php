@@ -1,5 +1,6 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
 function xt_woofc_woocommerce_germanized_init() {
 
     xt_woo_floating_cart()->frontend()->define_cart_constant();

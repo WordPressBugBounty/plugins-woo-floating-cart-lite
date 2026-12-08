@@ -30,12 +30,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <?php if ( ! $product->is_visible() || ! ( xt_woofc_option_bool( 'cart_product_link_to_single', true ) ) ) : ?>
 
-	<?php echo xt_woofc_item_image( $product, $cart_item, $cart_item_key ); ?>
+	<?php echo xt_woofc_item_image( $product, $cart_item, $cart_item_key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- product image HTML from WooCommerce. ?>
 
 <?php else: ?>
 
     <a href="<?php echo esc_url( get_permalink( $product->get_id() ) ); ?>">
-		<?php echo xt_woofc_item_image( $product, $cart_item, $cart_item_key ); ?>
+		<?php echo xt_woofc_item_image( $product, $cart_item, $cart_item_key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- product image HTML from WooCommerce. ?>
     </a>
 
 <?php endif; ?>

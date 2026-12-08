@@ -24,8 +24,6 @@
 		});
 	})();
 
-	const goBackSvg = '<svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="24px" height="24px" viewBox="0 0 24 24" xml:space="preserve" style="display: inline-block;transform: rotate(180deg);margin-right: 8px;height: 40px;vertical-align: top;width: 20px;"><line fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="3" y1="12" x2="21" y2="12"></line><polyline fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="15,6 21,12 15,18 "></polyline></svg>';
-
 	const lang = (key) => {
 		return XT_WOOFC.lang[key] ? XT_WOOFC.lang[key] : null;
 	};
@@ -40,6 +38,17 @@
 
 	const optionEnabled = (key) => {
 		return (option(key) === "1");
+	};
+
+	// Respect prefers-reduced-motion: states change without movement.
+	const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+	const reduceMotion = () => {
+		return !!(reducedMotionQuery && reducedMotionQuery.matches);
+	};
+
+	const motionDuration = (duration) => {
+		return reduceMotion() ? 0 : duration;
 	};
 
 	const cart = {
@@ -62,12 +71,10 @@
 			trigger: '.xt_woofc-trigger',
 			counter: '.xt_woofc-count',
 			checkoutButton: '.xt_woofc-checkout',
-			shippingBarPerc: '.xt_woofc-shipping-bar-perc',
 		},
 		cartNoticeTimeoutId: null,
 		undoTimeoutId: null,
 		lastRemovedKey: null,
-		suggestedProductsSlider: null,
 		winWidth: null,
 		cartWidth: null,
 		isLoading: false,
@@ -75,15 +82,35 @@
 		isEmpty: true,
 		isTransitioning: false,
 		isReady: false,
-		couponsEnabled: false,
-		couponsListEnabled: false,
-		modalMode: false,
 		ajaxInit: false,
 		animationType: null,
 		triggerEvent: null,
 		hoverdelay: null,
 		viewMode: 'desktop',
 		triggers: [],
+		hooks: {},
+		keepNoticeTypes: ['remove', 'restore'],
+		fragmentTypes: ['refresh'],
+		refreshTypes: ['restore'],
+
+		/**
+		 * Extension points: an add-on script registers callbacks before the page is ready.
+		 * runHook calls them in order; filterHook passes a value through them.
+		 */
+		addHook(name, callback) {
+
+			(cart.hooks[name] = cart.hooks[name] || []).push(callback);
+		},
+
+		runHook(name, ...args) {
+
+			(cart.hooks[name] || []).forEach((callback) => callback(...args));
+		},
+
+		filterHook(name, value, ...args) {
+
+			return (cart.hooks[name] || []).reduce((current, callback) => callback(current, ...args), value);
+		},
 
 		init() {
 
@@ -99,7 +126,7 @@
 			cart.refreshCartVisibility();
 			cart.initMutationObserver();
 
-			
+			cart.runHook('init');
 
 			if(cart.ajaxInit) {
 
@@ -116,18 +143,16 @@
 
 		initVars() {
 
-			cart.modalMode = $$(cart.el.container).hasClass('xt_woofc-modal');
 			cart.ajaxInit = $$(cart.el.container).attr('data-ajax-init') === '1' || optionEnabled('is_customize_preview');
-			cart.triggers = [cart.el.trigger];
 		},
 
 		updateDynamicVars() {
 
-			cart.couponsEnabled = optionEnabled('enable_coupon_form');
-			cart.couponsListEnabled = optionEnabled('enable_coupon_list');
 			cart.animationType = $$(cart.el.container).attr('data-animation');
 			cart.triggerEvent = $$(cart.el.container).attr('data-trigger-event');
 			cart.hoverdelay = $$(cart.el.container).attr('data-hoverdelay') ? $$(cart.el.container).attr('data-hoverdelay') : 0;
+
+			cart.runHook('updateDynamicVars');
 		},
 
 		flushCache() {
@@ -138,6 +163,8 @@
 		},
 
 		setTriggers() {
+
+			cart.triggers = [cart.el.trigger];
 
 			let triggers = option('trigger_selectors');
 
@@ -151,17 +178,128 @@
 			}
 		},
 
-		removeUnwantedAjaxRequests() {
+		bindTriggers() {
 
-			// Remove unwanted ajax request (cart form submit) coming from native cart script.
-			if(optionEnabled('enable_totals')) {
+			// Namespaced, so the triggers can be bound again when the settings change in the preview.
+			$(document.body).off('click.xtWoofcTrigger');
 
-				$.ajaxPrefilter((options, originalOptions, jqXHR) => {
-					if (originalOptions.url === '#woocommerce-cart-form') {
-						jqXHR.abort();
+			if(cart.boundTriggers) {
+				$(cart.boundTriggers.join(',')).off('.xtWoofcTrigger');
+			}
+
+			cart.boundTriggers = cart.triggers.slice();
+
+			cart.triggers.forEach((trigger, i) => {
+
+				$(document.body).on('click.xtWoofcTrigger', trigger, (evt) => {
+					if($(cart.el.container).is(':visible')) {
+						evt.preventDefault();
+						evt.stopPropagation();
+						cart.toggleCart();
 					}
 				});
+
+				if($(trigger).hasClass('xt_woofc-trigger') && cart.triggerEvent === 'mouseenter' && !XT.isTouchDevice()) {
+
+					let mouseEnterTimer;
+					$(trigger).on('mouseenter.xtWoofcTrigger', (evt) => {
+
+						mouseEnterTimer = setTimeout(() => {
+
+							if(!cart.isActive) {
+								evt.preventDefault();
+								cart.toggleCart();
+							}
+
+						}, cart.hoverdelay);
+
+					}).on('mouseleave.xtWoofcTrigger', () => {
+
+						clearTimeout(mouseEnterTimer);
+					});
+
+				}
+			});
+		},
+
+		/**
+		 * "Theme cart opens Floating Cart" (on or off): the preview sets the draft in place on the cart
+		 * (`data-xtfw-theme-cart-opens-cart`), so it is read on each click.
+		 *
+		 * @return {boolean}
+		 */
+		themeCartOpens() {
+
+			const container = document.getElementById('xt_woofc');
+			const draft = container ? container.getAttribute('data-xtfw-theme-cart-opens-cart') : null;
+
+			return draft !== null ? draft === '1' : optionEnabled('theme_cart_opens_cart');
+		},
+
+		/**
+		 * The theme's own cart (WooCommerce's Mini-Cart button, a classic theme's header cart link) opens this
+		 * cart instead of the theme's drawer or the cart page, while the cart is on the page. Capture phase, so
+		 * it runs before the Mini-Cart's own click handler. Any theme: the selectors come from the server
+		 * (`xt_woofc_theme_cart_selectors`). The Mini-Cart's count and total refresh after changes made here.
+		 */
+		bindThemeCart() {
+
+			const selectors = option('theme_cart_selectors');
+
+			if(cart.themeCartBound || !selectors) {
+				return;
 			}
+
+			cart.themeCartBound = true;
+
+			document.addEventListener('click', (evt) => {
+
+				const link = evt.target && evt.target.closest ? evt.target.closest(selectors) : null;
+				const container = document.getElementById('xt_woofc');
+
+				if(!link || !container || link.closest(cart.filterHook('ownCartLinks', '#xt_woofc')) || !cart.themeCartOpens() || !$(container).is(':visible')) {
+					return;
+				}
+
+				evt.preventDefault();
+				evt.stopPropagation();
+				cart.toggleCart();
+
+			}, true);
+
+			$(document.body).on('xt_woofc_request_done.xtWoofcThemeCart', () => {
+
+				if(document.querySelector('.wc-block-mini-cart')) {
+					document.body.dispatchEvent(new CustomEvent('wc-blocks_removed_from_cart', {bubbles: true}));
+				}
+			});
+		},
+
+		/**
+		 * Set up again what is bound or read when the page loads, after part of the cart or its settings
+		 * changed in place (the settings app's live preview). Safe to call any number of times.
+		 *
+		 * @param {string} part Preview part that changed.
+		 */
+		reinit(part) {
+
+			if(!$$(cart.el.container).length) {
+				return;
+			}
+
+			cart.flushCache();
+			cart.setTriggers();
+			cart.bindTriggers();
+			cart.removeUnwantedAjaxRequests();
+
+			cart.runHook('reinit', part);
+
+			$(document.body).trigger('xt_woofc_reinit', [part]);
+		},
+
+		removeUnwantedAjaxRequests() {
+
+			cart.runHook('removeUnwantedAjaxRequests');
 
 		},
 
@@ -186,7 +324,7 @@
 				}
 			});
 
-			// Needed for Cart Menu Item & Shortcode on all pages
+			// Bound on every page, with or without the cart
 			$(window).on('resize', () => {
 
 				window.requestAnimationFrame(cart.resize);
@@ -228,38 +366,8 @@
 			});
 
 			//open/close cart
-
-			cart.triggers.forEach((trigger, i) => {
-
-				$(document.body).on('click', trigger, (evt) => {
-					if($(cart.el.container).is(':visible')) {
-						evt.preventDefault();
-						evt.stopPropagation();
-						cart.toggleCart();
-					}
-				});
-
-				if($(trigger).hasClass('xt_woofc-trigger') && cart.triggerEvent === 'mouseenter' && !XT.isTouchDevice()) {
-
-					let mouseEnterTimer;
-					$(trigger).on('mouseenter', (evt) => {
-
-						mouseEnterTimer = setTimeout(() => {
-
-							if(!cart.isActive) {
-								evt.preventDefault();
-								cart.toggleCart();
-							}
-
-						}, cart.hoverdelay);
-
-					}).on('mouseleave', () => {
-
-						clearTimeout(mouseEnterTimer);
-					});
-
-				}
-			});
+			cart.bindTriggers();
+			cart.bindThemeCart();
 
 			//close cart when clicking on the .xt_woofc::before (bg layer)
 			$$(cart.el.container).on('pointerdown', (evt) => {
@@ -403,7 +511,6 @@
 				}
 			});
 
-
 			//reinsert item deleted from the cart
 			$(document.body).on('pointerdown', '.xt_woofc-undo', (evt) => {
 
@@ -465,10 +572,6 @@
 				cart.refreshCart();
 			});
 
-			$(document.body).on('xt_woofc_after_hide_footer', () => {
-				cart.checkoutButtonIdle();
-			});
-
 			$(document.body).on('xtfw_customizer_xt_woofc_changed', (e, setting_id, setting_value) => {
 
 				if(XT_WOOFC.hasOwnProperty(setting_id)) {
@@ -490,14 +593,16 @@
 					return;
 				}
 
-				
+				if(cart.filterHook('checkoutClick', false, evt)) {
+					return;
+				}
 
 				cart.checkoutButtonProcessing();
 				cart.updateCartButtonLabel('wait');
 
 			});
 
-			
+			cart.runHook('initEvents');
 
 		},
 
@@ -571,13 +676,13 @@
 
 		autoHeight() {
 
-			
+			if(cart.filterHook('autoHeight', false)) {
+				return;
+			}
 
 			$$(cart.el.inner).css('height', '');
 
 		},
-
-		
 
 		resize() {
 
@@ -621,7 +726,7 @@
 
 			$(document.body).trigger('xt_woofc_resize', [cart.viewMode]);
 
-			
+			cart.runHook('resize');
 
 			setTimeout(() => {
 				cart.refreshCartVisibility();
@@ -655,17 +760,6 @@
 
 					});
 				});
-			});
-		},
-
-		initScrollObserver() {
-
-			let resize_observer = new ResizeObserver(() => {
-				cart.autoHeight();
-			});
-
-			$$(cart.el.body).children().each((index, child) => {
-				resize_observer.observe(child);
 			});
 		},
 
@@ -753,25 +847,6 @@
 			}
 		},
 
-		clearCartConfirm() {
-
-			cart.setNotice(lang('clear_confirm'), 'error');
-		},
-
-		clearCart() {
-
-			cart.hideNotice(true);
-
-			cart.request('clear');
-		},
-
-		clearCartRestore() {
-
-			cart.hideNotice(true);
-
-			cart.request('clear_restore');
-		},
-
 		toggleCart(flag = null) {
 
 			if(cart.isTransitioning || cart.isLoading) {
@@ -788,7 +863,14 @@
 				action = cart.isActive ? 'close' : 'open';
 			}
 
-			cart.transitionEnd($$(cart.el.wrapper), true, () => {
+			let toggleFinished = false;
+
+			const onToggleEnd = () => {
+
+				if(toggleFinished) {
+					return;
+				}
+				toggleFinished = true;
 
 				cart.isTransitioning = false;
 
@@ -797,7 +879,7 @@
 					$$(cart.el.container).addClass('xt_woofc-cart-opened');
 					$$(cart.el.container).removeClass('xt_woofc-cart-closed');
 
-					// needed for custom payment buttons
+					// lets scripts that draw into the cart refresh
 					$(document.body).trigger('wc_fragments_loaded');
 
 					cart.hideNotice();
@@ -807,17 +889,12 @@
 
 				} else {
 
-					if(cart.modalMode) {
-						$$(cart.el.wrapper).css('transition', 'none');
-					}
+					cart.runHook('beforeClosed');
+
 					$$(cart.el.container).removeClass('xt_woofc-cart-opened');
 					$$(cart.el.container).addClass('xt_woofc-cart-closed');
 
-					if(cart.modalMode) {
-						setTimeout(() => {
-							$$(cart.el.wrapper).css('transition', '');
-						}, 100)
-					}
+					cart.runHook('afterClosed');
 
 					$(document.body).trigger('xt_woofc_on_closed');
 
@@ -826,7 +903,9 @@
 				cart.refreshCartVisibility();
 				cart.autoHeight();
 
-			});
+			};
+
+			cart.transitionEnd($$(cart.el.wrapper), true, onToggleEnd);
 
 			if( action === 'close' && cart.isActive) {
 
@@ -849,7 +928,7 @@
 					//check if cart empty to hide it
 					cart.refreshCartVisibility();
 
-					
+					cart.runHook('closing');
 
 				}, 500);
 
@@ -866,131 +945,53 @@
 					cart.disableBodyScroll($$(cart.el.body));
 				}
 
-				
+				cart.runHook('opening');
 
 				cart.autoHeight();
 				cart.hideNotice();
 
 			}
 
+			// Without a running transition (reduced motion, or a theme that removes
+			// transitions) transitionend never fires, which would leave the cart
+			// stuck open or closed. Finish the toggle once the transition time is up.
+			let wrapperTransitionTime = cart.transitionTime($$(cart.el.wrapper));
+
+			if(reduceMotion() || wrapperTransitionTime === 0) {
+				setTimeout(onToggleEnd, wrapperTransitionTime + 50);
+			}
+
 		},
 
-		getCartPosition(viewMode) {
+		transitionTime(el) {
 
-			let position_key = viewMode !== 'desktop' ? 'data-'+viewMode+'-position' : 'data-position';
+			let node = el && el.jquery ? el.get(0) : el;
 
-			return $$(cart.el.container).attr(position_key);
-		},
-
-		
-
-		findLoopImage(trigger, callback) {
-
-			if(trigger.data('product_image_src')) {
-
-				let imageData = {
-					src: trigger.data('product_image_src'),
-					width: trigger.data('product_image_width'),
-					height: trigger.data('product_image_height')
-				};
-
-				cart.createFlyToCartImage(imageData, (img) => {
-
-					callback(img);
-				});
-
-			}else{
-
-				callback(null);
-			}
-		},
-
-		findSingleImage(trigger, callback) {
-
-			let imageData, fromElem;
-			const form = trigger.closest('form');
-			const product = trigger.closest('.product');
-			const is_letiable = form.hasClass('letiations_form');
-
-			if(is_letiable) {
-
-				let letiation_id = parseInt(form.find('input[name=letiation_id]').val());
-				let letiations = form.data('product_letiations');
-				let letiation = letiations ? letiations.find((item) => {
-					return item.letiation_id === letiation_id;
-				}) : null;
-
-				if(letiation && letiation.image && letiation.image.src !== '') {
-
-					imageData = {
-						src: letiation.image.src,
-						width: letiation.image.src_w,
-						height: letiation.image.src_h
-					};
-				}
+			if(!node || !window.getComputedStyle) {
+				return 0;
 			}
 
-			if(!imageData && product.length && !product.closest('.products')) {
+			let style = window.getComputedStyle(node);
 
-				fromElem = product.find('.xtfw-wc-product-image img');
-
-				if(fromElem.length) {
-
-					imageData = {
-						src: fromElem.attr('src'),
-						width: fromElem.attr('width'),
-						height: fromElem.attr('height')
-					};
-				}
+			if(!style.transitionProperty || style.transitionProperty === 'none') {
+				return 0;
 			}
 
-			if(!imageData) {
-
-				fromElem = form.find('.xt_woofc-product-image');
-
-				if (fromElem.length && fromElem.data('product_image_src')) {
-
-					imageData = {
-						src: fromElem.data('product_image_src'),
-						width: fromElem.data('product_image_width'),
-						height: fromElem.data('product_image_height')
-					};
-				}
-			}
-
-			if(imageData) {
-
-				cart.createFlyToCartImage(imageData, (img) => {
-
-					callback(img);
-				});
-
-			}else{
-
-				callback(null);
-			}
-		},
-
-		createFlyToCartImage(imageData, callback) {
-
-			let item = $('<img>');
-			item.attr('src', imageData.src);
-			item.attr('width', imageData.width);
-			item.attr('height', imageData.height);
-
-			item.css({
-				width: imageData.width + 'px',
-				height: imageData.height + 'px'
+			const toMs = (value) => (value || '0s').split(',').map((part) => {
+				part = part.trim();
+				let num = parseFloat(part) || 0;
+				return part.slice(-2) === 'ms' ? num : num * 1000;
 			});
 
-			item.on('load', function() {
-				callback($(this));
+			let durations = toMs(style.transitionDuration);
+			let delays = toMs(style.transitionDelay);
+			let total = 0;
+
+			durations.forEach((duration, i) => {
+				total = Math.max(total, duration + delays[i % delays.length]);
 			});
 
-			item.on('error', function() {
-				callback(null);
-			});
-
+			return total;
 		},
 
 		refreshNonce() {
@@ -1044,12 +1045,12 @@
 			cart.removeAllBodyNotices();
 			cart.showLoading();
 
-			if(type !== 'remove' && type !== 'restore' && type !== 'clear' && type !== 'clear_restore') {
+			if(!cart.keepNoticeTypes.includes(type)) {
 				cart.lastRemovedKey = null;
 				cart.hideNotice();
 			}
 
-			if(type === 'refresh' || type === 'totals') {
+			if(cart.fragmentTypes.includes(type)) {
 
 				cart.refreshFragments(type, callback);
 				return false;
@@ -1075,7 +1076,7 @@
 
 				$(document.body).trigger('xt_woofc_request_done');
 
-				if(type === 'restore' || type === 'clear_restore') {
+				if(cart.refreshTypes.includes(type)) {
 					cart.refreshCart(callback);
 				}else {
 					cart.onRequestDone(data, type, callback);
@@ -1140,7 +1141,7 @@
 				cart.autoHeight();
 			}, 100);
 
-			
+			cart.runHook('fragmentsRefreshed');
 
 		},
 
@@ -1262,6 +1263,13 @@
 
 			if(cart.noticeCollidingWithTitle()) {
 				$$(cart.el.title).css({'opacity': 0.3, 'transform': 'translateX(-150%)'});
+
+				// Measured while the cart was still growing: look again at its full size.
+				setTimeout(() => {
+					if(!cart.noticeCollidingWithTitle()) {
+						cart.showCartTitle();
+					}
+				}, 700);
 			}
 		},
 
@@ -1271,8 +1279,13 @@
 
 		noticeCollidingWithTitle() {
 
+			// Nothing to read (the notice is empty or its type is hidden): the title keeps its place.
+			if(!$(cart.el.notice).first().text().trim()) {
+				return false;
+			}
+
 			let maxWidth = $(cart.el.header).width() - $(cart.el.title).outerWidth(true);
-			$('.xt_woofc-header-action').each(function() {
+			$(cart.filterHook('headerActionsSelector', '.xt_woofc-header-action')).each(function() {
 
 				maxWidth -= $(this).outerWidth(true);
 			});
@@ -1290,9 +1303,9 @@
 			}
 		},
 
-		hideNotice(hideCouponToggle = false) {
+		hideNotice(hideToggle = false) {
 
-			$(document.body).trigger('xt_woofc_before_hide_notice', [hideCouponToggle]);
+			$(document.body).trigger('xt_woofc_before_hide_notice', [hideToggle]);
 
 			if(cart.el.noticeTimeoutId) {
 				clearTimeout(cart.el.noticeTimeoutId);
@@ -1302,8 +1315,14 @@
 
 			cart.showCartTitle();
 			cart.transitionEnd($$(cart.el.notice), true, () => {
+
+				// A newer notice came in while the old one was leaving: keep it.
+				if($$(cart.el.notice).hasClass('xt_woofc-visible')) {
+					return;
+				}
+
 				$$(cart.el.notice).empty();
-				$(document.body).trigger('xt_woofc_after_hide_notice', [hideCouponToggle]);
+				$(document.body).trigger('xt_woofc_after_hide_notice', [hideToggle]);
 			});
 		},
 
@@ -1471,16 +1490,7 @@
 				$$(cart.el.body).find('.woocommerce-notices-wrapper').remove();
 			}
 
-			if($$(cart.el.body).find('.woocommerce-form-coupon,.woocommerce-form-coupon-toggle').length) {
-				$$(cart.el.body).find('.woocommerce-form-coupon,.woocommerce-form-coupon-toggle').remove();
-			}
-
-			if(optionEnabled('enable_totals') && $$(cart.el.body).find('.angelleye-proceed-to-checkout-button-separator').length) {
-
-				setTimeout(() => {
-					$$(cart.el.body).find('.angelleye-proceed-to-checkout-button-separator').insertAfter($$(cart.el.body).find('.angelleye_smart_button_bottom'));
-				},100);
-			}
+			cart.runHook('removeUnwantedElements');
 		},
 
 		scrollTo(top, instant = false) {
@@ -1490,10 +1500,10 @@
 				return;
 			}
 
-			$$(cart.el.body).animate({scrollTop: top}, 400);
+			$$(cart.el.body).animate({scrollTop: top}, motionDuration(400));
 
 			setTimeout(() => {
-				$$(cart.el.body).animate({scrollTop: top}, 400);
+				$$(cart.el.body).animate({scrollTop: top}, motionDuration(400));
 			}, 100);
 		},
 
@@ -1533,7 +1543,7 @@
 
 			label = label ? label : 'checkout';
 
-			
+			label = cart.filterHook('checkoutButtonLabel', label);
 
 			cart.checkoutButtonIdle();
 			cart.updateCartButtonLabel(label);
@@ -1560,35 +1570,16 @@
 			);
 		},
 
-		updateCartTitle(title_key) {
-
-			let svg = '';
-
-			if(title_key === 'checkout') {
-				svg += '<a href="#" class="xt_woofc-close-checkout" title="'+lang('back_to_cart')+'">'+goBackSvg+'</a>';
-			}else if(title_key === 'coupons') {
-				svg = '<a href="#" class="xt_woofc-close-coupon-form" title="' + lang('back_to_cart') + '">' + goBackSvg + '</a>'
-			}
-
-			$$(cart.el.title).hide().html(svg+lang(title_key)).fadeIn("fast");
-		},
-
 		updateCartButtonLabel(label_key) {
 
 			$$(cart.el.checkoutButton).find('.xt_woofc-footer-label').text(lang(label_key));
 		},
 
-		
-
 	};
-
-	
 
 	$(function() {
 
 		cart.init();
-
-		
 
 	});
 
@@ -1605,7 +1596,9 @@
 	window.xt_woofc_scroll_to = (...args) => cart.scrollTo(...args);
 	window.xt_woofc_scroll_to_top = (...args) => cart.scrollToTop(...args);
 	window.xt_woofc_scroll_to_bottom = (...args) => cart.scrollToBottom(...args);
+	window.xt_woofc_reinit = (part) => cart.reinit(part);
 
-	
+	// Shared with add-on scripts that extend the cart (see cart.addHook).
+	window.XT_WOOFC_Frontend = { cart, $$, lang, option, optionIs, optionEnabled, reduceMotion, motionDuration };
 
 })( jQuery, window);

@@ -24,11 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <div class="xt_woofc-footer">
 
-    <a href="<?php echo xt_woofc_checkout_link(); ?>" class="xt_woofc-checkout xt_woofc-btn">
+    <a href="<?php echo esc_url( xt_woofc_checkout_link() ); ?>" class="xt_woofc-checkout xt_woofc-btn">
         <em>
-            <span class="xt_woofc-footer-label"><?php echo xt_woofc_checkout_label(); ?></span>
+            <span class="xt_woofc-footer-label"><?php echo wp_kses_post( xt_woofc_checkout_label() ); ?></span>
             <span class="xt_woofc-dash">-</span>
-            <span class="amount"><?php echo xt_woofc_checkout_total(); ?></span>
+            <span class="amount"><?php echo wp_kses_post( xt_woofc_checkout_total() ); ?></span>
             <svg class="xt_woofc-checkout-arrow" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="24px" height="24px" viewBox="0 0 24 24" enable-background="new 0 0 24 24" xml:space="preserve"><line fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="3" y1="12" x2="21" y2="12"/><polyline fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="15,6 21,12 15,18 "/></svg>
         </em>
     </a>

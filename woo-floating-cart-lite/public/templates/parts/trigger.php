@@ -29,8 +29,8 @@ $icon_type   = xt_woofc_option( 'trigger_icon_type', 'image' );
     <span class="<?php echo esc_attr(xt_woofc_trigger_cart_icon_class()); ?>"></span>
 
     <ul class="xt_woofc-count"> <!-- cart items count -->
-        <li><?php echo( $total_items ); ?></li>
-        <li><?php echo( $total_items + 1 ); ?></li>
+        <li><?php echo esc_html( $total_items ); ?></li>
+        <li><?php echo esc_html( $total_items + 1 ); ?></li>
     </ul> <!-- .count -->
 
     <span class="<?php echo esc_attr(xt_woofc_trigger_close_icon_class()); ?>"></span>

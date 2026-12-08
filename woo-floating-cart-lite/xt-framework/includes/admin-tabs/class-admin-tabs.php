@@ -51,8 +51,16 @@ if(!class_exists('XTFW_Admin_Tabs')) {
 
             $this->core = $core;
 
+            // Tab titles and descriptions are translated, so build the tabs on init (WordPress 6.7+
+            // warns when a text domain loads earlier). admin_menu and every tab screen run after init.
             add_action('xtfw_plugins_loaded', function() {
-                $this->init();
+                if ( did_action('init') ) {
+                    $this->init();
+                } else {
+                    add_action('init', function() {
+                        $this->init();
+                    }, 1);
+                }
             });
 
         }
@@ -366,14 +374,6 @@ if(!class_exists('XTFW_Admin_Tabs')) {
                         echo wp_kses_post( $content['html'] );
                     }
 
-                } else if ( $content_type === 'url' ) {
-
-                    $json_decode = ! empty( $content['json'] );
-                    $remote_content = $this->remote_get( $content['url'], $json_decode );
-                    if ( is_string( $remote_content ) ) {
-                        echo wp_kses_post( $remote_content );
-                    }
-
                 } else if ( $content_type === 'changelog' && method_exists( $this, 'get_changelog' ) ) {
 
                     echo wp_kses_post( $this->get_changelog() );
@@ -425,54 +425,6 @@ if(!class_exists('XTFW_Admin_Tabs')) {
             }
 
             return ! empty( $tab['content']['type'] ) ? $tab['content']['type'] : 'default';
-        }
-
-        public function remote_get( $url, $json_decode = false ) {
-
-            $url = esc_url_raw( $url );
-
-            if ( empty( $url ) ) {
-                return $json_decode ? array() : '';
-            }
-
-            $cache_key = md5( $url );
-
-            $content = get_site_transient( $cache_key );
-
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only remote cache bypass.
-            $bypass_cache = isset( $_GET['nocache'] ) && 1 === absint( wp_unslash( $_GET['nocache'] ) );
-
-            if ( false === $content || $bypass_cache ) {
-
-                if ( $bypass_cache ) {
-                    $url = add_query_arg( 'nocache', 1, $url );
-                }
-
-                $response = wp_safe_remote_get( $url, array( 'timeout' => 10 ) );
-
-                // Stop here if the response is an error.
-                if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
-
-                    $content = '';
-
-                    // Set temporary transient.
-                    set_site_transient( $cache_key, $content, MINUTE_IN_SECONDS );
-
-                } else {
-
-                    // Retrieve data from the body and decode json format.
-                    $content = wp_remote_retrieve_body( $response );
-
-                    set_site_transient( $cache_key, $content, DAY_IN_SECONDS );
-                }
-
-            }
-
-            if ( $json_decode ) {
-                $content = json_decode( $content, true );
-            }
-
-            return $content;
         }
 
         public function get_global_badge() {

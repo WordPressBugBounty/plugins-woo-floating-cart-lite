@@ -1,0 +1,236 @@
+// "Pro is on its way" (includes/v3/Admin/Pro_Soon.php): the pricing screen of a plugin whose Pro
+// plan is not on sale yet. XT brand: Mona Sans, white surface on the admin canvas, action blue for
+// the one action, XT blue as the light (the Pro badge and the list marks).
+
+$ink: #1d2229;
+$text-2: #4b525c;
+$text-3: #636a75;
+$border: #dcdde1;
+$border-strong: #c3c5cb;
+$surface-2: #f6f7f9;
+$xt-blue: #1b95e0;
+$action: #1373b7;
+$action-hover: #1479c0;
+$graphite: #0b0f17;
+$ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+.xtfw-prosoon {
+	max-width: 880px;
+	margin: 32px auto 48px;
+	padding: 0 20px;
+	color: $ink;
+	font-family: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-feature-settings: "ss01", "cv11";
+	-webkit-font-smoothing: antialiased;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	::selection {
+		background: rgba(27, 149, 224, 0.22);
+	}
+}
+
+.xps-card {
+	padding: clamp(24px, 4vw, 40px);
+	background: #fff;
+	border: 1px solid $border;
+	border-radius: 14px;
+	box-shadow: 0 1px 2px rgba(16, 21, 31, 0.05), 0 20px 44px -30px rgba(16, 21, 31, 0.35);
+}
+
+.xps-head {
+	display: grid;
+	grid-template-columns: 56px minmax(0, 1fr);
+	gap: 20px;
+	align-items: start;
+
+	h2 {
+		margin: 2px 0 8px;
+		padding: 0;
+		color: $ink;
+		font-family: inherit;
+		font-size: clamp(24px, 2.6vw, 30px);
+		font-weight: 600;
+		font-variation-settings: "wdth" 104;
+		line-height: 1.1;
+		letter-spacing: -0.025em;
+	}
+}
+
+.xps-icon {
+	position: relative;
+	display: block;
+	width: 56px;
+	height: 56px;
+
+	img {
+		display: block;
+		width: 56px;
+		height: 56px;
+		border-radius: 14px;
+		object-fit: cover;
+		box-shadow: inset 0 0 0 1px rgba(16, 21, 31, 0.06);
+	}
+}
+
+.xps-badge {
+	position: absolute;
+	right: -8px;
+	bottom: -6px;
+	padding: 2px 7px;
+	border-radius: 999px;
+	background: $graphite;
+	box-shadow: 0 0 0 2px #fff;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 640;
+	line-height: 1.4;
+}
+
+.xps-lede {
+	max-width: 62ch;
+	margin: 0;
+	color: $text-2;
+	font-size: 15px;
+	line-height: 1.55;
+	text-wrap: pretty;
+}
+
+.xps-sub {
+	margin: 32px 0 4px;
+	padding: 24px 0 0;
+	border-top: 1px solid $border;
+	color: $ink;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 620;
+}
+
+.xps-list {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 32px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li {
+		display: grid;
+		grid-template-columns: 20px minmax(0, 1fr);
+		gap: 12px;
+		margin: 0;
+		padding: 14px 0;
+		border-bottom: 1px solid rgba(220, 221, 225, 0.7);
+		font-size: 14px;
+		line-height: 1.45;
+	}
+
+	b {
+		display: block;
+		font-weight: 600;
+	}
+
+	b + span {
+		display: block;
+		margin-top: 2px;
+		color: $text-2;
+		font-size: 13px;
+	}
+}
+
+.xps-mark {
+	width: 20px;
+	height: 20px;
+	margin-top: 0;
+	padding: 3px;
+	border-radius: 50%;
+	background: rgba(27, 149, 224, 0.12);
+	fill: none;
+	stroke: $action;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+}
+
+.xps-acts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 28px;
+}
+
+.xtfw-prosoon .xps-btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 0 20px;
+	border: 1px solid $border-strong;
+	border-radius: 999px;
+	background: #fff;
+	color: $ink;
+	font-size: 14px;
+	font-weight: 560;
+	text-decoration: none;
+	transition: border-color 0.2s $ease, background 0.2s $ease;
+
+	&:hover {
+		border-color: $text-3;
+		color: $ink;
+	}
+
+	&:focus {
+		outline: 2px solid var(--wp-admin-theme-color, #{$action});
+		outline-offset: 2px;
+		box-shadow: none;
+	}
+
+	&.is-primary {
+		border-color: $action;
+		background: $action;
+		color: #fff;
+
+		&:hover {
+			border-color: $action-hover;
+			background: $action-hover;
+			color: #fff;
+		}
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.xtfw-prosoon {
+		margin-top: 16px;
+		padding: 0;
+	}
+
+	.xps-list {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media screen and (max-width: 600px) {
+	.xps-head {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+	}
+
+	.xps-acts .xps-btn {
+		flex: 1 1 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.xtfw-prosoon .xps-btn {
+		transition: none;
+	}
+}
+
+// Under the XT tabs header (it pulls the next block up by 40px for the licensing screens).
+.xtfw-admin-tabs-header + .xtfw-prosoon {
+	margin-top: 68px;
+}

@@ -1,12 +1,7 @@
 <?php
 
-$fields[] = array(
-    'id'      => 'cart_menu_features',
-    'section' => 'menu-item',
-    'type'    => 'xt-premium',
-    'default' => array(
-        'type'  => 'image',
-        'value' => $this->core->plugin_url() . 'admin/customizer/assets/images/menu-item.png',
-        'link'  => $this->core->plugin_upgrade_url(),
-    ),
-);
+defined( 'ABSPATH' ) || exit;
+// Pro fields: includes/pro/ is only in Pro builds.
+if ( is_readable( $this->core->plugin_path( 'includes/pro/customizer-fields', 'menu-item.php' ) ) ) {
+	require $this->core->plugin_path( 'includes/pro/customizer-fields', 'menu-item.php' );
+}

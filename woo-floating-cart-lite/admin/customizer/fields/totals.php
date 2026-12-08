@@ -1,12 +1,7 @@
 <?php
 
-$fields[] = array(
-    'id'      => 'totals_features',
-    'section' => 'totals',
-    'type'    => 'xt-premium',
-    'default' => array(
-        'type'  => 'image',
-        'value' => $this->core->plugin_url() . 'admin/customizer/assets/images/totals.png',
-        'link'  => $this->core->plugin_upgrade_url(),
-    ),
-);
+defined( 'ABSPATH' ) || exit;
+// Pro fields: includes/pro/ is only in Pro builds.
+if ( is_readable( $this->core->plugin_path( 'includes/pro/customizer-fields', 'totals.php' ) ) ) {
+	require $this->core->plugin_path( 'includes/pro/customizer-fields', 'totals.php' );
+}

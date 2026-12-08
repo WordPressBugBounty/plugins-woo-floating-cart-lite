@@ -25,13 +25,17 @@ if ( ! class_exists( 'XTFW_Plugin' ) ) {
 		public $top_menu = false;
         public $premium_only = false;
         public $trial_days = 14;
+        public $requires_framework = '';
+        public $schema = null;
+        public $wporg = null;
         public $file;
 
 		public function __construct( $params ) {
 
 			$params = json_decode( json_encode( $params ) );
 
-            if(!empty($params->market) && !empty($params->markets)) {
+            // A plugin may run in a market it has no entry for (e.g. 'wordpress' while its licensing IDs are placeholders).
+            if(!empty($params->market) && !empty($params->markets) && isset($params->markets->{$params->market})) {
 
                 $params->market_product = $params->markets->{$params->market};
 

@@ -88,7 +88,7 @@ if ( ! class_exists( 'XTFW_Conflicts_Check' ) ) {
 						esc_html__( '%1$s conflicts with %2$s. Please deactivate %1$s to avoid issues.', 'xt-framework' ),
 						'<strong>' . $item->name . '</strong>',
 						'<strong>' . $this->core->plugin_name() . '</strong>'
-					) );
+					), array(), false ); // Checked on every request: no redirect parameter.
 
 				}
 			}

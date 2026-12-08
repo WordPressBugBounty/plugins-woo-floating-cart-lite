@@ -6,8 +6,6 @@
     $(function() {
 
         // var supportStorage = ( 'sessionStorage' in window && window.sessionStorage !== null );
-        var startButtonLoaderTimeout;
-        var stopButtonLoaderTimeout;
         var singleAddedParams;
 
         // Shop Vars
@@ -36,6 +34,8 @@
             $(document.body).on('added_to_cart', onAddedToCart);
             $(document.body).on('click.xt_atc', '.single_add_to_cart_button', onSingleAddToCart);
             $(document.body).on('wc_fragments_refreshed', onSingleFragmentsRefreshed);
+
+            initBlockButtons();
 
             moveEventToTheTop();
         }
@@ -346,6 +346,47 @@
             return trigger.hasClass('disabled');
         }
 
+        // WooCommerce block Product Buttons add through the Store API and never fire
+        // "adding_to_cart". Start the custom spinner on click; the XT cart bridge replays
+        // "added_to_cart" with the same button, which stops it through stopButtonLoader().
+        function isBlockButton(trigger) {
+
+            return trigger.hasClass('wc-block-components-product-button__button');
+        }
+
+        function initBlockButtons() {
+
+            if (!XT_ATC.overrideSpinner) {
+                return;
+            }
+
+            document.addEventListener('click', function (evt) {
+
+                var button = evt.target && evt.target.closest ? evt.target.closest('.wc-block-components-product-button__button.ajax_add_to_cart') : null;
+
+                if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') {
+                    return;
+                }
+
+                var trigger = $(button);
+
+                if (isButtonLoading(trigger)) {
+                    return;
+                }
+
+                startButtonLoader(trigger);
+
+                // Safety net if the add fails and no "added_to_cart" follows.
+                setTimeout(function () {
+                    if (trigger.hasClass('xt_atc-loading')) {
+                        trigger.find('.xt_atc-button-spinner-wrap').remove();
+                        trigger.removeClass('xt_atc-loading').removeData('loading');
+                        trigger.css({backgroundColor: '', color: '', width: '', height: ''});
+                    }
+                }, 15000);
+            }, true);
+        }
+
         function startButtonLoader(trigger) {
 
             trigger.data('loading', true);
@@ -353,20 +394,36 @@
 
             if (XT_ATC.overrideSpinner) {
 
-                if (startButtonLoaderTimeout) {
-                    clearTimeout(startButtonLoaderTimeout);
-                }
+                // Timers belong to each button: several adds can run at once, and one
+                // button finishing must not cancel another's spinner or checkmark.
+                clearTimeout(trigger.data('xt_atc_start_timer'));
 
                 var trigger_html = trigger.html();
 
-                var computedStyles = window.getComputedStyle(trigger.get(0));
+                // The colours are held while the label is swapped for the spinner. A tap starts the
+                // theme's hover transition at the same moment, so read them with transitions off:
+                // the settled colour, not a frame from the middle of the fade.
+                var triggerEl = trigger.get(0);
+                var prevTransition = triggerEl.style.getPropertyValue('transition');
+                var prevTransitionPriority = triggerEl.style.getPropertyPriority('transition');
+                triggerEl.style.setProperty('transition', 'none', 'important');
+
+                var computedStyles = window.getComputedStyle(triggerEl);
 
                 var trigger_bgcolor = computedStyles.backgroundColor;
                 var trigger_color = computedStyles.color;
                 var trigger_width = computedStyles.width;
                 var trigger_height = computedStyles.height;
 
-                trigger.data('html', trigger_html);
+                if (prevTransition) {
+                    triggerEl.style.setProperty('transition', prevTransition, prevTransitionPriority);
+                } else {
+                    triggerEl.style.removeProperty('transition');
+                }
+
+                if (!isBlockButton(trigger)) {
+                    trigger.data('html', trigger_html);
+                }
                 trigger.addClass('xt_atc-loading');
 
                 trigger.css({
@@ -383,15 +440,21 @@
                     $spinnerWrap = $('<span class="xt_atc-button-spinner-wrap"></span>');
                     $spinner = $('<span class="xt_atc-button-spinner ' + XT_ATC.spinnerIcon + '"></span>');
                     $spinnerWrap.html($spinner);
-                    trigger.html($spinnerWrap);
+
+                    if (isBlockButton(trigger)) {
+                        // Keep the block's own markup (it is bound by the Interactivity API).
+                        trigger.append($spinnerWrap);
+                    } else {
+                        trigger.html($spinnerWrap);
+                    }
                 } else {
                     $spinner = $spinnerWrap.find('.xt_atc-button-spinner');
                     $spinner.removeClass(XT_ATC.checkmarkIcon).addClass(XT_ATC.spinnerIcon);
                 }
 
-                startButtonLoaderTimeout = setTimeout(function () {
+                trigger.data('xt_atc_start_timer', setTimeout(function () {
                     $spinnerWrap.addClass('xt_atc-button-spinner-ready');
-                }, 5);
+                }, 5));
 
             }else{
 
@@ -403,9 +466,7 @@
 
             if (XT_ATC.overrideSpinner) {
 
-                if (stopButtonLoaderTimeout) {
-                    clearTimeout(stopButtonLoaderTimeout);
-                }
+                clearTimeout(trigger.data('xt_atc_stop_timer'));
 
                 var $spinnerWrap = trigger.find('.xt_atc-button-spinner-wrap');
 
@@ -423,7 +484,7 @@
                         height: ''
                     };
 
-                    stopButtonLoaderTimeout = setTimeout(function () {
+                    trigger.data('xt_atc_stop_timer', setTimeout(function () {
 
                         // add checkmark
                         $spinner.removeClass(XT_ATC.spinnerIcon).addClass(XT_ATC.checkmarkIcon);
@@ -431,7 +492,11 @@
 
                         setTimeout(function () {
 
-                            trigger.html(trigger.data('html'));
+                            if (isBlockButton(trigger)) {
+                                $spinnerWrap.remove();
+                            } else {
+                                trigger.html(trigger.data('html'));
+                            }
 
                             trigger.removeClass('xt_atc-loading').addClass('added');
                             trigger.removeData('loading');
@@ -440,7 +505,7 @@
 
                         }, 2000);
 
-                    }, 300);
+                    }, 300));
                 }
 
             } else {
@@ -621,8 +686,19 @@
                 // If cart has errors, scroll to error
                 setTimeout(function () {
 
+                    // Only to a notice the shopper can read. A cart plugin that shows the add itself
+                    // (Floating Cart hides WooCommerce's success notice) leaves an empty wrapper, and
+                    // scrolling to it pulled phone shoppers to the top of the page after every add.
+                    var $shown = $('.woocommerce-notices-wrapper').filter(function () {
+                        return $(this).is(':visible') && $(this).children().filter(':visible').length > 0;
+                    }).first();
+
+                    if (!$shown.length) {
+                        return;
+                    }
+
                     var scrollTop = $(window).scrollTop();
-                    var offset = wooNotices.offset().top - 100;
+                    var offset = $shown.offset().top - 100;
 
                     if(scrollTop >= offset) {
                         $('html,body').animate({scrollTop: offset}, 500);

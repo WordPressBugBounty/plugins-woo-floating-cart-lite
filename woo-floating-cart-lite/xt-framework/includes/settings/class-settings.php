@@ -15,6 +15,20 @@ if(!class_exists('XTFW_Settings')) {
     class XTFW_Settings {
 
         /**
+         * Plugin and framework text domains (see without_early_translations()).
+         *
+         * @var string[]
+         */
+        protected $text_domains;
+
+        /**
+         * Results computed before translations may load, dropped at "after_setup_theme".
+         *
+         * @var array|null
+         */
+        protected $early_cache;
+
+        /**
          * Core class reference.
          *
          * @since    1.0.0
@@ -85,12 +99,98 @@ if(!class_exists('XTFW_Settings')) {
          */
         public function get_setting_tabs($withValues = false) {
 
-             return $this->core->cache()->result($this->core->plugin_prefix('setting_tabs_'.(string)($withValues)), function() use($withValues) {
+             $build = function() use($withValues) {
 
                  // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Prefixed with the plugin's own prefix.
                  return $this->sanitize_setting_tabs(apply_filters($this->core->plugin_prefix('setting_tabs'), array() ), $withValues);
-             });
+             };
 
+             // Read before translations may load: build without loading them, and don't cache
+             // the untranslated labels.
+             if ( $this->is_before_translations() ) {
+                 return $this->early_result( 'tabs_' . (string) $withValues, $build );
+             }
+
+             return $this->core->cache()->result($this->core->plugin_prefix('setting_tabs_'.(string)($withValues)), $build);
+        }
+
+        /**
+         * WordPress 6.7+ flags any translation loaded before "after_setup_theme". Plugins read
+         * settings earlier than that (in their constructors), and reading a setting builds the
+         * field definitions, whose labels are translated.
+         *
+         * @return bool
+         */
+        public function is_before_translations() {
+
+            return ! did_action( 'after_setup_theme' ) && ! doing_action( 'after_setup_theme' );
+        }
+
+        /**
+         * Memoize a result computed before translations may load. The plugin and framework
+         * text domains are temporarily no-op translations, so nothing triggers a just-in-time
+         * load. Stored values are unaffected; only labels and translated defaults come back
+         * untranslated, and this memo is dropped at "after_setup_theme" so they're resolved
+         * again, translated, afterwards.
+         *
+         * @param string   $key      Memo key.
+         * @param callable $callback Callback.
+         * @return mixed
+         */
+        protected function early_result( $key, callable $callback ) {
+
+            if ( ! is_array( $this->early_cache ) ) {
+                $this->early_cache = array();
+
+                // Untranslated results must not outlive the early phase.
+                add_action( 'after_setup_theme', function() {
+                    $this->early_cache = null;
+                }, 0 );
+            }
+
+            if ( ! array_key_exists( $key, $this->early_cache ) ) {
+                $this->early_cache[ $key ] = $this->without_early_translations( $callback );
+            }
+
+            return $this->early_cache[ $key ];
+        }
+
+        /**
+         * Run a callback with no-op translations for the plugin and framework text domains.
+         *
+         * @param callable $callback Callback.
+         * @return mixed
+         */
+        protected function without_early_translations( callable $callback ) {
+
+            global $l10n;
+
+            if ( ! is_array( $l10n ) ) {
+                $l10n = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Same global WordPress initialises lazily.
+            }
+
+            if ( ! isset( $this->text_domains ) ) {
+                $this->text_domains = array_values( array_unique( array_filter( array( $this->core->plugin_data( 'TextDomain' ), 'xt-framework' ) ) ) );
+            }
+
+            $added = array();
+
+            foreach ( $this->text_domains as $domain ) {
+                if ( ! isset( $l10n[ $domain ] ) ) {
+                    $l10n[ $domain ] = new NOOP_Translations(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Removed again below.
+                    $added[]         = $domain;
+                }
+            }
+
+            try {
+                return $callback();
+            } finally {
+                foreach ( $added as $domain ) {
+                    if ( isset( $l10n[ $domain ] ) && $l10n[ $domain ] instanceof NOOP_Translations ) {
+                        unset( $l10n[ $domain ] );
+                    }
+                }
+            }
         }
 
         /**
@@ -1159,11 +1259,10 @@ if(!class_exists('XTFW_Settings')) {
          */
         public function prepare_before_save_fields( $fields) {
 
-            // Every caller verifies the settings nonce; each value is sanitized by its declared field schema below.
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-            $data = ! empty( $_POST ) && is_array( $_POST ) ? wp_unslash( $_POST ) : array();
-
-            if ( empty( $data ) ) {
+            // Every caller verifies the settings nonce. Only the keys the declared fields name are read
+            // (a whitelist of the schema); each value is then sanitized by its field type below.
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing
+            if ( empty( $_POST ) || ! is_array( $_POST ) ) {
                 return false;
             }
 
@@ -1184,16 +1283,18 @@ if(!class_exists('XTFW_Settings')) {
 
                 // Get posted value.
 
+                // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce checked by every caller; the value is sanitized by its field type in the switch below.
                 if ( strstr( $field['name'], '[' ) ) {
                     parse_str( $field['name'], $option_name_array );
                     $option_name  = current( array_keys( $option_name_array ) );
                     $setting_name = key( $option_name_array[ $option_name ] );
-                    $raw_value    = isset( $data[ $option_name ][ $setting_name ] ) ? $data[ $option_name ][ $setting_name ] : null;
+                    $raw_value    = isset( $_POST[ $option_name ][ $setting_name ] ) ? wp_unslash( $_POST[ $option_name ][ $setting_name ] ) : null;
                 } else {
                     $option_name  = $field['name'];
                     $setting_name = '';
-                    $raw_value    = isset( $data[ $field['name'] ] ) ? $data[ $field['name'] ] : null;
+                    $raw_value    = isset( $_POST[ $field['name'] ] ) ? wp_unslash( $_POST[ $field['name'] ] ) : null;
                 }
+                // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
                 $option_type = $field['type'];
 
@@ -1460,7 +1561,7 @@ if(!class_exists('XTFW_Settings')) {
 
             $cache_key = md5($option_name.(!empty($options) ? '_options' : ''));
 
-            return $this->core->cache()->result($cache_key, function() use(&$option_name, &$default, &$options) {
+            $resolve = function() use(&$option_name, &$default, &$options) {
 
                 $option_name = $this->field_prefixed_id($option_name);
 
@@ -1518,8 +1619,15 @@ if(!class_exists('XTFW_Settings')) {
 
                 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Named after the plugin's own prefixed option.
                 return apply_filters( $option_name, $option_value, $option_name );
-            });
+            };
 
+            // Before translations may load: resolve without caching, so a translated field
+            // default is resolved again (translated) once it's safe.
+            if ( $this->is_before_translations() ) {
+                return $this->early_result( 'option_' . $cache_key, $resolve );
+            }
+
+            return $this->core->cache()->result($cache_key, $resolve);
         }
 
         /**
