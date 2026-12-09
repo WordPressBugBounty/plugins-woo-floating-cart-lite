@@ -111,7 +111,9 @@ class XT_Woo_Floating_Cart_Public
 
     function body_class( $classes ) {
 
-        $body_color              = $this->core->customizer()->get_option('cart_body_bg_color', '#ffffff' );
+        // The cart background (cart_body_bg_color became bg_color in 2.6.0); empty follows the default white.
+        $body_color              = $this->core->customizer()->get_option('bg_color', '' );
+        $body_color              = ! empty( $body_color ) ? $body_color : '#ffffff';
         $body_is_light           = xtfw_hex_is_light($body_color);
 
         $classes[] = 'xt_woofc-'.($body_is_light ? 'is-light' : 'is-dark');

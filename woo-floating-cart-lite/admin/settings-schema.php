@@ -86,7 +86,7 @@ $xt_woofc_schema = array(
 			'part'        => 'header',
 			'visual'      => true,
 			'title'       => __( 'Cart header', 'woo-floating-cart' ),
-			'description' => __( 'Title, close and clear buttons, free shipping bar and header message.', 'woo-floating-cart' ),
+			'description' => __( 'The colours of the cart header and its title.', 'woo-floating-cart' ),
 		),
 		array(
 			'id'          => 'footer',
@@ -399,6 +399,16 @@ $xt_woofc_schema = array(
 if ( is_readable( dirname( __DIR__ ) . '/includes/pro/settings-schema.php' ) && is_callable( array( '\XTFW\Settings\Schema', 'merge_pro' ) ) ) {
 	$xt_woofc_schema = \XTFW\Settings\Schema::merge_pro( $xt_woofc_schema, include dirname( __DIR__ ) . '/includes/pro/settings-schema.php' );
 }
+
+// Pro rewords the descriptions of base sections it adds settings to (section_descriptions: id => text).
+if ( ! empty( $xt_woofc_schema['section_descriptions'] ) && is_array( $xt_woofc_schema['section_descriptions'] ) ) {
+	foreach ( $xt_woofc_schema['sections'] as $xt_woofc_i => $xt_woofc_section ) {
+		if ( isset( $xt_woofc_section['id'], $xt_woofc_schema['section_descriptions'][ $xt_woofc_section['id'] ] ) ) {
+			$xt_woofc_schema['sections'][ $xt_woofc_i ]['description'] = $xt_woofc_schema['section_descriptions'][ $xt_woofc_section['id'] ];
+		}
+	}
+}
+unset( $xt_woofc_schema['section_descriptions'] );
 
 // Groups, essentials and option descriptions of the settings app (frameworks without
 // Schema::with_navigation() skip it and show each section as one list).
