@@ -71,6 +71,12 @@ class XT_Woo_Floating_Cart_Public
             return false;
         }
 
+        // WooCommerce loads no cart when the address looks like a REST request (contains "wp-json/"),
+        // even when WordPress answers it with a normal page, such as a "not found" page.
+        if (empty(WC()->cart)) {
+            return false;
+        }
+
         // The settings preview keeps a hidden cart on the page, so this setting can change in place.
         if ($this->hidden_on_this_page()) {
             return (bool) apply_filters('xt_woofc_keep_hidden_cart', false);

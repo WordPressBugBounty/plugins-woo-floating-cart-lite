@@ -5,7 +5,7 @@ Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 2.9.4
+Stable tag: 2.9.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,9 @@ This plugin works without any account or outside service. It contacts these serv
 * XplodedThemes news. The XT dashboard shows news that ships with the plugin. Only on sites whose administrator opted in to usage sharing (above), it also reads the latest list once a day from https://xplodedthemes.com/wp-json/xt/v1/announcements. That request sends no site or user data. [Privacy policy](https://xplodedthemes.com/privacy-policy/).
 
 == Changelog ==
+
+= 2.9.5 - 2026-12-14 =
+* Fix: A page whose address contains "wp-json/" (a "not found" page opened by a bot, for example) no longer stops loading at the cart: WooCommerce has no cart there, so the Floating Cart and the Cart Menu Item stay off that page
 
 = 2.9.4 - 2026-12-09 =
 * Fix: The free version's Cart header settings no longer mention the free shipping bar, a Pro feature
