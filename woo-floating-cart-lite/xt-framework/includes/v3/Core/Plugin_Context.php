@@ -157,7 +157,8 @@ class Plugin_Context {
 				'wporg'       => self::wporg_flag( $core, $plugin ),
 				'woocommerce' => $woocommerce,
 				'file'        => $core->plugin_file(),
-				'text_domain' => ! empty( $plugin->slug ) ? $plugin->slug : '',
+				// A WordPress.org package's text domain is its WordPress.org slug, set in the plugin's configuration.
+				'text_domain' => ! empty( $plugin->text_domain ) ? $plugin->text_domain : ( ! empty( $plugin->slug ) ? $plugin->slug : '' ),
 				'core'        => $core,
 			)
 		);

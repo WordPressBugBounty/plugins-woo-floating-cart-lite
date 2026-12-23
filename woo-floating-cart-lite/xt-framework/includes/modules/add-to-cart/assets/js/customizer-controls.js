@@ -63,14 +63,14 @@
 
         requireVarUpdate.forEach(function (setting) {
 
-            api.value(XT_ATC.customizerConfigId + "[" + setting.key + "]").bind(function (value) {
+            api.value(XTFW_ATC.customizerConfigId + "[" + setting.key + "]").bind(function (value) {
 
-                XT_ATC[setting.var] = setting.bool ? (parseInt(value) ? true : false) : value;
+                XTFW_ATC[setting.var] = setting.bool ? (parseInt(value) ? true : false) : value;
 
                 var targetWindow = api.previewer.targetWindow();
 
                 if(targetWindow) {
-                    targetWindow.XT_ATC[setting.var] = XT_ATC[setting.var];
+                    targetWindow.XTFW_ATC[setting.var] = XTFW_ATC[setting.var];
                 }
 
                 if(setting.save) {

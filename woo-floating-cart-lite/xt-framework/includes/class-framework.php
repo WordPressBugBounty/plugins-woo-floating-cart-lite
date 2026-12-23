@@ -462,12 +462,23 @@ abstract class XTFW_Framework {
                 $names[] = $instance->plugin_name();
             }
         }
-        printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html( sprintf( 
+        $text = sprintf( 
             /* translators: 1: plugin names, 2: running framework version. */
             __( 'Update your other XT plugins: %1$s needs a newer XT Framework than the one they load (%2$s), so it is paused until they are updated.', 'xt-framework' ),
             implode( ', ', $names ),
             XTFW_VERSION
-         ) ) );
+         );
+        if ( class_exists( '\\XTFW\\Notices\\Stack' ) && \XTFW\Notices\Stack::collecting() ) {
+            \XTFW\Notices\Stack::add( array(
+                'id'      => 'xtfw_framework_' . md5( $text ),
+                'icon'    => \XTFW\Notices\Stack::mark(),
+                'tone'    => 'warning',
+                'text'    => esc_html( $text ),
+                'problem' => true,
+            ) );
+            return;
+        }
+        printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html( $text ) );
     }
 
     public function init() {
@@ -983,6 +994,10 @@ abstract class XTFW_Framework {
             // No paid plan on sale yet (new plugins): "Pro is on its way" instead of a blank pricing app.
             if ( class_exists( '\\XTFW\\Admin\\Pro_Soon' ) ) {
                 \XTFW\Admin\Pro_Soon::attach( $this, $this->access_manager );
+            }
+            // 'quiet_notices' in the plugin array: Freemius' notices too stay on the plugin's own pages.
+            if ( class_exists( '\\XTFW\\Admin\\Quiet' ) ) {
+                \XTFW\Admin\Quiet::attach( $this, $this->access_manager );
             }
             $this->access_manager->add_filter( 'hide_freemius_powered_by', '__return_true' );
             $this->access_manager->add_filter( 'hide_billing_and_payments_info', '__return_true' );
@@ -1505,7 +1520,7 @@ abstract class XTFW_Framework {
 
     /**
      * The icon file Freemius shows for this plugin: the plugin's own `assets/icon-256x256.png`,
-     * else the 2.x `admin/assets/images/icon.png`, else the framework's XT mark.
+     * else the 2.x `admin/assets/images/icon.png`, else the framework's own copy, else the XT mark.
      *
      * @return string Absolute path.
      */
@@ -1516,12 +1531,15 @@ abstract class XTFW_Framework {
                 return $dir . $icon;
             }
         }
-        return XTFW_DIR . '/assets/images/xt-mark.svg';
+        // The icon the framework carries for every XT plugin (the XT dashboard shows the same).
+        $shared = XTFW_DIR . '/assets/images/plugins/' . $this->plugin_slug() . '.webp';
+        return ( is_readable( $shared ) ? $shared : XTFW_DIR . '/assets/images/xt-mark.svg' );
     }
 
     /**
      * URL of the plugin's icon for admin notices and chips: the same file Freemius shows
-     * (`assets/icon-256x256.png`, else the 2.x `admin/assets/images/icon.png`, else the XT mark).
+     * (`assets/icon-256x256.png`, else the 2.x `admin/assets/images/icon.png`, else the framework's
+     * own copy, else the XT mark).
      *
      * @return string URL (not escaped).
      */
@@ -1533,7 +1551,8 @@ abstract class XTFW_Framework {
                 return plugin_dir_url( $file ) . $icon;
             }
         }
-        return xtfw_dir_url( XTFW_DIR . '/assets/images' ) . '/xt-mark.svg';
+        $shared = '/plugins/' . $this->plugin_slug() . '.webp';
+        return xtfw_dir_url( XTFW_DIR . '/assets/images' ) . (( is_readable( XTFW_DIR . '/assets/images' . $shared ) ? $shared : '/xt-mark.svg' ));
     }
 
     /**
@@ -2327,6 +2346,27 @@ abstract class XTFW_Framework {
             $template = $plugin_path . "templates/{$slug}.php";
         }
         return $template;
+    }
+
+    /**
+     * Premium-only methods called on a free framework copy.
+     *
+     * Free builds leave out every method whose name ends in "premium only". Since 3.0.0.45 the newest
+     * framework copy runs even when it comes from a free build, so a Pro plugin can call one of those
+     * methods on a copy that doesn't have it: it then does nothing (and returns null) instead of a
+     * fatal error. Any other unknown method still fails as PHP would.
+     *
+     * @param string $name Method.
+     * @param array  $args Arguments.
+     * @return null
+     * @throws BadMethodCallException Unknown method.
+     */
+    public function __call( $name, $args ) {
+        $suffix = '__premium' . '_only';
+        if ( substr( (string) $name, -strlen( $suffix ) ) === $suffix ) {
+            return null;
+        }
+        throw new BadMethodCallException(sprintf( 'Call to undefined method %s::%s()', get_class( $this ), esc_html( (string) $name ) ));
     }
 
     /**

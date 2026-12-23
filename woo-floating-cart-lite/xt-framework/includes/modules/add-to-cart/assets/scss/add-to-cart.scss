@@ -87,3 +87,9 @@
 	transition: all 0.3s;
 	border-radius: 3px;
 }
+
+// The reason in a row of a form with several products. The row has the red ring; the text keeps the theme's colour, so it reads on dark pages too.
+.xt_atc-line-error{
+	margin: 8px 0 0;
+	font-weight: 600;
+}

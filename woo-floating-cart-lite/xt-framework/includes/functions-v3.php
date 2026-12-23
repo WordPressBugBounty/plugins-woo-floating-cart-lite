@@ -84,6 +84,250 @@ if ( ! function_exists( 'xtfw_settings_css' ) ) {
 	}
 }
 
+if ( ! function_exists( 'xtfw_product_requires_options' ) ) {
+	/**
+	 * Does a product need choices on its own page (or in XT Quick View) before it can go to the cart?
+	 * One answer for every XT feature that adds to the cart away from the product page (shop add to
+	 * cart, Wishlist's "Add all to cart", Compare, Lookbook hotspots, Bought Together, Buy Now): when
+	 * true, open Quick View (when active) or link to the product instead of adding. Plugins that ask for
+	 * choices (XT Product Add-ons) answer through the `xtfw_product_requires_options` filter (`xt_product_requires_options` in 3.0.0.44).
+	 *
+	 * @param WC_Product|int $product Product or product id.
+	 * @return bool
+	 */
+	function xtfw_product_requires_options( $product ) {
+
+		if ( is_numeric( $product ) && function_exists( 'wc_get_product' ) ) {
+			$product = wc_get_product( (int) $product );
+		}
+
+		if ( ! is_object( $product ) ) {
+			return false;
+		}
+
+		/**
+		 * Filters whether a product needs choices before it can be added to the cart.
+		 *
+		 * @param bool       $requires Default false.
+		 * @param WC_Product $product  Product.
+		 */
+		$requires = (bool) apply_filters( 'xtfw_product_requires_options', false, $product );
+
+		// xtfw-legacy-alias:start -- The filter's name in 3.0.0.44, for a plugin still answering on it.
+		$requires = (bool) apply_filters( 'xt_product_requires_options', $requires, $product ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Old name, kept for compatibility.
+		// xtfw-legacy-alias:end.
+
+		return $requires;
+	}
+}
+
+if ( ! function_exists( 'xtfw_product_sold_out_action' ) ) {
+	/**
+	 * The label of what a shopper can do about a sold-out product (XT Waiting List's "Notify me"), '' when
+	 * nobody handles it. The plugin that handles it answers the filter; every other plugin adapts.
+	 *
+	 * @param WC_Product|int $product Product, variation or id.
+	 * @return string
+	 */
+	function xtfw_product_sold_out_action( $product ) {
+
+		if ( is_numeric( $product ) && function_exists( 'wc_get_product' ) ) {
+			$product = wc_get_product( (int) $product );
+		}
+
+		if ( ! is_object( $product ) ) {
+			return '';
+		}
+
+		/**
+		 * Filters the label of the action offered for a sold-out product.
+		 *
+		 * @param string     $label   Default ''.
+		 * @param WC_Product $product Product or variation.
+		 */
+		$label = (string) apply_filters( 'xtfw_product_sold_out_action', '', $product );
+
+		// xtfw-legacy-alias:start -- The filter's name in 3.0.0.45, for a plugin still answering on it.
+		$label = (string) apply_filters( 'xt_product_sold_out_action', $label, $product ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Old name, kept for compatibility.
+		// xtfw-legacy-alias:end.
+
+		return trim( wp_strip_all_tags( $label ) );
+	}
+}
+
+if ( ! function_exists( 'xtfw_kses_html' ) ) {
+	/**
+	 * Escape a plugin's storefront markup on the way out, after its filters and templates ran: post HTML
+	 * plus form controls, dialogs, inline SVG icons and data/ARIA attributes. No scripts, style elements,
+	 * event handlers or script URLs.
+	 *
+	 * @param string $html Markup.
+	 * @return string
+	 */
+	function xtfw_kses_html( $html ) {
+
+		static $allowed = null;
+
+		$html = (string) $html;
+		if ( '' === $html || false === strpos( $html, '<' ) ) {
+			return wp_kses( $html, array() );
+		}
+
+		if ( null === $allowed ) {
+
+			$global  = array_fill_keys( array( 'id', 'class', 'style', 'title', 'role', 'hidden', 'tabindex', 'lang', 'dir', 'inert', 'popover', 'part', 'slot', 'itemprop', 'itemscope', 'itemtype', 'translate', 'draggable', 'data-*', 'aria-*', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-hidden', 'aria-live', 'aria-atomic', 'aria-expanded', 'aria-controls', 'aria-selected', 'aria-checked', 'aria-pressed', 'aria-current', 'aria-haspopup', 'aria-disabled', 'aria-modal', 'aria-busy', 'aria-invalid', 'aria-required', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext', 'aria-orientation', 'aria-roledescription' ), true );
+			$control = array_fill_keys( array( 'type', 'name', 'value', 'disabled', 'required', 'readonly', 'checked', 'selected', 'placeholder', 'autocomplete', 'inputmode', 'enterkeyhint', 'min', 'max', 'step', 'size', 'minlength', 'maxlength', 'pattern', 'for', 'form', 'multiple', 'accept', 'capture', 'list', 'rows', 'cols', 'label', 'spellcheck', 'popovertarget', 'popovertargetaction', 'commandfor', 'command' ), true );
+			$shape   = array_fill_keys( array( 'xmlns', 'viewbox', 'width', 'height', 'fill', 'fill-rule', 'fill-opacity', 'clip-rule', 'clip-path', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-miterlimit', 'stroke-opacity', 'opacity', 'transform', 'd', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'points', 'pathlength', 'focusable', 'preserveaspectratio', 'vector-effect', 'offset', 'stop-color', 'stop-opacity', 'gradientunits', 'gradienttransform', 'mask', 'href', 'text-anchor', 'font-size', 'font-weight' ), true );
+
+			$extra = array(
+				'a'        => array( 'href', 'target', 'rel', 'download' ),
+				'form'     => array( 'action', 'method', 'enctype', 'novalidate' ),
+				'img'      => array( 'src', 'alt', 'width', 'height', 'srcset', 'sizes', 'loading', 'decoding', 'fetchpriority' ),
+				'source'   => array( 'src', 'srcset', 'sizes', 'type', 'media' ),
+				'picture'  => array(),
+				'video'    => array( 'src', 'poster', 'width', 'height', 'controls', 'autoplay', 'loop', 'muted', 'playsinline', 'preload' ),
+				'time'     => array( 'datetime' ),
+				'progress' => array( 'value', 'max' ),
+				'meter'    => array( 'value', 'min', 'max', 'low', 'high', 'optimum' ),
+				'dialog'   => array( 'open' ),
+				'details'  => array( 'open', 'name' ),
+				'summary'  => array(),
+				'template' => array(),
+				'canvas'   => array( 'width', 'height' ),
+				'bdi'      => array(),
+				'wbr'      => array(),
+				'output'   => array( 'for', 'name' ),
+				'datalist' => array(),
+				'td'       => array( 'colspan', 'rowspan', 'headers' ),
+				'th'       => array( 'colspan', 'rowspan', 'scope', 'headers' ),
+				'ol'       => array( 'start', 'reversed' ),
+			);
+
+			$allowed = wp_kses_allowed_html( 'post' );
+
+			foreach ( $extra as $tag => $attributes ) {
+				$allowed[ $tag ] = array_merge( isset( $allowed[ $tag ] ) ? (array) $allowed[ $tag ] : array(), array_fill_keys( $attributes, true ) );
+			}
+			foreach ( array( 'button', 'input', 'select', 'option', 'optgroup', 'label', 'textarea', 'fieldset', 'legend' ) as $tag ) {
+				$allowed[ $tag ] = array_merge( isset( $allowed[ $tag ] ) ? (array) $allowed[ $tag ] : array(), $control );
+			}
+			foreach ( array( 'svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon', 'defs', 'use', 'symbol', 'clippath', 'mask', 'lineargradient', 'radialgradient', 'stop', 'text', 'tspan' ) as $tag ) {
+				$allowed[ $tag ] = $shape;
+			}
+			unset( $allowed['script'], $allowed['style'], $allowed['iframe'], $allowed['object'], $allowed['embed'] );
+
+			foreach ( $allowed as $tag => $attributes ) {
+				$allowed[ $tag ] = array_merge( is_array( $attributes ) ? $attributes : array(), $global );
+			}
+		}
+
+		add_filter( 'safe_style_css', 'xtfw_kses_css_properties' );
+		add_filter( 'safecss_filter_attr_allow_css', 'xtfw_kses_css_value', 10, 2 );
+
+		$html = wp_kses( $html, $allowed, array( 'http', 'https', 'mailto', 'tel', 'sms', 'whatsapp' ) );
+
+		remove_filter( 'safecss_filter_attr_allow_css', 'xtfw_kses_css_value', 10 );
+		remove_filter( 'safe_style_css', 'xtfw_kses_css_properties' );
+
+		return $html;
+	}
+
+	/**
+	 * CSS properties storefront markup sets inline beside WordPress' own list.
+	 *
+	 * @param string[] $properties Allowed properties.
+	 * @return string[]
+	 */
+	function xtfw_kses_css_properties( $properties ) {
+		return array_merge( (array) $properties, array( 'display', 'visibility', 'opacity', 'transform', 'transform-origin', 'inset', 'inset-inline-start', 'inset-block-start', 'fill', 'stroke', 'stroke-dasharray', 'stroke-dashoffset', 'animation-delay', 'transition-delay', 'pointer-events', 'order', 'mask-image', '--*' ) );
+	}
+
+	/**
+	 * Let inline declarations use colour, gradient and transform functions (WordPress only knows calc(),
+	 * var() and the like); anything else with a bracket stays refused.
+	 *
+	 * @param bool   $allow Allowed so far.
+	 * @param string $css   Declaration, its known functions already removed.
+	 * @return bool
+	 */
+	function xtfw_kses_css_value( $allow, $css ) {
+
+		if ( $allow ) {
+			return $allow;
+		}
+
+		$css = (string) $css;
+		do {
+			$before = $css;
+			$css    = preg_replace( '/\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color-mix|(?:repeating-)?(?:linear|radial|conic)-gradient|translate(?:3d|[xyz])?|scale(?:3d|[xyz])?|rotate(?:3d|[xyz])?|skew[xy]?|cubic-bezier|env)\([^()\\\\&}=<>]*\)/i', '', $css );
+		} while ( $before !== $css );
+
+		return ! preg_match( '%[\\\\(&=}]|/\*%', $css );
+	}
+}
+
+if ( ! function_exists( 'xtfw_swatch' ) ) {
+	/**
+	 * One shared swatch (3.0.0.45): `<span class="xtfw-swatch xtfw-swatch--{type}">`, drawn beside a
+	 * native `.xtfw-swatch-input` inside a `label.xtfw-swatch-option`. See XTFW\Ui\Swatch::render().
+	 *
+	 * @param string $type color | image | label.
+	 * @param array  $args Swatch arguments.
+	 * @return string HTML.
+	 */
+	function xtfw_swatch( $type, array $args = array() ) {
+		return \XTFW\Ui\Swatch::render( $type, $args );
+	}
+}
+
+if ( ! function_exists( 'xtfw_swatch_profile' ) ) {
+	/**
+	 * The effective swatch profile (3.0.0.45): the leader's (filter `xtfw_swatch_profile`, answered by
+	 * XT Variation Swatches when active; `following` true) or `$own`, normalized.
+	 *
+	 * @param array $own The caller's own swatch settings.
+	 * @return array Profile.
+	 */
+	function xtfw_swatch_profile( array $own = array() ) {
+		return \XTFW\Ui\Swatch::profile( $own );
+	}
+}
+
+if ( ! function_exists( 'xtfw_enqueue_swatches' ) ) {
+	/**
+	 * Load the shared swatch stylesheet (`xtfw-swatches`) with the profile's `--xtfw-swatch-*` tokens.
+	 *
+	 * @param array|null $profile Profile from xtfw_swatch_profile(); null = the leader's or defaults.
+	 * @return void
+	 */
+	function xtfw_enqueue_swatches( $profile = null ) {
+		\XTFW\Ui\Swatch::enqueue( $profile );
+	}
+}
+
+if ( ! function_exists( 'xtfw_enqueue_product_form' ) ) {
+	/**
+	 * Load `xtfw.productForm` (validate, total, state events) on this page (3.0.0.45).
+	 *
+	 * @return void
+	 */
+	function xtfw_enqueue_product_form() {
+		\XTFW\Ui\Assets::enqueue_form();
+	}
+}
+
+if ( ! function_exists( 'xtfw_enqueue_product_gallery' ) ) {
+	/**
+	 * Load `xtfw.gallery` (show, restore with crossfade and one precedence stack) on this page (3.0.0.45).
+	 *
+	 * @param array|null $profile Swatch profile for the animation; null = the effective one.
+	 * @return void
+	 */
+	function xtfw_enqueue_product_gallery( $profile = null ) {
+		\XTFW\Ui\Assets::enqueue_gallery( $profile );
+	}
+}
+
 if ( ! function_exists( 'xtfw_price' ) ) {
 	/**
 	 * A stored base-currency amount (or a WC_Product's price) in the visitor's currency, formatted with

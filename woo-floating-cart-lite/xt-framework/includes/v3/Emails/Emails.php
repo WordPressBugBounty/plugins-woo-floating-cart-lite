@@ -70,6 +70,11 @@ class Emails {
 				continue;
 			}
 
+			// Service mail does not go through WooCommerce.
+			if ( Service::is_service( $definition ) ) {
+				continue;
+			}
+
 			$emails[ Email::wc_id( $slug, $id ) ] = new Email( $definition, $slug );
 		}
 
@@ -129,6 +134,12 @@ class Emails {
 	 */
 	public function preview( $id ) {
 
+		$definition = $this->services->schema()->email( (string) $id );
+
+		if ( $definition && Service::is_service( $definition ) ) {
+			return Service::render( $this->services->plugin()->slug(), $definition, $this->preview_args( $definition ) );
+		}
+
 		$email = $this->email( $id );
 
 		if ( is_wp_error( $email ) ) {
@@ -164,7 +175,8 @@ class Emails {
 			}
 		}
 
-		$email = $this->email( $id );
+		$service = $definition && Service::is_service( $definition );
+		$email   = $service ? null : $this->email( $id );
 
 		if ( is_wp_error( $email ) ) {
 			return $email;
@@ -184,6 +196,21 @@ class Emails {
 		}
 
 		set_transient( $key, $count + 1, 10 * MINUTE_IN_SECONDS );
+
+		if ( $service ) {
+
+			$error = Service::send_test( $this->services->plugin()->slug(), $definition, $user->user_email, $this->preview_args( $definition ) );
+
+			return '' === $error ? array(
+				'sent' => true,
+				'to'   => self::mask( $user->user_email ),
+			) : new \WP_Error(
+				'xtfw_mail_failed',
+				/* translators: %s: mailer error. */
+				sprintf( __( 'The test email could not be sent: %s', 'xt-framework' ), $error ),
+				array( 'status' => 500 )
+			);
+		}
 
 		$email->setup_locale();
 		$email->prepare( $user->user_email, $this->preview_args( $email->definition ) );

@@ -145,9 +145,13 @@ if ( ! class_exists( 'XTFW_Module_Add_To_Cart' ) ) {
         public function enqueue_assets()
         {
 
+            // The shared product form contract (3.0.0.45): validate with offsets, focus and pulse.
+            \XTFW\Ui\Assets::register();
+
             $deps = array(
                 'jquery',
-                'xt-jquery-ajaxqueue'
+                'xt-jquery-ajaxqueue',
+                \XTFW\Ui\Assets::FORM
             );
 
 
@@ -172,7 +176,10 @@ if ( ! class_exists( 'XTFW_Module_Add_To_Cart' ) ) {
                 true
             );
 
-            wp_localize_script($this->prefix(), 'XT_ATC', $this->get_script_vars());
+            wp_localize_script($this->prefix(), 'XTFW_ATC', $this->get_script_vars());
+            // xtfw-legacy-alias:start - the object's name before 3.0.0.43.1, for code that still reads it.
+            wp_add_inline_script($this->prefix(), 'window.XT_ATC = window.XTFW_ATC;', 'before');
+            // xtfw-legacy-alias:end
 
             // Replays WooCommerce block cart events (Store API) as the classic jQuery cart events
             wp_enqueue_script(
@@ -215,7 +222,7 @@ if ( ! class_exists( 'XTFW_Module_Add_To_Cart' ) ) {
                 true
             );
 
-            wp_localize_script($this->prefix('customizer-assets'), 'XT_ATC', $this->get_script_vars());
+            wp_localize_script($this->prefix('customizer-assets'), 'XTFW_ATC', $this->get_script_vars());
         }
 
         public function body_class($classes) {

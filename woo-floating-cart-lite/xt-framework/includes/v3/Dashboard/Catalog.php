@@ -18,97 +18,180 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Catalog {
 
 	/**
-	 * XT plugins a store can add: slug => { name, pitch, url, free, pairs: slugs it fits with }.
+	 * Every XT plugin: slug => { name, pitch, url, pairs: slugs it fits with, category, pro: sells
+	 * a Pro plan, wporg: WordPress.org slug when known, bundle: part of XT All Access, icon }. The list bundled here, updated by the
+	 * live list from xplodedthemes.com where the site owner allowed it (Feed).
 	 *
 	 * @return array
 	 */
 	public static function plugins() {
 
 		$catalog = array(
-			'xt-wishlist'               => array(
+			'xt-wishlist'                  => array(
 				'name'  => __( 'Wishlist', 'xt-framework' ),
 				'pitch' => __( 'Shoppers save products for later; price-drop and back-in-stock emails bring them back.', 'xt-framework' ),
 				'url'   => 'https://xplodedthemes.com/products/woo-wishlist/',
 				'pairs' => array( 'xt-compare', 'xt-woo-quick-view', 'xt-product-boosters', 'xt-woo-points-rewards' ),
 			),
-			'xt-compare'                => array(
+			'xt-compare'                   => array(
 				'name'  => __( 'Compare', 'xt-framework' ),
 				'pitch' => __( 'A side-by-side table that helps shoppers choose between similar products.', 'xt-framework' ),
 				'url'   => 'https://xplodedthemes.com/products/woo-compare/',
 				'pairs' => array( 'xt-wishlist', 'xt-product-filters', 'xt-woo-quick-view' ),
 			),
-			'xt-live-search'            => array(
+			'xt-live-search'               => array(
 				'name'  => __( 'Live Search', 'xt-framework' ),
 				'pitch' => __( 'Instant product results as shoppers type, with a list of searches that found nothing.', 'xt-framework' ),
-				'url'   => 'https://xplodedthemes.com/products/woo-live-search/',
+				'url'   => 'https://xplodedthemes.com/products/xt-live-search/',
 				'pairs' => array( 'xt-product-filters', 'xt-mega-menu' ),
 			),
-			'xt-product-filters'        => array(
+			'xt-product-filters'           => array(
 				'name'  => __( 'Product Filters', 'xt-framework' ),
 				'pitch' => __( 'Fast filters by category, attribute, price and stock, without page reloads.', 'xt-framework' ),
-				'url'   => 'https://xplodedthemes.com/products/woo-product-filters/',
+				'url'   => 'https://xplodedthemes.com/products/xt-product-filters/',
 				'pairs' => array( 'xt-live-search', 'xt-woo-variation-swatches', 'xt-compare' ),
 			),
-			'xt-woo-quick-view'         => array(
+			'xt-woo-quick-view'            => array(
 				'name'  => __( 'Quick View', 'xt-framework' ),
 				'pitch' => __( 'Product details and Add to Cart in a modal, straight from the shop grid.', 'xt-framework' ),
 				'url'   => 'https://xplodedthemes.com/products/woo-quick-view/',
 				'pairs' => array( 'xt-woo-variation-swatches', 'xt-lookbook', 'xt-wishlist' ),
 			),
-			'xt-woo-variation-swatches' => array(
+			'xt-woo-variation-swatches'    => array(
 				'name'  => __( 'Variation Swatches', 'xt-framework' ),
 				'pitch' => __( 'Colour, image and label swatches instead of dropdowns, on product pages and grids.', 'xt-framework' ),
 				'url'   => 'https://xplodedthemes.com/products/woo-variation-swatches/',
 				'pairs' => array( 'xt-woo-quick-view', 'xt-woo-variations-as-singles', 'xt-product-filters' ),
 			),
-			'xt-woo-floating-cart'      => array(
+			'xt-woo-floating-cart'         => array(
 				'name'  => __( 'Floating Cart', 'xt-framework' ),
 				'pitch' => __( 'A cart that slides in on every page, so shoppers never leave the product they are on.', 'xt-framework' ),
 				'url'   => 'https://xplodedthemes.com/products/woo-floating-cart/',
 				'pairs' => array( 'xt-product-boosters', 'xt-woo-quick-view' ),
 			),
-			'xt-product-boosters'       => array(
+			'xt-product-boosters'          => array(
 				'name'  => __( 'Product Boosters', 'xt-framework' ),
 				'pitch' => __( 'Sticky add-to-cart bar, bought together offers, size guides and Buy Now on product pages.', 'xt-framework' ),
-				'url'   => 'https://xplodedthemes.com/products/woo-product-boosters/',
+				'url'   => 'https://xplodedthemes.com/products/xt-product-boosters/',
 				'pairs' => array( 'xt-woo-floating-cart', 'xt-wishlist' ),
 			),
-			'xt-lookbook'               => array(
+			'xt-lookbook'                  => array(
 				'name'  => __( 'Lookbook', 'xt-framework' ),
 				'pitch' => __( 'Shoppable photos with hotspots that open the product, for collections and campaigns.', 'xt-framework' ),
-				'url'   => 'https://xplodedthemes.com/products/woo-lookbook/',
+				'url'   => 'https://xplodedthemes.com/products/xt-lookbook/',
 				'pairs' => array( 'xt-woo-quick-view', 'xt-mega-menu' ),
 			),
-			'xt-mega-menu'              => array(
+			'xt-mega-menu'                 => array(
 				'name'  => __( 'Mega Menu', 'xt-framework' ),
 				'pitch' => __( 'Wide menu panels with categories, products and images, built for shop navigation.', 'xt-framework' ),
 				'url'   => 'https://xplodedthemes.com/products/xt-mega-menu/',
 				'pairs' => array( 'xt-live-search', 'xt-lookbook' ),
 			),
-			'xt-starter-sites'          => array(
+			'xt-starter-sites'             => array(
 				'name'  => __( 'Starter Sites', 'xt-framework' ),
 				'pitch' => __( 'Complete starter stores for the Vitrine theme: preview one, import all of it or only what you pick, and remove it cleanly.', 'xt-framework' ),
 				'url'   => 'https://xplodedthemes.com/products/xt-starter-sites/',
 				'pairs' => array(),
 			),
-			'xt-woo-points-rewards'     => array(
+			'xt-woo-points-rewards'        => array(
 				'name'  => __( 'Points & Rewards', 'xt-framework' ),
 				'pitch' => __( 'Customers earn points on orders and spend them as discounts.', 'xt-framework' ),
 				'url'   => 'https://xplodedthemes.com/products/woo-points-rewards/',
 				'pairs' => array( 'xt-wishlist' ),
 			),
+			'xt-product-addons'            => array(
+				'name'  => __( 'Product Add-ons', 'xt-framework' ),
+				'pitch' => __( 'Text, swatches, uploads and dates on any product, each choice priced and carried to the order.', 'xt-framework' ),
+				'url'   => 'https://xplodedthemes.com/products/woo-product-addons/',
+				'pairs' => array( 'xt-woo-variation-swatches', 'xt-product-boosters' ),
+			),
+			'xt-waiting-list'              => array(
+				'name'  => __( 'Waiting List', 'xt-framework' ),
+				'pitch' => __( 'A waiting list on every sold-out product, and an email the moment it is back in stock.', 'xt-framework' ),
+				'url'   => 'https://xplodedthemes.com/products/woo-waiting-list/',
+				'pairs' => array( 'xt-wishlist', 'xt-product-boosters' ),
+			),
+			'xt-woo-catalog-mode'          => array(
+				'name'  => __( 'Catalog Mode', 'xt-framework' ),
+				'pitch' => __( 'Turn the store into a catalogue: Add to Cart and checkout step aside while every product stays on show.', 'xt-framework' ),
+				'url'   => 'https://xplodedthemes.com/products/woo-catalog-mode/',
+				'pairs' => array(),
+			),
+			'xt-woo-variations-as-singles' => array(
+				'name'  => __( 'Variations As Singles', 'xt-framework' ),
+				'pitch' => __( 'Every colour or size shows in the shop as a product of its own, with its own photo, title and price.', 'xt-framework' ),
+				'url'   => 'https://xplodedthemes.com/products/woo-variations-as-singles/',
+				'pairs' => array( 'xt-woo-variation-swatches', 'xt-product-filters' ),
+			),
+			'xt-woo-ajax-add-to-cart'      => array(
+				'name'  => __( 'Ajax Add To Cart', 'xt-framework' ),
+				'pitch' => __( 'Add to cart from the shop and product pages, and the cart updates in place without a reload.', 'xt-framework' ),
+				'url'   => 'https://xplodedthemes.com/products/woo-ajax-add-to-cart/',
+				'pairs' => array( 'xt-woo-floating-cart' ),
+				'pro'   => false,
+			),
 		);
 
 		foreach ( $catalog as $slug => $item ) {
 			$catalog[ $slug ]['category'] = self::category( $slug );
+			$catalog[ $slug ]['pro']      = isset( $item['pro'] ) ? (bool) $item['pro'] : true;
+			$catalog[ $slug ]['wporg']    = '';
+			$catalog[ $slug ]['bundle']   = isset( $item['bundle'] ) ? (bool) $item['bundle'] : true;
+			$catalog[ $slug ]['icon']     = self::icon( $slug );
+		}
+
+		// The live list from xplodedthemes.com (Feed): its links, category, Pro, All Access and
+		// WordPress.org slug win; names, pitches and icons stay ours where this list has them. Plugins it adds
+		// (released after this framework copy) join with what the site says about them.
+		foreach ( array_diff_key( Feed::plugins(), array_flip( self::HIDDEN ) ) as $slug => $row ) {
+			if ( isset( $catalog[ $slug ] ) ) {
+				$catalog[ $slug ] = array_merge( $catalog[ $slug ], array_intersect_key( $row, array_flip( array( 'url', 'category', 'pro', 'wporg', 'bundle' ) ) ) );
+				if ( '' === $catalog[ $slug ]['icon'] ) {
+					$catalog[ $slug ]['icon'] = (string) $row['icon'];
+				}
+			} else {
+				$catalog[ $slug ] = array_merge( $row, array( 'pairs' => array() ) );
+				unset( $catalog[ $slug ]['slug'] );
+			}
 		}
 
 		/**
 		 * XT plugins the dashboard may suggest.
 		 *
-		 * @param array $catalog slug => { name, pitch, url, pairs, category }.
+		 * @param array $catalog slug => { name, pitch, url, pairs, category, pro, wporg, bundle, icon }.
 		 */
 		return (array) apply_filters( 'xtfw_dashboard_catalog', $catalog );
+	}
+
+	/**
+	 * A plugin's icon as xplodedthemes.com shows it, from the copy bundled with the framework
+	 * (never loaded from our site). '' when this framework copy has none.
+	 *
+	 * @param string $slug XT slug.
+	 * @return string URL.
+	 */
+	public static function icon( $slug ) {
+
+		$dir  = dirname( __DIR__, 3 ) . '/assets/images/plugins';
+		$file = preg_replace( '/[^a-z0-9-]/', '', (string) $slug ) . '.webp';
+
+		return function_exists( 'xtfw_dir_url' ) && is_readable( $dir . '/' . $file ) ? xtfw_dir_url( $dir ) . '/' . $file : '';
+	}
+
+	/**
+	 * The XT slug of a WordPress.org listing. The directory's slugs carry suffixes ours don't
+	 * (`xt-compare-for-woocommerce` is `xt-compare`), and a listing can go live before this
+	 * framework copy or the live list knows it, so the suffixes are dropped by rule.
+	 *
+	 * @param string $org_slug WordPress.org slug.
+	 * @param array  $aliases  WordPress.org slug => XT slug, for the ones no rule covers.
+	 * @return string
+	 */
+	public static function slug_from_wporg( $org_slug, array $aliases = array() ) {
+
+		$org_slug = (string) $org_slug;
+
+		return isset( $aliases[ $org_slug ] ) ? (string) $aliases[ $org_slug ] : (string) preg_replace( array( '/-(lite|pro)$/', '/-for-woocommerce$/' ), '', $org_slug );
 	}
 
 	/**
@@ -121,6 +204,12 @@ class Catalog {
 	 * XT makes is a WooCommerce plugin. Shared with the main site's catalogue.
 	 */
 	const WORDPRESS_PLUGINS = array( 'wpide', 'xt-mega-menu', 'xt-starter-sites' );
+
+	/**
+	 * XT plugins Browse plugins never lists, whatever the live list or WordPress.org says (Georges,
+	 * 2026-12-20): sold on their own pages, not part of XT All Access.
+	 */
+	const HIDDEN = array( 'wpide', 'slick-menu' );
 
 	/**
 	 * Admin page (`admin.php?page=`) of catalogue plugins that don't run on the XT framework, for
@@ -181,7 +270,7 @@ class Catalog {
 			if ( in_array( $slug, $installed, true ) || isset( $dismissed[ 'rec-' . $slug ] ) ) {
 				continue;
 			}
-			$fits = array_values( array_intersect( (array) $item['pairs'], $installed ) );
+			$fits = array_values( array_intersect( (array) ( $item['pairs'] ?? array() ), $installed ) );
 			if ( ! $fits ) {
 				continue;
 			}

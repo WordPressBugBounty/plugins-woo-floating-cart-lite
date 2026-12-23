@@ -63,6 +63,7 @@ class Hub {
 		add_action( 'network_admin_menu', array( $this, 'redirect_legacy' ), PHP_INT_MAX );
 		add_action( 'admin_menu', array( $this, 'point_menu' ), 1000 );
 		add_action( 'admin_post_xtfw_phpinfo', array( $this, 'phpinfo' ) );
+		Feed::hooks();
 	}
 
 	/**
@@ -225,6 +226,16 @@ class Hub {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_catalog' ),
+				'permission_callback' => $permission,
+			)
+		);
+
+		register_rest_route(
+			'xtfw/v1',
+			'/catalog/refresh',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'refresh_catalog' ),
 				'permission_callback' => $permission,
 			)
 		);
@@ -462,10 +473,17 @@ class Hub {
 			}
 		}
 
-		// WordPress.org entries by XT slug.
+		// WordPress.org entries by XT slug (the catalogue knows the WordPress.org slug of newer listings,
+		// such as `xt-wishlist-for-woocommerce` for `xt-wishlist`).
+		$aliases = self::WPORG_ALIASES;
+		foreach ( $ours as $ours_slug => $ours_row ) {
+			if ( ! empty( $ours_row['wporg'] ) ) {
+				$aliases[ (string) $ours_row['wporg'] ] = (string) $ours_slug;
+			}
+		}
 		$org_by = array();
 		foreach ( $wporg as $org_slug => $org_row ) {
-			$key            = isset( self::WPORG_ALIASES[ $org_slug ] ) ? self::WPORG_ALIASES[ $org_slug ] : preg_replace( '/-(lite|pro)$/', '', (string) $org_slug );
+			$key            = Catalog::slug_from_wporg( $org_slug, $aliases );
 			$org_row['org'] = (string) $org_slug;
 			$org_by[ $key ] = $org_row;
 		}
@@ -476,7 +494,7 @@ class Hub {
 				return false === strpos( (string) $slug, 'sample' );
 			}
 		);
-		$slugs = array_unique( array_merge( array_keys( $ours ), array_keys( $org_by ), $extra ) );
+		$slugs = array_diff( array_unique( array_merge( array_keys( $ours ), array_keys( $org_by ), $extra ) ), Catalog::HIDDEN );
 
 		foreach ( $slugs as $slug ) {
 
@@ -504,7 +522,8 @@ class Hub {
 			// Every catalogue plugin, on the framework or not, gets the actions its install state allows.
 			$actions = array();
 			if ( '' === $file ) {
-				// Only from WordPress.org: a plugin that isn't listed there yet links to its page instead.
+				// Only from WordPress.org (guideline: a plugin from the directory never installs code from
+				// our server). A plugin that isn't listed there, and every Pro version, is a link to its page.
 				if ( current_user_can( 'install_plugins' ) && '' !== $org_slug ) {
 					$actions['install'] = true;
 				}
@@ -528,8 +547,9 @@ class Hub {
 			}
 
 			$url = isset( $ours_row['url'] ) ? (string) $ours_row['url'] : ( '' !== $org_slug ? 'https://wordpress.org/plugins/' . $org_slug . '/' : 'https://xplodedthemes.com/products/' );
-			if ( 'pro' !== $tier && isset( $ours_row['url'] ) ) {
-				$actions['upgrade'] = add_query_arg(
+			// Product info: the plugin's page on xplodedthemes.com (features, Free and Pro, pricing), on every card.
+			if ( isset( $ours_row['url'] ) ) {
+				$actions['info'] = add_query_arg(
 					array(
 						'utm_source'   => 'XplodedThemes',
 						'utm_medium'   => 'Plugin',
@@ -549,7 +569,7 @@ class Hub {
 				'slug'     => $base,
 				'name'     => $name,
 				'pitch'    => isset( $ours_row['pitch'] ) ? (string) $ours_row['pitch'] : ( isset( $org['pitch'] ) ? $org['pitch'] : '' ),
-				'icon'     => $instance && method_exists( $instance, 'plugin_icon_url' ) ? (string) $instance->plugin_icon_url() : ( isset( $org['icon'] ) ? $org['icon'] : '' ),
+				'icon'     => $instance && method_exists( $instance, 'plugin_icon_url' ) ? (string) $instance->plugin_icon_url() : ( ! empty( $ours_row['icon'] ) ? (string) $ours_row['icon'] : ( isset( $org['icon'] ) ? (string) $org['icon'] : '' ) ),
 				'rating'   => isset( $org['rating'] ) ? $org['rating'] : 0,
 				'ratings'  => isset( $org['ratings'] ) ? $org['ratings'] : 0,
 				'installs' => isset( $org['installs'] ) ? $org['installs'] : 0,
@@ -559,6 +579,8 @@ class Hub {
 				'network'  => $network,
 				'category' => isset( $ours_row['category'] ) ? (string) $ours_row['category'] : Catalog::category( $base, $name ),
 				'tier'     => $tier,
+				'pro'      => isset( $ours_row['pro'] ) ? (bool) $ours_row['pro'] : true,
+				'bundle'   => ! empty( $ours_row['bundle'] ),
 				'version'  => '' !== $file && isset( $plugins[ $file ]['Version'] ) ? (string) $plugins[ $file ]['Version'] : '',
 				'update'   => $update,
 				'file'     => $file,
@@ -590,11 +612,34 @@ class Hub {
 		);
 		set_site_transient( 'xtfw_hub_available', $available, DAY_IN_SECONDS );
 
+		$feed = Feed::get();
+
 		return array(
-			'plugins'   => $rows,
-			'available' => $available,
-			'bundleUrl' => function_exists( 'xtfw_bundle_url' ) ? xtfw_bundle_url( 'browse-plugins' ) : 'https://xplodedthemes.com/pricing/',
+			'plugins'    => $rows,
+			'available'  => $available,
+			'bundlesUrl' => function_exists( 'xtfw_bundles_url' ) ? xtfw_bundles_url( 'browse-plugins' ) : 'https://xplodedthemes.com/bundles/',
+			'bundleUrl'  => function_exists( 'xtfw_all_access_url' ) ? xtfw_all_access_url( 'browse-plugins' ) : 'https://xplodedthemes.com/bundles/all-access/',
+			// A bundle licence already unlocks every Pro plugin: no bundle banner then.
+			'bundle'     => function_exists( 'xtfw_bundle_active' ) && xtfw_bundle_active( 'browse-plugins' ),
+			// When the list was last read from xplodedthemes.com (0: never, the bundled list only).
+			'listTime'   => isset( $feed['time'] ) ? (int) $feed['time'] : 0,
 		);
+	}
+
+	/**
+	 * POST /catalog/refresh: the owner asked to check xplodedthemes.com for new XT plugins (their click
+	 * is the consent, WordPress.org guideline 7). Returns the catalogue, or an error when the site
+	 * could not be reached (the last list stays).
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function refresh_catalog() {
+
+		if ( ! Feed::fetch() ) {
+			return new \WP_Error( 'xtfw_catalog', __( 'xplodedthemes.com could not be reached. The list stays as it was; try again in a moment.', 'xt-framework' ), array( 'status' => 502 ) );
+		}
+
+		return rest_ensure_response( $this->catalog() );
 	}
 
 	/**
@@ -676,7 +721,7 @@ class Hub {
 					$error = $api->get_error_message();
 					break;
 				}
-				$package = $api->download_link;
+				$package  = $api->download_link;
 				$skin     = new \WP_Ajax_Upgrader_Skin();
 				$upgrader = new \Plugin_Upgrader( $skin );
 				$result   = $upgrader->install( $package );

@@ -1309,7 +1309,8 @@ if(!class_exists('XTFW_Settings')) {
                         break;
                     case 'multiselect':
                     case 'multi_select_countries':
-                        $value = array_filter( array_map( 'sanitize_text_field', (array) $raw_value ) );
+                        // A list of values: the submitted keys are never kept, whether the field declares its options or not.
+                        $value = array_values( array_filter( array_map( 'sanitize_text_field', array_filter( (array) $raw_value, 'is_scalar' ) ) ) );
 
                         if ( ! empty( $field['options'] ) ) {
                             $allowed_values = array_map( 'strval', array_keys( $field['options'] ) );
@@ -1369,9 +1370,10 @@ if(!class_exists('XTFW_Settings')) {
                         break;
                 }
 
-                // Custom field types sanitize their own values; only pass them input that has already been through wp_kses_post().
+                // Custom field types sanitize their own values; only pass them input whose keys are cleaned and whose
+                // values have already been through wp_kses_post().
                 if ( null !== $raw_value ) {
-                    $raw_value = map_deep( $raw_value, 'wp_kses_post' );
+                    $raw_value = xtfw_kses_deep( $raw_value );
                 }
 
                 /**

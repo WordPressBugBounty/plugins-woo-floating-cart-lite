@@ -213,6 +213,13 @@ class Framework {
 		add_action( 'init', array( Tracking::class, 'handle_request' ), 1 );
 		add_action( self::ROLLUP_HOOK, array( __CLASS__, 'run_rollup' ) );
 		add_action( Mailer::HOOK, array( Mailer::class, 'send_batch' ) );
+		add_action( 'xtfw_service_mail', array( '\XTFW\Emails\Service', 'run' ) ); // Service::HOOK, loaded only when there is one to send.
+
+		// Several products in one add to cart (XTFW\Cart\Lines): beside WooCommerce's own form handler, only when a form sent them.
+		if ( ! empty( $_POST['xtfw_lines'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read in Lines::handle().
+			add_action( 'wp_loaded', array( '\XTFW\Cart\Lines', 'handle' ), 20 );
+		}
+
 		add_filter( 'cron_schedules', array( Scheduler::class, 'cron_schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.ChangeDetected -- Adds 15 min, 30 min and 6 h schedules for jobs that ask for them.
 		add_filter( 'xtfw_runtime_state', array( __CLASS__, 'runtime_state' ) );
 
@@ -222,6 +229,9 @@ class Framework {
 
 		// News from XplodedThemes: the XT dashboard card and one admin notice (Announcements\list.php).
 		\XTFW\Announcements\Announcements::hooks();
+
+		// Every XT plugin's admin notices in one stack.
+		\XTFW\Notices\Stack::hooks();
 
 		// Tools → Site Health: the callbacks only run on that screen (and its weekly scheduled check).
 		( new Site_Health() )->hooks();

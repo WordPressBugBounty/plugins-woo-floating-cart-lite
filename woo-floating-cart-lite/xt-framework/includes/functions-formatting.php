@@ -263,6 +263,33 @@ if ( ! function_exists( 'xtfw_clean' ) ) {
     }
 }
 
+if ( ! function_exists( 'xtfw_kses_deep' ) ) {
+
+    /**
+     * Clean submitted data that may hold HTML: every value goes through wp_kses_post(), every array key is
+     * reduced to letters, digits, "_", "-", ":" and "." (the same rule as xtfw_clean()).
+     *
+     * @param mixed $var Unslashed request data.
+     * @return mixed
+     */
+    function xtfw_kses_deep($var)
+    {
+        if (is_array($var)) {
+            $clean = array();
+            foreach ($var as $key => $item) {
+                $key = is_int($key) ? $key : preg_replace('/[^A-Za-z0-9_\-:.]/', '', (string) $key);
+                if ('' === $key) {
+                    continue;
+                }
+                $clean[$key] = xtfw_kses_deep($item);
+            }
+            return $clean;
+        }
+
+        return is_scalar($var) ? wp_kses_post((string) $var) : null;
+    }
+}
+
 if ( ! function_exists( 'xtfw_rgb_from_hex' ) ) {
 
     /**

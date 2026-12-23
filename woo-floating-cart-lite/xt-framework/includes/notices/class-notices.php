@@ -47,6 +47,9 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 		/** @var array unique ids of messages that are queued again on every request, so a redirect doesn't carry them */
 		private $no_carry = array();
 
+		/** @var array unique ids of messages that came with a redirect: the result of what was just done */
+		private $results = array();
+
 		/** @var bool $frontend */
 		private $frontend;
 
@@ -183,6 +186,9 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 
 				if ( isset( $memo['messages'] ) ) {
 					$this->messages = $memo['messages'];
+					foreach ( (array) $this->messages as $list ) {
+						$this->results += array_fill_keys( array_keys( (array) $list ), true );
+					}
 				}
 
 				$this->clear_messages( $message_id_get_name );
@@ -471,11 +477,35 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 		}
 
 		/**
+		 * Is this a screen a quiet plugin ('quiet_notices' in its plugin array) keeps free of notices.
+		 * A missing requirement still shows: a plugin that can't start has no page to say it on.
+		 *
+		 * @return bool
+		 * @since 3.0.0.49
+		 */
+		private function is_quiet() {
+
+			if ( ! class_exists( '\\XTFW\\Admin\\Quiet' ) ) {
+				return false;
+			}
+
+			if ( ! is_object( $this->core ) ) {
+				return ! empty( $this->context ) && \XTFW\Admin\Quiet::everyone();
+			}
+
+			return $this->core->plugin_dependencies()->passed() && \XTFW\Admin\Quiet::hides( $this->core );
+		}
+
+		/**
 		 * Render backend errors and messages.
 		 *
 		 * @since 1.0
 		 */
 		public function render_backend_messages() {
+
+			if ( $this->is_quiet() ) {
+				return;
+			}
 
 		    if($this->message_count() > 0 && is_admin() && !is_customize_preview()) {
 
@@ -488,7 +518,9 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
                         if(empty(self::$backend_rendered[$unique_id] )) {
 
                             $classes = $this->get_message_classes($unique_id);
-                            echo wp_kses_post($this->get_backend_message_output($type, $message, $classes));
+                            if ( ! $this->to_stack( $type, $message ) ) {
+                                echo wp_kses_post($this->get_backend_message_output($type, $message, $classes));
+                            }
 
                             self::$backend_rendered[$unique_id] = true;
                         }
@@ -665,6 +697,61 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 		}
 
 		/**
+		 * Put a message in the notification stack (Notices\Stack) instead of printing it, while
+		 * WordPress prints the screen's notices.
+		 *
+		 * @since 3.0.0.50
+		 * @param string       $type    error|warning|success|info.
+		 * @param string|array $message Message, in any of the shapes get_backend_message_output() takes.
+		 * @return bool Taken.
+		 */
+		public function to_stack( $type, $message ) {
+
+			if ( ! class_exists( '\\XTFW\\Notices\\Stack' ) || ! \XTFW\Notices\Stack::collecting() ) {
+				return false;
+			}
+
+			$n         = $this->normalize_message( $type, $message );
+			$unique_id = $this->unique_id( $type, $message );
+			$id        = 'xtfw_hide_notice_' . ( '' !== $n['id'] ? $n['id'] : $unique_id );
+			$review    = 0 === strpos( $n['id'], 'review-' );
+
+			// What was just done says so once; hiding "could not be saved" must not hide the next one.
+			$posted = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'];
+			$once   = 'success' === $type || ! empty( $this->results[ $unique_id ] ) || ( $posted && empty( $this->no_carry[ $unique_id ] ) );
+
+			$problem = ! $once && in_array( $type, array( 'error', 'warning' ), true );
+
+			if ( ! $once && ! $problem && self::is_dismissed( $id ) ) {
+				return true;
+			}
+
+			$split = \XTFW\Notices\Markup::split( $n['text'] );
+			$notes = array_filter( array( wp_kses_post( implode( ', ', wp_list_pluck( $n['plugins'], 'name' ) ) ), wp_kses_post( $n['note'] ) ) );
+
+			\XTFW\Notices\Stack::add(
+				array(
+					'src'     => $review ? 'review' : 'framework',
+					'plugin'  => $this->core ? (string) $this->core->plugin_slug() : '',
+					'id'      => $review ? 'review' : sanitize_key( $id ),
+					'name'    => $review ? (string) $this->core->plugin_menu_name() : $n['label'],
+					'icon'    => $n['icon'],
+					'tone'    => $type,
+					'text'    => $split['text'],
+					'rank'    => $review ? \XTFW\Notices\Stack::NEWS : ( $once ? ( 'success' === $type ? \XTFW\Notices\Stack::RESULT : \XTFW\Notices\Stack::PROBLEM ) : \XTFW\Notices\Stack::INFO ),
+					'problem' => $problem,
+					'once'    => $once,
+					'promo'   => $review,
+					'actions' => array_merge( array_values( $n['actions'] ), $split['actions'], \XTFW\Notices\Markup::split( $n['actions_html'] )['actions'] ),
+					'row'     => $n['actions_attrs'],
+					'note'    => implode( '<br>', $notes ),
+				)
+			);
+
+			return true;
+		}
+
+		/**
 		 * Dismissed notices, per user: `xtfw_dismissed_notices` user meta (notice id => time).
 		 * To show them again (testing): `wp user meta delete <user> xtfw_dismissed_notices`.
 		 * The `xtfw_hide_notice_*` cookie of earlier versions still counts.
@@ -701,17 +788,8 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 				wp_send_json_error( null, 400 );
 			}
 
-			$user      = get_current_user_id();
-			$dismissed = get_user_meta( $user, self::DISMISSED_META, true );
-			$dismissed = is_array( $dismissed ) ? $dismissed : array();
-
-			$dismissed[ $id ] = time();
-
-			// Shared with the XT dashboard's notices (XTFW\Dashboard\Dashboard): same shape, newest 200.
-			arsort( $dismissed );
-			$dismissed = array_slice( $dismissed, 0, 200, true );
-
-			update_user_meta( $user, self::DISMISSED_META, $dismissed );
+			// One list with the XT dashboard's notices and the notification stack.
+			\XTFW\Notices\Stack::remember( array( $id ) );
 
 			wp_send_json_success();
 		}
@@ -1077,17 +1155,16 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 			$notices = new self( 'xtfw-deactivated', $plugins[ $basename ]['Name'] );
 			$notices->set_context( array( 'icon' => $icon ) );
 
-			echo wp_kses_post(
-				$notices->get_backend_message_output(
-					'success',
-					array(
-						'id'          => 'deactivated-' . md5( $basename ),
-						'label'       => '',
-						'text'        => self::deactivated_text( $plugins[ $basename ]['Name'] ),
-						'dismissible' => true,
-					)
-				)
+			$message = array(
+				'id'          => 'deactivated-' . md5( $basename ),
+				'label'       => '',
+				'text'        => self::deactivated_text( $plugins[ $basename ]['Name'] ),
+				'dismissible' => true,
 			);
+
+			if ( ! $notices->to_stack( 'success', $message ) ) {
+				echo wp_kses_post( $notices->get_backend_message_output( 'success', $message ) );
+			}
 		}
 
 		/**

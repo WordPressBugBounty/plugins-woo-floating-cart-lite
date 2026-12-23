@@ -691,16 +691,9 @@ class Dashboard {
 	 */
 	public function dismiss( $request ) {
 
-		$id   = (string) $request->get_param( 'id' );
-		$list = self::dismissed();
+		$id = (string) $request->get_param( 'id' );
 
-		$list[ $id ] = time();
-
-		// Keep the newest 200.
-		arsort( $list );
-		$list = array_slice( $list, 0, 200, true );
-
-		update_user_meta( get_current_user_id(), self::DISMISSED_META, $list );
+		\XTFW\Notices\Stack::remember( array( $id ) );
 
 		return rest_ensure_response(
 			array(

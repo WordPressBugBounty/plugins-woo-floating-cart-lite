@@ -97,6 +97,11 @@ if ( ! class_exists( 'XTFW_Review_Notice' ) ) {
 
         public function enabled() {
 
+            // A quiet plugin asks on its own pages only, and leaves the turn to the others elsewhere.
+            if ( class_exists( '\\XTFW\\Admin\\Quiet' ) && \XTFW\Admin\Quiet::hides( $this->core ) ) {
+                return false;
+            }
+
             $min_days_trigger = $this->get_min_days_trigger();
             $days_passed = $this->get_days_passed();
 
@@ -145,9 +150,7 @@ if ( ! class_exists( 'XTFW_Review_Notice' ) ) {
 
         public function ajax_plugin_rate_action() {
 
-            $capability = $this->core->plugin_dependencies()->depends_on( 'WooCommerce' ) ? 'manage_woocommerce' : 'manage_options';
-
-            if ( ! current_user_can( $capability ) ) {
+            if ( ! $this->can_answer() ) {
                 wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to dismiss this notice.', 'xt-framework' ) ), 403 );
             }
 
@@ -158,6 +161,29 @@ if ( ! class_exists( 'XTFW_Review_Notice' ) ) {
             if ( ! in_array( $rate_action, array( 'not-enough', 'done-rating' ), true ) ) {
                 wp_send_json_error( array( 'message' => esc_html__( 'Invalid review action.', 'xt-framework' ) ), 400 );
             }
+
+            $this->answer($rate_action);
+
+            wp_send_json_success();
+        }
+
+        /**
+         * May the current user answer the review request.
+         *
+         * @since 3.0.0.50
+         * @return bool
+         */
+        public function can_answer() {
+            return current_user_can( $this->core->plugin_dependencies()->depends_on( 'WooCommerce' ) ? 'manage_woocommerce' : 'manage_options' );
+        }
+
+        /**
+         * Store the answer, and let the other XT plugins wait their turn.
+         *
+         * @since 3.0.0.50
+         * @param string $rate_action done-rating|not-enough.
+         */
+        public function answer( $rate_action ) {
 
             $this->rate_plugin($rate_action);
 
@@ -173,8 +199,6 @@ if ( ! class_exists( 'XTFW_Review_Notice' ) ) {
                     $reviewNotice->rate_plugin('not-enough', 1);
                 }
             }
-
-            wp_send_json_success();
         }
 
         public function rate_plugin($rate_action, $days_interval = null) {

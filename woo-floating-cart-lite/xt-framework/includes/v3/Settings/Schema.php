@@ -1016,6 +1016,10 @@ class Schema {
 	 * template, template_plain, preview_args, enabled_default, tracking }` (`tracking`: open/click
 	 * tracking, default false; see XTFW\Emails\Tracking).
 	 *
+	 * `kind`: 'marketing' (default: WooCommerce email, unsubscribe link) or 'service' (what somebody asked
+	 * for or paid for: XTFW\Emails\Service). A service email also takes `attachments` and `on_result` callables,
+	 * and is never tracked.
+	 *
 	 * @param array $email Email.
 	 * @return void
 	 */
@@ -1056,6 +1060,12 @@ class Schema {
 		$out['recipient']       = 'admin' === $out['recipient'] ? 'admin' : 'customer';
 		$out['enabled_default'] = (bool) $out['enabled_default'];
 		$out['tracking']        = (bool) $out['tracking'];
+
+		if ( isset( $out['kind'] ) && 'service' === $out['kind'] ) {
+			$out['tracking'] = false;
+		} else {
+			unset( $out['kind'] );
+		}
 
 		if ( '' === (string) $out['template'] || ! is_readable( (string) $out['template'] ) ) {
 			$this->errors[] = sprintf( 'emails: "%s" template is missing', $id );
@@ -2972,6 +2982,8 @@ class Schema {
 				'tier'       => $is_pro ? 'pro' : 'free',
 				'isPro'      => $is_pro,
 				'upgradeUrl' => (string) $context['upgrade_url'],
+				// The All Access nudge beside the Pro buttons (none for a Free-only plugin or with a bundle licence).
+				'bundleUrl'  => self::bundle_nudge_url( (string) $context['upgrade_url'], $this->plugin->slug() . '/settings', $this->plugin ),
 				'trialUrl'   => $context['trial_url'] ? (string) $context['trial_url'] : null,
 				'wporg'      => $this->plugin->is_wporg(),
 			),
@@ -3035,7 +3047,7 @@ class Schema {
 							'tier'        => $email['tier'],
 							'locked'      => 'pro' === $email['tier'] && ! $is_pro,
 							'tracking'    => ! empty( $email['tracking'] ),
-						);
+						) + ( isset( $email['kind'] ) ? array( 'kind' => $email['kind'] ) : array() );
 					},
 					$this->emails
 				)
@@ -3207,5 +3219,41 @@ class Schema {
 			return $out ? $out : true;
 		}
 		return null;
+	}
+
+	/**
+	 * The bundle link shown next to a plugin's Upgrade to Pro button: the Bundles section of the
+	 * plugin's page on xplodedthemes.com (the bundles that include it), or the Bundles page. ''
+	 * when the plugin sells no Pro (no upgrade link) or the site already has an XT bundle licence.
+	 *
+	 * @param string      $upgrade_url The plugin's upgrade link.
+	 * @param string      $context     Where it is shown (utm_content).
+	 * @param object|null $plugin      The plugin (Plugin_Context), for its page on our site.
+	 * @return string
+	 */
+	public static function bundle_nudge_url( $upgrade_url, $context, $plugin = null ) {
+
+		if ( '' === (string) $upgrade_url || ! function_exists( 'xtfw_bundles_url' ) ) {
+			return '';
+		}
+		if ( function_exists( 'xtfw_bundle_active' ) && xtfw_bundle_active( (string) $context ) ) {
+			return '';
+		}
+
+		return xtfw_bundles_url( (string) $context, self::product_page( $plugin ) );
+	}
+
+	/**
+	 * A plugin's page on xplodedthemes.com, from its registration ('url'), or ''.
+	 *
+	 * @param object|null $plugin Plugin_Context.
+	 * @return string
+	 */
+	public static function product_page( $plugin ) {
+
+		$core = is_object( $plugin ) && method_exists( $plugin, 'core' ) ? $plugin->core() : null;
+		$info = is_object( $core ) && method_exists( $core, 'plugin' ) ? $core->plugin() : null;
+
+		return is_object( $info ) && method_exists( $info, 'url' ) ? (string) $info->url() : '';
 	}
 }

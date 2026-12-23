@@ -13,6 +13,13 @@ if ( ! class_exists( 'XTFW_Plugin' ) ) {
 		public $url;
 		public $icon;
 		public $slug;
+
+		/**
+		 * Text domain, when it is not the slug (a WordPress.org package).
+		 *
+		 * @var string
+		 */
+		public $text_domain = '';
 		public $prefix;
 		public $short_prefix;
 		public $market;
@@ -28,6 +35,7 @@ if ( ! class_exists( 'XTFW_Plugin' ) ) {
         public $requires_framework = '';
         public $schema = null;
         public $wporg = null;
+        public $quiet_notices = false;
         public $file;
 
 		public function __construct( $params ) {

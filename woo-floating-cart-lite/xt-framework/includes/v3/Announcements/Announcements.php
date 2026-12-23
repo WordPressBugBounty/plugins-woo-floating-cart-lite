@@ -7,8 +7,10 @@
 
 namespace XTFW\Announcements;
 
+use XTFW\Admin\Quiet;
 use XTFW\Dashboard\Dashboard;
 use XTFW\Dashboard\Page;
+use XTFW\Notices\Stack;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -516,26 +518,38 @@ class Announcements {
 	 */
 	public static function rest_snooze( $request ) {
 
-		$id   = (string) $request->get_param( 'id' );
-		$list = self::snoozed();
-		$now  = time();
+		$id = (string) $request->get_param( 'id' );
 
-		$list[ $id ] = $now + self::SNOOZE_DAYS * DAY_IN_SECONDS;
-		$list        = array_filter(
-			$list,
-			function ( $until ) use ( $now ) {
-				return (int) $until > $now;
+		return rest_ensure_response(
+			array(
+				'id'    => $id,
+				'until' => self::snooze( array( $id ), self::SNOOZE_DAYS ),
+			)
+		);
+	}
+
+	/**
+	 * Put notices off for the current user (also Notices\Stack's open problems).
+	 *
+	 * @since 3.0.0.50
+	 * @param string[] $ids  Ids.
+	 * @param int      $days Days.
+	 * @return int Until when.
+	 */
+	public static function snooze( array $ids, $days ) {
+
+		$now   = time();
+		$until = $now + $days * DAY_IN_SECONDS;
+		$list  = array_filter(
+			array_fill_keys( $ids, $until ) + self::snoozed(),
+			function ( $time ) use ( $now ) {
+				return (int) $time > $now;
 			}
 		);
 
 		update_user_meta( get_current_user_id(), self::SNOOZED_META, $list );
 
-		return rest_ensure_response(
-			array(
-				'id'    => $id,
-				'until' => $list[ $id ],
-			)
-		);
+		return $until;
 	}
 
 	/* ---------------------------------------------------------------- notice */
@@ -570,6 +584,11 @@ class Announcements {
 			return $item;
 		}
 
+		// Every XT plugin here asked for no notices outside its own pages: news stays on the XT dashboard.
+		if ( Quiet::everyone() ) {
+			return $item;
+		}
+
 		$dashboard = new Dashboard();
 		$rows      = $dashboard->rows();
 		$items     = self::select( self::items( $rows, $dashboard->instances() ), 'notice', self::site( $rows ), Dashboard::dismissed(), self::snoozed() );
@@ -584,7 +603,7 @@ class Announcements {
 	 * @return void
 	 */
 	public static function enqueue_notice() {
-		if ( self::current_notice() ) {
+		if ( ! Stack::on() && self::current_notice() ) {
 			self::notice_assets();
 		}
 	}
@@ -602,7 +621,49 @@ class Announcements {
 			return;
 		}
 
+		if ( Stack::collecting() ) {
+			Stack::add( self::stack_item( $item ) );
+			return;
+		}
+
+		if ( ! wp_script_is( 'xtfw-ann', 'enqueued' ) ) {
+			self::notice_assets();
+		}
+
 		echo self::notice_html( $item ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in notice_html().
+	}
+
+	/**
+	 * The notice as a card of the notification stack.
+	 *
+	 * @since 3.0.0.50
+	 * @param array $a Presented item.
+	 * @return array
+	 */
+	protected static function stack_item( array $a ) {
+
+		$actions = array();
+
+		foreach ( $a['ctas'] as $i => $cta ) {
+			$actions[] = array(
+				'label'   => $cta['label'],
+				'url'     => isset( $cta['href'] ) ? $cta['href'] : '#',
+				'target'  => ! empty( $cta['external'] ) ? '_blank' : '',
+				'primary' => 0 === $i,
+				'attrs'   => array( 'data-xtfw-do' => isset( $cta['action'] ) ? $cta['action'] : 'follow' ),
+			);
+		}
+
+		return array(
+			'src'     => 'news',
+			'id'      => $a['id'],
+			'name'    => $a['title'],
+			'icon'    => Stack::mark(),
+			'text'    => esc_html( $a['text'] ),
+			'rank'    => Stack::NEWS,
+			'promo'   => true,
+			'actions' => $actions,
+		);
 	}
 
 	/**

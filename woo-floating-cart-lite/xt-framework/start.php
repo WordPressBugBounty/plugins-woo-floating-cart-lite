@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var string
  */
-$this_fw_version = '3.0.0.43'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Read by other framework copies (first 450 bytes of this file); keep name and position.
+$this_fw_version = '3.0.0.51'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Read by other framework copies (first 450 bytes of this file); keep name and position.
 
 /**
  * Special logic to make sure that every XT plugin framework
@@ -138,8 +138,16 @@ $xtfw_can_refresh = ! ( defined( 'WP_CLI' ) && WP_CLI )
 
 $xtfw_is_current_fw_newest = isset( $xtfw_active_plugins->newest ) && ( $xtfw_this_fw_relative_path == $xtfw_active_plugins->newest->fw_path );
 
-$xtfw_is_current_full_fw = is_dir( xtfw_normalize_path( WP_PLUGIN_DIR . '/' . $xtfw_this_fw_relative_path . '/includes/license' ));
-$xtfw_is_newest_full_fw = isset( $xtfw_active_plugins->newest ) && is_dir( xtfw_normalize_path( WP_PLUGIN_DIR . '/' . $xtfw_active_plugins->newest->fw_path . '/includes/license' ));
+/*
+ * The newest version wins, full (Pro) copy or not. A copy is "full" when it carries the licence manager
+ * (includes/license/assets and the rest of that folder, left out of free builds); between copies of the SAME version a full copy
+ * is preferred, so Pro plugins keep their premium-only framework methods whenever they can.
+ *
+ * Copies before 3.0.0.45 elect "full" copies only (is_dir( includes/license )); free builds therefore
+ * keep an empty includes/license/ (index.php only) so those copies don't take the newest record back.
+ */
+$xtfw_is_current_full_fw = is_dir( xtfw_normalize_path( WP_PLUGIN_DIR . '/' . $xtfw_this_fw_relative_path . '/includes/license/assets' ));
+$xtfw_is_newest_full_fw = isset( $xtfw_active_plugins->newest ) && is_dir( xtfw_normalize_path( WP_PLUGIN_DIR . '/' . $xtfw_active_plugins->newest->fw_path . '/includes/license/assets' ));
 
 if ( ! isset( $xtfw_active_plugins->newest ) ) {
 
@@ -150,11 +158,12 @@ if ( ! isset( $xtfw_active_plugins->newest ) ) {
 
     $xtfw_is_current_fw_newest = true;
 
-} else if ( (version_compare( $xtfw_active_plugins->newest->version, $this_fw_version, '<' ) && $xtfw_is_current_full_fw) || ($xtfw_is_current_full_fw && ($xtfw_is_current_full_fw !== $xtfw_is_newest_full_fw))) {
+} else if ( version_compare( $xtfw_active_plugins->newest->version, $this_fw_version, '<' ) ||
+    ( $xtfw_is_current_full_fw && ! $xtfw_is_newest_full_fw && version_compare( $xtfw_active_plugins->newest->version, $this_fw_version, '==' ) && $xtfw_this_fw_relative_path !== $xtfw_active_plugins->newest->fw_path ) ) {
 
     /**
-     * Current FW is newer than the newest stored FW at the same time is the full version.
-     * OR If the current FW is a full version however, the newest one stored is not.
+     * Current FW is newer than the newest stored FW (full or free build).
+     * OR it is the same version and full, while the newest one stored is not.
      */
     xtfw_update_fw_newest_version( $xtfw_this_fw_relative_path, $xtfw_active_plugins->plugins[ $xtfw_this_fw_relative_path ]->plugin_path );
 
@@ -264,6 +273,22 @@ if ( ! isset( $xtfw_active_plugins->newest ) ) {
                 }
             }
         }
+    }
+}
+
+/*
+ * Load order must not decide which copy runs. When this copy is the first to load, but an XT plugin active
+ * for this request (the plugin list may be filtered per request) bundles a newer copy, load that one now,
+ * in its place. Only copies recorded in xtfw_active_plugins are considered, and the version is read from
+ * their start.php (the record can be stale right after an update). Older copies (< 3.0.0.45) that load
+ * first can't do this: for them the reorder and one-time refresh above still apply.
+ */
+if ( ! class_exists( 'XTFW_Framework' ) ) {
+    require_once dirname( __FILE__ ) . '/includes/functions-loader-copies.php';
+
+    $xtfw_newer_copy = xtfw_newer_active_copy( $xtfw_this_fw_relative_path, $this_fw_version );
+    if ( '' !== $xtfw_newer_copy ) {
+        require_once $xtfw_newer_copy;
     }
 }
 

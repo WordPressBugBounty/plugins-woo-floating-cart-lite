@@ -1,7 +1,7 @@
 (function( $ ) {
     'use strict';
 
-    window.XT_ATC = window.XT_ATC || {};
+    window.XTFW_ATC = window.XTFW_ATC || {};
 
     $(function() {
 
@@ -9,20 +9,20 @@
         var singleAddedParams;
 
         // Shop Vars
-        XT_ATC.ajaxAddToCart = !!XT_ATC.ajaxAddToCart;
-        XT_ATC.ajaxSinglePageAddToCart = !!XT_ATC.ajaxSinglePageAddToCart;
-        XT_ATC.isProductPage = !!XT_ATC.isProductPage;
+        XTFW_ATC.ajaxAddToCart = !!XTFW_ATC.ajaxAddToCart;
+        XTFW_ATC.ajaxSinglePageAddToCart = !!XTFW_ATC.ajaxSinglePageAddToCart;
+        XTFW_ATC.isProductPage = !!XTFW_ATC.isProductPage;
 
         // Single Product Page Vars
-        XT_ATC.singleRefreshFragments = !!XT_ATC.singleRefreshFragments;
-        XT_ATC.singleScrollToNotice = !!XT_ATC.singleScrollToNotice;
-        XT_ATC.singleScrollToNoticeTimeout = parseInt(XT_ATC.singleScrollToNoticeTimeout);
+        XTFW_ATC.singleRefreshFragments = !!XTFW_ATC.singleRefreshFragments;
+        XTFW_ATC.singleScrollToNotice = !!XTFW_ATC.singleScrollToNotice;
+        XTFW_ATC.singleScrollToNoticeTimeout = parseInt(XTFW_ATC.singleScrollToNoticeTimeout);
 
         // Spinner Override Vars
-        XT_ATC.overrideSpinner = !!XT_ATC.overrideSpinner;
+        XTFW_ATC.overrideSpinner = !!XTFW_ATC.overrideSpinner;
 
         // Spinner Redirection Vars
-        XT_ATC.redirectionEnabled = !!XT_ATC.redirectionEnabled;
+        XTFW_ATC.redirectionEnabled = !!XTFW_ATC.redirectionEnabled;
 
         function init() {
 
@@ -164,6 +164,12 @@
 
         function validSingleAddToCart(form, trigger) {
 
+            // 3.0.0.45: the shared product form contract does the check, scrolls the first error
+            // below fixed bars ([data-xtfw-fixed]), focuses and pulses it.
+            if (window.xtfw && window.xtfw.productForm && typeof window.xtfw.productForm.validate === 'function') {
+                return window.xtfw.productForm.validate(form.get(0), {trigger: trigger.get(0)}).ok;
+            }
+
             // validate required options from multiple plugins
             var errors = 0;
             var is_grouped = form.hasClass('grouped_form');
@@ -228,6 +234,12 @@
                 form.find('.gfield_contains_required')
             );
 
+            // Any plugin's required row (3.0.0.44): the first input in the row carries the value.
+            $elements = $.merge(
+                $elements,
+                form.find('[data-xt-required]').not('.required-product-addon')
+            );
+
             $elements.each(function () {
 
                 var $row = $(this);
@@ -252,6 +264,13 @@
                     $row.removeClass('xt_atc-error');
                 }
             });
+
+            // Plugins with checks beyond "is it filled" (lengths, limits, uploads still sending) answer
+            // here (3.0.0.44). A handler returning false counts as an error; it marks its own rows
+            // with xt_atc-error and shows its own message.
+            if (false === $(document.body).triggerHandler('xt_atc_validate', [form, trigger])) {
+                errors++;
+            }
 
             if (errors > 0) {
                 var $firstError = form.find('.xt_atc-error').first();
@@ -295,11 +314,11 @@
                 return true;
             }
 
-            if(!XT_ATC.ajaxAddToCart && !isSingleProductPage(trigger)) {
+            if(!XTFW_ATC.ajaxAddToCart && !isSingleProductPage(trigger)) {
                 return true;
             }
 
-            if(!XT_ATC.ajaxSinglePageAddToCart && isSingleProductPage(trigger)) {
+            if(!XTFW_ATC.ajaxSinglePageAddToCart && isSingleProductPage(trigger)) {
                 return true;
             }
 
@@ -356,7 +375,7 @@
 
         function initBlockButtons() {
 
-            if (!XT_ATC.overrideSpinner) {
+            if (!XTFW_ATC.overrideSpinner) {
                 return;
             }
 
@@ -392,7 +411,7 @@
             trigger.data('loading', true);
             trigger.removeClass('added loading');
 
-            if (XT_ATC.overrideSpinner) {
+            if (XTFW_ATC.overrideSpinner) {
 
                 // Timers belong to each button: several adds can run at once, and one
                 // button finishing must not cancel another's spinner or checkmark.
@@ -438,7 +457,7 @@
 
                 if ($spinnerWrap.length === 0) {
                     $spinnerWrap = $('<span class="xt_atc-button-spinner-wrap"></span>');
-                    $spinner = $('<span class="xt_atc-button-spinner ' + XT_ATC.spinnerIcon + '"></span>');
+                    $spinner = $('<span class="xt_atc-button-spinner ' + XTFW_ATC.spinnerIcon + '"></span>');
                     $spinnerWrap.html($spinner);
 
                     if (isBlockButton(trigger)) {
@@ -449,7 +468,7 @@
                     }
                 } else {
                     $spinner = $spinnerWrap.find('.xt_atc-button-spinner');
-                    $spinner.removeClass(XT_ATC.checkmarkIcon).addClass(XT_ATC.spinnerIcon);
+                    $spinner.removeClass(XTFW_ATC.checkmarkIcon).addClass(XTFW_ATC.spinnerIcon);
                 }
 
                 trigger.data('xt_atc_start_timer', setTimeout(function () {
@@ -464,7 +483,7 @@
 
         function stopButtonLoader(trigger) {
 
-            if (XT_ATC.overrideSpinner) {
+            if (XTFW_ATC.overrideSpinner) {
 
                 clearTimeout(trigger.data('xt_atc_stop_timer'));
 
@@ -487,7 +506,7 @@
                     trigger.data('xt_atc_stop_timer', setTimeout(function () {
 
                         // add checkmark
-                        $spinner.removeClass(XT_ATC.spinnerIcon).addClass(XT_ATC.checkmarkIcon);
+                        $spinner.removeClass(XTFW_ATC.spinnerIcon).addClass(XTFW_ATC.checkmarkIcon);
                         $spinnerWrap.addClass('xt_atc-button-spinner-ready');
 
                         setTimeout(function () {
@@ -512,6 +531,63 @@
 
                 trigger.removeClass('loading').addClass('added');
                 trigger.removeData('loading');
+            }
+        }
+
+        // Back to the plain button: nothing was added, so no checkmark.
+        function cancelButtonLoader(trigger) {
+
+            clearTimeout(trigger.data('xt_atc_start_timer'));
+
+            if (trigger.hasClass('xt_atc-loading')) {
+                trigger.html(trigger.data('html'));
+                trigger.css({backgroundColor: '', color: '', width: '', height: ''});
+            }
+
+            trigger.removeClass('xt_atc-loading loading added').removeData('loading');
+        }
+
+        function clearLineErrors(form) {
+
+            form.find('.xt_atc-line-error').remove();
+            form.find('[data-xtfw-line].xt_atc-error').removeClass('xt_atc-error');
+        }
+
+        // Each reason in the row it is about (`data-xtfw-line`), what is left above the button.
+        // A plugin that shows them itself returns false from `xt_atc_lines_refused`.
+        function showLineErrors(form, trigger, lines) {
+
+            if (false === $(document.body).triggerHandler('xt_atc_lines_refused', [form, trigger, lines])) {
+                return;
+            }
+
+            var rest = lines.message ? [lines.message] : [];
+
+            var note = function (text) {
+                return $('<p class="xt_atc-line-error" role="alert"></p>').text(text);
+            };
+
+            $.each(lines.errors || {}, function (key, text) {
+
+                var $row = form.find('[data-xtfw-line]').filter(function () {
+                    return $(this).attr('data-xtfw-line') === key;
+                }).first();
+
+                if ($row.length) {
+                    $row.addClass('xt_atc-error').append(note(text));
+                } else {
+                    rest.push(text);
+                }
+            });
+
+            if (rest.length) {
+                trigger.before(note(rest.join(' ')));
+            }
+
+            var first = form.find('.xt_atc-line-error').get(0);
+
+            if (first && first.scrollIntoView) {
+                first.scrollIntoView({block: 'nearest'});
             }
         }
 
@@ -590,7 +666,7 @@
             });
 
             $.XT_Ajax_Queue({
-                url: XT_ATC.ajaxUrl.toString().replace('%%endpoint%%', 'xt_atc_single'),
+                url: XTFW_ATC.ajaxUrl.toString().replace('%%endpoint%%', 'xt_atc_single'),
                 enctype: 'multipart/form-data',
                 type: 'post',
                 data: data,
@@ -600,9 +676,24 @@
                 timeout: 600000
             }).done(function(data) {
 
+                // Several products in one add (XTFW\Cart\Lines): all were added, or none and the reasons.
+                if (data && data.fragments && data.fragments.xtfw_lines) {
+
+                    var lines = data.fragments.xtfw_lines;
+                    delete data.fragments.xtfw_lines;
+                    clearLineErrors(form);
+
+                    if (!lines.ok) {
+                        cancelButtonLoader(trigger);
+                        $(document.body).trigger('ajax_request_not_sent.adding_to_cart', [false, false, trigger]);
+                        showLineErrors(form, trigger, lines);
+                        return;
+                    }
+                }
+
                 // Redirect to cart option
-                if (XT_ATC.redirectionEnabled) {
-                    window.location = XT_ATC.redirectionTo;
+                if (XTFW_ATC.redirectionEnabled) {
+                    window.location = XTFW_ATC.redirectionTo;
                     return;
                 }
 
@@ -614,7 +705,7 @@
                     delete data.fragments['.woocommerce-notices-wrapper'];
                 }
 
-                if(XT_ATC.singleRefreshFragments) {
+                if(XTFW_ATC.singleRefreshFragments) {
 
                     singleAddedParams = {
                         'fragments': data.fragments,
@@ -674,14 +765,14 @@
 
         function isSingleProductPage(trigger) {
 
-            return (maybeInQuickView(trigger) || maybeInProductList(trigger)) ? false : XT_ATC.isProductPage;
+            return (maybeInQuickView(trigger) || maybeInProductList(trigger)) ? false : XTFW_ATC.isProductPage;
         }
 
         function maybeScrollToNotice(trigger) {
 
             var wooNotices = $('.woocommerce-notices-wrapper')
 
-            if(isSingleProductPage(trigger) && wooNotices.length && XT_ATC.singleScrollToNotice) {
+            if(isSingleProductPage(trigger) && wooNotices.length && XTFW_ATC.singleScrollToNotice) {
 
                 // If cart has errors, scroll to error
                 setTimeout(function () {
@@ -704,7 +795,7 @@
                         $('html,body').animate({scrollTop: offset}, 500);
                     }
 
-                }, (XT_ATC.singleScrollToNoticeTimeout + 500));
+                }, (XTFW_ATC.singleScrollToNoticeTimeout + 500));
             }
         }
 

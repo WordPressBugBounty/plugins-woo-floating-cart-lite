@@ -71,11 +71,26 @@ class Gate {
 	public static function lock_error( $kind ) {
 
 		if ( ! class_exists( __NAMESPACE__ . '\\Pro_Locks', false ) ) {
-			$file = dirname( __DIR__, 3 ) . '/includes/license/class-pro-locks.php';
-			if ( ! is_readable( $file ) ) {
+			$files = array( dirname( __DIR__, 3 ) . '/includes/license/class-pro-locks.php' );
+			// The running copy can come from a free build (newest version wins): use a Pro plugin's own copy.
+			if ( class_exists( 'XTFW_Framework', false ) && is_callable( array( 'XTFW_Framework', 'instances' ) ) ) {
+				foreach ( (array) \XTFW_Framework::instances() as $instance ) {
+					if ( is_object( $instance ) && method_exists( $instance, 'plugin_framework_dir' ) ) {
+						$files[] = $instance->plugin_framework_dir() . '/includes/license/class-pro-locks.php';
+					}
+				}
+			}
+			$found = '';
+			foreach ( $files as $file ) {
+				if ( is_readable( $file ) ) {
+					$found = $file;
+					break;
+				}
+			}
+			if ( '' === $found ) {
 				return null;
 			}
-			require_once $file;
+			require_once $found;
 		}
 
 		return Pro_Locks::error( (string) $kind );

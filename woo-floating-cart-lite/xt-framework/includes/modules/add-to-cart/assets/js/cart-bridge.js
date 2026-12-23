@@ -19,7 +19,7 @@
 
 	'use strict';
 
-	var vars = window.XT_ATC || {};
+	var vars = window.XTFW_ATC || {};
 	var replaying = false;
 	var lastButton = null;
 	var lastButtonTime = 0;

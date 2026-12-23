@@ -116,6 +116,10 @@ class Mailer {
 			return new \WP_Error( 'xtfw_unknown_email', __( 'Unknown email.', 'xt-framework' ), array( 'status' => 404 ) );
 		}
 
+		if ( Service::is_service( $email ) ) {
+			return new \WP_Error( 'xtfw_service_email', __( 'This is a service email.', 'xt-framework' ), array( 'status' => 400 ) );
+		}
+
 		if ( 'pro' === $email['tier'] && ! $services->gate()->is_pro() ) {
 			$locked = \XTFW\Access\Gate::lock_error( 'email' );
 			if ( $locked ) {

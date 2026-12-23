@@ -1,0 +1,74 @@
+/* XT Framework: filter chips (see chips.js). Colours are the theme's text and page colour. */
+.xtfw-chips {
+	--_bg: var(--xtfw-chip-bg, var(--wp--preset--color--base, var(--wp--preset--color--background, #fff)));
+	--_ink: var(--xtfw-chip-color, var(--wp--preset--color--contrast, var(--wp--preset--color--foreground, #1d1f22)));
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.xtfw-chips .xtfw-chip {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	box-sizing: border-box;
+	min-height: var(--xtfw-chip-height, 44px);
+	margin: 0;
+	padding: 0 16px;
+	border: 1px solid color-mix(in srgb, var(--_ink) 55%, transparent);
+	border-radius: var(--xtfw-chip-radius, 999px);
+	background: transparent;
+	color: var(--_ink);
+	font: inherit;
+	font-size: var(--wp--preset--font-size--small, 14px);
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.15s, color 0.15s;
+}
+.xtfw-chips .xtfw-chip:hover {
+	background: color-mix(in srgb, var(--_ink) 8%, transparent);
+}
+.xtfw-chips .xtfw-chip:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])),
+.xtfw-chips .xtfw-chip:has(:checked) {
+	border-color: var(--_ink);
+	background: var(--_ink);
+	color: var(--_bg);
+}
+.xtfw-chip input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+.xtfw-chip:is(:focus-visible, :has(:focus-visible)) {
+	outline: 2px solid var(--_ink);
+	outline-offset: 2px;
+}
+.xtfw-chip:is([aria-disabled="true"], :disabled, :has(:disabled)) {
+	opacity: 0.5;
+	cursor: default;
+}
+@media (max-width: 781px) {
+	.xtfw-chips--scroll {
+		flex-wrap: nowrap;
+		margin: -4px;
+		padding: 4px;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.xtfw-chips .xtfw-chip {
+		transition: none;
+	}
+}
+@media (forced-colors: active) {
+	.xtfw-chip:is([aria-pressed="true"], :has(:checked), [aria-current]:not([aria-current="false"])) {
+		outline: 2px solid Highlight;
+	}
+}

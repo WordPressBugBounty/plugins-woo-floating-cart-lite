@@ -98,7 +98,13 @@ class Wpml_Config {
 			}
 		}
 
-		foreach ( array_keys( $schema->emails() ) as $email_id ) {
+		foreach ( $schema->emails() as $email_id => $email ) {
+
+			// Service mail has no WooCommerce settings.
+			if ( isset( $email['kind'] ) ) {
+				continue;
+			}
+
 			$option = Translator::email_option( $this->services->plugin()->slug(), $email_id );
 			foreach ( array_keys( Translator::EMAIL_KEYS ) as $key ) {
 				$texts[ $option ][ $key ] = true;

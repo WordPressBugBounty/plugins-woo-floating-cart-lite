@@ -1,0 +1,309 @@
+/* XT notification stack (XTFW\Notices\Stack): one card with the next ones peeking out, opening into a list. */
+@font-face {
+	font-family: "Mona Sans";
+	src: url("../../../../assets/fonts/mona-sans/mona-sans-latin-standard-normal.woff2") format("woff2");
+	font-weight: 200 900;
+	font-stretch: 75% 125%;
+	font-display: swap;
+}
+
+/* WordPress moves every .notice under the page title and draws a box with a coloured edge: only the first is wanted. */
+.notice.xtfw-stk {
+	--ink: #10151f;
+	--ink-2: #4b525c;
+	--line: #dcdde1;
+	--surface: #fff;
+	--action: #1373b7;
+	--action-hover: #10659f;
+	--tint: #eef6fd;
+	--danger: #c22f2f;
+	--ok: #2f7d12;
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--shadow: 0 1px 2px rgba(16, 21, 31, 0.05), 0 10px 28px -20px rgba(16, 21, 31, 0.42);
+	position: relative;
+	box-sizing: border-box;
+	min-width: 0;
+	margin: 16px 0 28px;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--ink);
+	font-family: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 13.5px;
+	line-height: 1.45;
+}
+.wrap > .notice.xtfw-stk { margin-inline: 0; }
+.xtfw-stk *, .xtfw-stk *::before, .xtfw-stk *::after { box-sizing: border-box; }
+.xtfw-stk [hidden] { display: none !important; }
+.xtfw-stk.is-open { margin-bottom: 16px; }
+.xtfw-stk.is-single { margin-bottom: 16px; }
+.xtfw-stk button { font: inherit; color: inherit; cursor: pointer; }
+.xtfw-stk ::selection { background: #cfe6f8; }
+.xtfw-stk-i { flex: none; display: block; }
+
+/* ---------- Closed: the pile ---------- */
+.xtfw-stk-deck {
+	position: relative;
+	z-index: 0;
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	text-align: start;
+}
+.xtfw-stk.is-open .xtfw-stk-deck, .xtfw-stk.is-single .xtfw-stk-deck { display: none; }
+
+/* The two cards behind. */
+.xtfw-stk-deck::before, .xtfw-stk-deck::after {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	transition: transform 220ms var(--ease);
+}
+.xtfw-stk-deck::before { z-index: -2; inset-inline: 24px; transform: translateY(14px); background: #f3f4f6; }
+.xtfw-stk-deck::after { z-index: -1; inset-inline: 12px; transform: translateY(7px); background: #fafbfc; }
+.xtfw-stk.is-pair .xtfw-stk-deck::before { display: none; }
+
+.xtfw-stk-face {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 56px;
+	padding: 10px 16px;
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	transition: transform 220ms var(--ease), border-color 150ms;
+}
+
+@media (hover: hover) {
+	.xtfw-stk-deck:hover .xtfw-stk-face { transform: translateY(-2px); border-color: #c3c5cb; }
+	.xtfw-stk-deck:hover::after { transform: translateY(9px); }
+	.xtfw-stk-deck:hover::before { transform: translateY(19px); }
+}
+
+/* Whose notices these are: the mark, "XT Plugins", the count. */
+.xtfw-stk-logo { flex: none; display: block; width: 22px; height: 22px; color: var(--ink); }
+.xtfw-stk-who { flex: none; color: var(--ink-2); font-size: 14px; white-space: nowrap; }
+.xtfw-stk .xtfw-stk-brand { color: var(--ink); font-weight: 650; }
+.xtfw-stk-count { white-space: nowrap; font-weight: 500; font-variant-numeric: tabular-nums; }
+.xtfw-stk-face[data-tone="problem"] .xtfw-stk-count { color: var(--danger); font-weight: 600; }
+
+.xtfw-stk-icons { display: flex; flex: none; }
+.xtfw-stk-icons img {
+	width: 28px;
+	height: 28px;
+	border-radius: 7px;
+	background: var(--surface);
+	box-shadow: 0 0 0 2px var(--surface);
+	object-fit: contain;
+}
+.xtfw-stk-icons img + img { margin-inline-start: -7px; }
+.xtfw-stk-icons img:nth-child(1) { z-index: 2; }
+.xtfw-stk-icons img:nth-child(2) { z-index: 1; }
+.xtfw-stk-icons img { position: relative; }
+
+.xtfw-stk-line { min-width: 0; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+.xtfw-stk-name { color: var(--ink); font-weight: 650; margin-inline-end: 2px; }
+.xtfw-stk-line strong { color: var(--ink); font-weight: 650; }
+.xtfw-stk-line a { color: var(--action); text-underline-offset: 2px; }
+.xtfw-stk-deck .xtfw-stk-line { flex: 1 1 auto; margin-inline-start: 2px; padding-inline-start: 14px; border-inline-start: 1px solid var(--line); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.xtfw-stk-deck .is-chevron { color: #636a75; }
+
+/* ---------- Open: the list ---------- */
+.xtfw-stk-panel { display: none; }
+.xtfw-stk.is-open .xtfw-stk-panel, .xtfw-stk.is-single .xtfw-stk-panel { display: block; }
+.xtfw-stk.is-open .xtfw-stk-panel {
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: #f6f7f9;
+	box-shadow: var(--shadow);
+	overflow: hidden;
+}
+.xtfw-stk-head { display: flex; align-items: center; gap: 4px; padding: 8px; padding-inline-start: 26px; }
+.xtfw-stk-head .xtfw-stk-logo { margin-inline-end: 15px; } /* In line with the cards' icons, the words with their text. */
+/* One notice: the same header, nothing to open or clear. */
+.xtfw-stk.is-single .xtfw-stk-head { padding: 10px 17px 0; }
+.xtfw-stk.is-single .xtfw-stk-all, .xtfw-stk.is-single .xtfw-stk-close { display: none; }
+.xtfw-stk.is-single .xtfw-stk-panel { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+.xtfw-stk .xtfw-stk-title {
+	flex: 1 1 auto;
+	margin: 0;
+	padding: 0;
+	color: var(--ink-2);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 400;
+}
+.xtfw-stk-title:focus { outline: none; }
+.xtfw-stk-all {
+	min-height: 36px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	white-space: nowrap;
+	transition: background-color 150ms;
+}
+.xtfw-stk .xtfw-stk-all { color: var(--action); font-weight: 600; font-size: 13px; }
+.xtfw-stk-close, .xtfw-stk-x, .xtfw-stk-more {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	transition: background-color 150ms, color 150ms;
+}
+.xtfw-stk .xtfw-stk-close, .xtfw-stk .xtfw-stk-x, .xtfw-stk .xtfw-stk-more { color: #636a75; }
+.xtfw-stk-close .is-chevron { transform: rotate(180deg); }
+.xtfw-stk-more .is-chevron { transition: transform 200ms var(--ease); }
+.xtfw-stk-more[aria-expanded="true"] .is-chevron { transform: rotate(180deg); }
+@media (hover: hover) {
+	.xtfw-stk-all:hover, .xtfw-stk-close:hover { background: #e7e9ed; }
+	.xtfw-stk-x:hover, .xtfw-stk-more:hover { background: #eef0f3; color: var(--ink); }
+	.xtfw-stk .xtfw-stk-x:hover, .xtfw-stk .xtfw-stk-more:hover { color: var(--ink); }
+}
+
+.xtfw-stk .xtfw-stk-list { margin: 0; padding: 0; list-style: none; }
+.xtfw-stk.is-open .xtfw-stk-list {
+	display: grid;
+	gap: 6px;
+	max-height: min(336px, 52vh);
+	padding: 2px 8px 8px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: #c3c5cb transparent;
+}
+.xtfw-stk.is-moving .xtfw-stk-list { overflow: hidden; }
+
+.xtfw-stk .xtfw-stk-card {
+	display: grid;
+	grid-template-columns: 36px minmax(0, 1fr) auto auto auto;
+	align-items: center;
+	column-gap: 12px;
+	margin: 0;
+	padding: 7px 8px 7px 10px;
+	border: 1px solid #e7e8eb;
+	border-radius: 10px;
+	background: var(--surface);
+}
+[dir="rtl"] .xtfw-stk .xtfw-stk-card, .rtl .xtfw-stk .xtfw-stk-card { padding: 7px 10px 7px 8px; }
+.xtfw-stk.is-single .xtfw-stk-card { padding-block: 8px 10px; border: 0; background: none; }
+.xtfw-stk-card:focus { outline: none; }
+.xtfw-stk-card > .xtfw-stk-go { margin-inline-end: -4px; }
+.xtfw-stk-card > .xtfw-stk-more { margin-inline-end: -8px; }
+.xtfw-stk-card > .xtfw-stk-x { margin-inline-start: -4px; grid-column: 5; }
+
+.xtfw-stk-icon { position: relative; width: 36px; height: 36px; }
+.xtfw-stk-icon img { display: block; width: 36px; height: 36px; border-radius: 9px; object-fit: contain; }
+.xtfw-stk-badge {
+	position: absolute;
+	inset-block-end: -4px;
+	inset-inline-end: -4px;
+	display: grid;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	border: 2px solid var(--surface);
+	border-radius: 50%;
+	background: var(--ok);
+	color: #fff;
+}
+.xtfw-stk-badge .xtfw-stk-i { width: 12px; height: 12px; stroke-width: 2.4; }
+.is-problem .xtfw-stk-badge, [data-tone="error"] .xtfw-stk-badge { background: var(--danger); }
+
+.xtfw-stk-card > .xtfw-stk-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.xtfw-stk-card.is-full > .xtfw-stk-line, .xtfw-stk.is-single .xtfw-stk-card > .xtfw-stk-line { white-space: normal; text-wrap: pretty; max-width: 75ch; overflow: visible; }
+
+.xtfw-stk .xtfw-stk-go {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	padding: 0 14px;
+	border-radius: 999px;
+	background: var(--tint);
+	color: #0f5f98;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color 150ms, color 150ms;
+}
+.xtfw-stk .is-problem .xtfw-stk-go { background: var(--action); color: #fff; }
+.xtfw-stk .xtfw-stk-go:active { background: var(--action-hover); color: #fff; }
+@media (hover: hover) {
+	.xtfw-stk .xtfw-stk-go:hover { background: var(--action); color: #fff; }
+	.xtfw-stk .is-problem .xtfw-stk-go:hover { background: var(--action-hover); }
+}
+.xtfw-stk [aria-disabled="true"] { opacity: 0.6; pointer-events: none; }
+
+.xtfw-stk-extra { grid-column: 2 / -1; padding: 2px 0 6px; }
+.xtfw-stk .xtfw-stk-acts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 0; padding: 0; }
+.xtfw-stk .xtfw-stk-link { display: inline-flex; align-items: center; min-height: 28px; color: var(--action); font-size: 13px; font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .xtfw-stk .xtfw-stk-link:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.xtfw-stk .xtfw-stk-note { margin: 4px 0 0; padding: 0; color: #636a75; font-size: 12.5px; max-width: 75ch; }
+.xtfw-stk .xtfw-stk-fail { grid-column: 2 / -1; margin: 2px 0 4px; padding: 0; color: var(--danger); font-size: 13px; }
+/* A notice with working parts keeps its own markup, without its box. */
+.xtfw-stk-rich > .notice { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.xtfw-stk-rich .notice-dismiss { display: none; }
+
+.xtfw-stk-status { margin: 0 !important; padding: 0 !important; color: #636a75; font-size: 13px; }
+.xtfw-stk-status:not(:empty) { padding: 8px 2px !important; }
+
+.xtfw-stk button:focus-visible, .xtfw-stk a:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; box-shadow: none; }
+.xtfw-stk-deck:focus-visible { outline: none !important; }
+.xtfw-stk-deck:focus-visible .xtfw-stk-face { outline: 2px solid var(--action); outline-offset: 2px; }
+.xtfw-stk button:focus:not(:focus-visible), .xtfw-stk a:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+
+/* XT's own screens: the page column sets the width. */
+.xtfw-wpnotices > .notice.xtfw-stk { margin-block-end: 14px !important; }
+.xtfw-wpnotices > .notice.xtfw-stk.is-open, .xtfw-wpnotices > .notice.xtfw-stk.is-single { margin-block-end: 0 !important; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 782px) {
+	.notice.xtfw-stk { margin-inline-end: 10px; }
+	.xtfw-stk-close, .xtfw-stk-x, .xtfw-stk-more { width: 44px; height: 44px; }
+	.xtfw-stk-all { min-height: 44px; }
+	.xtfw-stk .xtfw-stk-go { min-height: 44px; padding-inline: 18px; }
+	.xtfw-stk .xtfw-stk-link { min-height: 44px; }
+}
+@media (max-width: 600px) {
+	.xtfw-stk-deck .xtfw-stk-face { flex-wrap: wrap; row-gap: 8px; }
+	.xtfw-stk.is-open .xtfw-stk-head { padding-inline-start: 16px; }
+	.xtfw-stk.is-open .xtfw-stk-head .xtfw-stk-logo { margin-inline-end: 6px; }
+	.xtfw-stk-deck .xtfw-stk-icons { margin-inline-start: auto; }
+	.xtfw-stk-deck .xtfw-stk-line { order: 1; flex-basis: 100%; margin: 0; padding: 0; border: 0; }
+	.xtfw-stk .xtfw-stk-card { grid-template-columns: 36px minmax(0, 1fr) auto auto; row-gap: 0; }
+	.xtfw-stk-card > .xtfw-stk-line { white-space: normal; text-wrap: pretty; padding-block: 4px; }
+	.xtfw-stk-card:not(.is-full) > .xtfw-stk-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding-block: 0; }
+	.xtfw-stk.is-single .xtfw-stk-card > .xtfw-stk-line { display: block; padding-block: 4px; }
+	.xtfw-stk-card > .xtfw-stk-more { grid-column: 3; }
+	.xtfw-stk-card > .xtfw-stk-x { grid-column: 4; }
+	.xtfw-stk-card > .xtfw-stk-go { grid-column: 2 / -1; grid-row: 2; justify-self: start; margin: 4px 0 6px; }
+	.xtfw-stk-card > .xtfw-stk-extra, .xtfw-stk .xtfw-stk-fail { grid-column: 2 / -1; }
+	.xtfw-stk.is-open .xtfw-stk-list { max-height: min(400px, 58vh); }
+}
+@media (max-width: 359px) {
+	.xtfw-stk-icons img:nth-child(n+2) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.xtfw-stk *, .xtfw-stk *::before, .xtfw-stk *::after { transition: none !important; }
+	.xtfw-stk-deck:hover .xtfw-stk-face { transform: none; }
+}
+@media (forced-colors: active) {
+	.xtfw-stk-badge, .xtfw-stk .xtfw-stk-go { border: 1px solid; }
+}

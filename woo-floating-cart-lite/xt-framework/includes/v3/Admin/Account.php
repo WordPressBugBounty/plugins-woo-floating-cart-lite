@@ -316,6 +316,7 @@ class Account {
 
 		$migrations = $this->migrations();
 		$unread     = $migrations ? (bool) self::call( $migrations, 'has_unviewed_changelog', array(), false ) : false;
+		$pricing    = $fs && self::call( $fs, 'is_pricing_page_visible', array(), false ) ? (string) self::call( $fs, 'get_upgrade_url', array(), '' ) : '';
 
 		return array(
 			'licensing'  => null !== $fs,
@@ -323,7 +324,8 @@ class Account {
 			'unread'     => $unread,
 			'affiliate'  => $fs ? (bool) self::call( $fs, 'has_affiliate_program', array(), false ) : false,
 			'supportUrl' => $this->support_url(),
-			'pricingUrl' => $fs && self::call( $fs, 'is_pricing_page_visible', array(), false ) ? (string) self::call( $fs, 'get_upgrade_url', array(), '' ) : '',
+			'pricingUrl' => $pricing,
+			'bundleUrl'  => \XTFW\Settings\Schema::bundle_nudge_url( $pricing, $this->services->plugin()->slug() . '/header', $this->services->plugin() ),
 		);
 	}
 
@@ -509,6 +511,7 @@ class Account {
 			'urls'        => array(
 				'support'   => $this->support_url( 'account' ),
 				'upgrade'   => $gate->upgrade_url( 'account' ),
+				'bundle'    => \XTFW\Settings\Schema::bundle_nudge_url( $gate->upgrade_url( 'account' ), $plugin->slug() . '/account', $plugin ),
 				'trial'     => $gate->trial_url(),
 				'connect'   => '',
 				'dashboard' => $this->my_account_url( 'account-billing' ),
