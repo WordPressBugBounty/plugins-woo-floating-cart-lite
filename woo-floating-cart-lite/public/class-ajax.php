@@ -301,7 +301,34 @@ class XT_Woo_Floating_Cart_Ajax {
 		if ( !empty( $cart_item_key ) ) {
 
 			WC()->cart->restore_cart_item( $cart_item_key );
-			$this->set_notice( esc_html__( 'Item restored successfully!', 'woo-floating-cart' ) );
+
+			$cart_contents = WC()->cart->get_cart_contents();
+			$restored      = isset( $cart_contents[ $cart_item_key ] );
+
+			/**
+			 * Fires after "Undo" asked for a removed line. Whatever was kept for the line can be taken again here, or on
+			 * "woocommerce_cart_item_restored", where taking the line out again refuses the undo.
+			 *
+			 * @param string $cart_item_key Cart item key.
+			 * @param bool   $restored      The line is back in the cart.
+			 */
+			do_action( 'xt_woofc_item_restored', $cart_item_key, $restored );
+
+			if ( $restored ) {
+				$this->set_notice( esc_html__( 'Item restored successfully!', 'woo-floating-cart' ) );
+			} else {
+				/**
+				 * Filters what the cart says when a removed line can't come back. Empty: say nothing, because the
+				 * plugin that refused it says so itself.
+				 *
+				 * @param string $notice        Text.
+				 * @param string $cart_item_key Cart item key.
+				 */
+				$notice = (string) apply_filters( 'xt_woofc_restore_refused', __( 'This item isn\'t available any more.', 'woo-floating-cart' ), $cart_item_key );
+				if ( '' !== $notice ) {
+					$this->set_notice( esc_html( $notice ), 'error' );
+				}
+			}
 		}
 
 		WC_Ajax::get_refreshed_fragments();
@@ -325,6 +352,11 @@ class XT_Woo_Floating_Cart_Ajax {
 	}
 
 	public function cart_item_restored( $cart_item_key, $cart ) {
+
+        // Taken out again by the plugin that keeps its places.
+        if ( empty( $cart->cart_contents[ $cart_item_key ] ) ) {
+            return;
+        }
 
         $restored_item = $cart->cart_contents[ $cart_item_key ];
 

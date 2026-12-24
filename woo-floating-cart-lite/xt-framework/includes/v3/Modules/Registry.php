@@ -8,6 +8,8 @@
 namespace XTFW\Modules;
 
 use XTFW\Access\Gate;
+use XTFW\Settings\Busy;
+use XTFW\Settings\Option_Lock;
 use XTFW\Settings\Schema;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -168,11 +170,11 @@ class Registry {
 	 *
 	 * @param array $switches    id => bool.
 	 * @param bool  $keep_locked Store unlicensed Pro switches for later.
-	 * @return array{states:array,ignored:array}
+	 * @return array{states:array,ignored:array,error?:\WP_Error} `error` only when nothing was saved because somebody else kept saving.
 	 */
 	public function set( array $switches, $keep_locked = false ) {
 
-		$saved   = $this->saved();
+		$changed = array();
 		$ignored = array();
 
 		foreach ( $switches as $id => $on ) {
@@ -201,17 +203,30 @@ class Registry {
 					'reason' => 'locked',
 				);
 				if ( $keep_locked ) {
-					$item['kept']          = true;
-					$saved[ (string) $id ] = rest_sanitize_boolean( $on );
+					$item['kept']            = true;
+					$changed[ (string) $id ] = rest_sanitize_boolean( $on );
 				}
 				$ignored[] = $item;
 				continue;
 			}
 
-			$saved[ (string) $id ] = rest_sanitize_boolean( $on );
+			$changed[ (string) $id ] = rest_sanitize_boolean( $on );
 		}
 
-		update_option( $this->option(), $saved, true );
+		try {
+			Option_Lock::run(
+				$this->option(),
+				function () use ( $changed ) {
+					update_option( $this->option(), array_replace( $this->saved(), $changed ), true );
+				}
+			);
+		} catch ( Busy $busy ) {
+			return array(
+				'states'  => $this->states(),
+				'ignored' => $ignored,
+				'error'   => Busy::error(),
+			);
+		}
 
 		/**
 		 * Module switches of a Framework 3 plugin changed.

@@ -287,6 +287,10 @@ class Controller {
 
 		$result = $this->store()->save( $this->param_array( $request, 'values' ), 'save' );
 
+		if ( $this->store()->failed() ) {
+			return $this->store()->failed();
+		}
+
 		if ( $result['errors'] ) {
 			$error = Store::invalid_error( $result['errors'] );
 			$error->add_data(
@@ -338,6 +342,10 @@ class Controller {
 		}
 
 		$reset = $this->store()->reset( $ids, 'reset' );
+
+		if ( $this->store()->failed() ) {
+			return $this->store()->failed();
+		}
 
 		return rest_ensure_response( array_merge( $this->settings_payload(), array( 'reset' => $reset ) ) );
 	}
@@ -406,11 +414,15 @@ class Controller {
 	 * POST /modules.
 	 *
 	 * @param \WP_REST_Request $request Request.
-	 * @return \WP_REST_Response
+	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function save_modules( $request ) {
 
 		$result = $this->services->modules()->set( $this->param_array( $request, 'modules' ) );
+
+		if ( isset( $result['error'] ) ) {
+			return $result['error'];
+		}
 
 		return rest_ensure_response(
 			array(
@@ -455,6 +467,9 @@ class Controller {
 
 		if ( $values ) {
 			$result = $this->store()->save( $values, 'wizard' );
+			if ( $this->store()->failed() ) {
+				return $this->store()->failed();
+			}
 			if ( $result['errors'] ) {
 				return Store::invalid_error( $result['errors'] );
 			}

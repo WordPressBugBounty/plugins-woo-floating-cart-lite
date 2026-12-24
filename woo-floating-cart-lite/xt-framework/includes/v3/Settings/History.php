@@ -64,31 +64,39 @@ class History {
 	 * @param array  $values  Stored values before the operation.
 	 * @param int    $changes Number of fields the operation changes.
 	 * @return string Snapshot id.
+	 * @throws Busy When somebody else keeps saving; nothing was recorded.
 	 */
 	public function record( $source, array $values, $changes ) {
 
-		$items = $this->load();
-		$id    = gmdate( 'YmdHis' ) . '-' . substr( md5( uniqid( '', true ) ), 0, 6 );
+		$id = gmdate( 'YmdHis' ) . '-' . substr( md5( uniqid( '', true ) ), 0, 6 );
 
-		array_unshift(
-			$items,
-			array(
-				'id'      => $id,
-				'time'    => time(),
-				'user'    => function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0,
-				'source'  => sanitize_key( $source ),
-				'changes' => (int) $changes,
-				'values'  => $values,
-			)
+		Option_Lock::run(
+			$this->option,
+			function () use ( $id, $source, $values, $changes ) {
+
+				$items = $this->load();
+
+				array_unshift(
+					$items,
+					array(
+						'id'      => $id,
+						'time'    => time(),
+						'user'    => function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0,
+						'source'  => sanitize_key( $source ),
+						'changes' => (int) $changes,
+						'values'  => $values,
+					)
+				);
+
+				$items = array_slice( $items, 0, self::LIMIT );
+
+				if ( false === get_option( $this->option, false ) ) {
+					add_option( $this->option, $items, '', false );
+				} else {
+					update_option( $this->option, $items, false );
+				}
+			}
 		);
-
-		$items = array_slice( $items, 0, self::LIMIT );
-
-		if ( false === get_option( $this->option, false ) ) {
-			add_option( $this->option, $items, '', false );
-		} else {
-			update_option( $this->option, $items, false );
-		}
 
 		return $id;
 	}

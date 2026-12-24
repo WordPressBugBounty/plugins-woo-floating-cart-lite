@@ -251,9 +251,15 @@ class Transfer {
 			// One write, so one history snapshot (kept values are stored but held, see Store::write()).
 			if ( $result['values'] || $kept ) {
 				$this->store->write( array_merge( $result['values'], $kept ), array(), 'import' );
+				if ( $this->store->failed() ) {
+					return $this->store->failed();
+				}
 			}
 			if ( $modules || $kept_mod ) {
-				$this->modules->set( array_merge( $modules, $kept_mod ), (bool) $kept_mod );
+				$set = $this->modules->set( array_merge( $modules, $kept_mod ), (bool) $kept_mod );
+				if ( isset( $set['error'] ) ) {
+					return $set['error'];
+				}
 			}
 			$applied = true;
 		}
@@ -368,6 +374,9 @@ class Transfer {
 
 		if ( ! $dry_run ) {
 			$this->store->replace( $result['values'], 'restore', $keep );
+			if ( $this->store->failed() ) {
+				return $this->store->failed();
+			}
 			$applied = true;
 		}
 

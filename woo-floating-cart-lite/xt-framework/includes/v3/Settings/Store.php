@@ -88,6 +88,13 @@ class Store {
 	protected $last_ignored = array();
 
 	/**
+	 * Why the last write did not happen.
+	 *
+	 * @var \WP_Error|null
+	 */
+	protected $failed;
+
+	/**
 	 * Secret values.
 	 *
 	 * @var Secrets|null
@@ -782,7 +789,7 @@ class Store {
 		$result = $this->save( $values, $source );
 
 		if ( $result['errors'] ) {
-			return self::invalid_error( $result['errors'] );
+			return $this->failed ? $this->failed : self::invalid_error( $result['errors'] );
 		}
 
 		$out = array();
@@ -834,6 +841,8 @@ class Store {
 	 */
 	protected function save_untranslated( array $values, $source ) {
 
+		$this->failed = null;
+
 		$secrets = array();
 		$schema  = $this->schema();
 
@@ -859,10 +868,15 @@ class Store {
 			);
 		}
 
+		$saved = $this->write( $result['values'], array(), $source );
+		if ( ! $this->failed ) {
+			$saved = array_merge( $saved, $this->write_secrets( $secret['ops'] ) );
+		}
+
 		return array(
-			'saved'   => array_merge( $this->write( $result['values'], array(), $source ), $this->write_secrets( $secret['ops'] ) ),
+			'saved'   => $saved,
 			'ignored' => $ignored,
-			'errors'  => array(),
+			'errors'  => $this->failed ? array( 'xtfw_busy' => $this->failed->get_error_message() ) : array(),
 		);
 	}
 
@@ -963,7 +977,13 @@ class Store {
 		$changed = array();
 
 		foreach ( $ops as $id => $value ) {
-			if ( $this->secrets()->put( $id, null === $value ? '' : $value ) ) {
+			try {
+				$put = $this->secrets()->put( $id, null === $value ? '' : $value );
+			} catch ( Busy $busy ) {
+				$this->failed = Busy::error();
+				break;
+			}
+			if ( $put ) {
 				$changed[] = (string) $id;
 				/**
 				 * A secret setting was stored or removed (the value is never passed).
@@ -1078,6 +1098,8 @@ class Store {
 	 */
 	protected function write_untranslated( array $values, array $reset, $source ) {
 
+		$this->failed = null;
+
 		$schema  = $this->schema();
 		$prefix  = $schema->plugin()->prefix();
 		$compat  = $this->is_compat();
@@ -1175,11 +1197,6 @@ class Store {
 			return array();
 		}
 
-		$history = $this->history();
-		if ( $history ) {
-			$history->record( $source, $this->stored(), count( $changed ) + count( $held ) );
-		}
-
 		$patch = array();
 		foreach ( $changed as $id ) {
 			$patch[ $id ] = array_key_exists( $id, $values ) && null !== $values[ $id ] ? $values[ $id ] : $schema->default_value( $id );
@@ -1202,8 +1219,15 @@ class Store {
 			// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
 		}
 
-		$this->adapter()->write( $set, array_values( array_unique( $unset ) ) );
+		try {
+			$this->adapter()->write( $set, array_values( array_unique( $unset ) ) );
+		} catch ( Busy $busy ) {
+			$this->flush();
+			$this->failed = Busy::error();
+			return array();
+		}
 		$this->flush();
+		$this->record( $source, $stored, array_merge( $changed, $held ) );
 
 		delete_option( $schema->option_base() . '_xtfw_css' );
 
@@ -1236,7 +1260,50 @@ class Store {
 		 */
 		do_action( 'xtfw_settings_saved', $schema->plugin()->slug(), $changed, $source );
 
+		$this->failed = null; // Of this write, not of one a hook made.
+
 		return $changed;
+	}
+
+	/**
+	 * Keep the values from before a write in the history. What somebody else changed since this request
+	 * read the settings belongs to the "before" too: going back takes back this write only.
+	 *
+	 * @param string   $source History source.
+	 * @param array    $before Stored values as this request read them.
+	 * @param string[] $ids    Ids this write changed.
+	 * @return void
+	 */
+	protected function record( $source, array $before, array $ids ) {
+
+		$history = $this->history();
+		if ( ! $history ) {
+			return;
+		}
+
+		$now  = $this->stored();
+		$mine = array_flip( $ids );
+
+		foreach ( array_diff_key( $before, $now, $mine ) as $id => $gone ) {
+			unset( $before[ $id ] );
+		}
+		$before = array_merge( $before, array_diff_key( $now, $mine ) );
+
+		try {
+			$history->record( $source, $before, count( $ids ) );
+		} catch ( Busy $busy ) {
+			unset( $busy ); // The settings are saved; only this step back is missing.
+		}
+	}
+
+	/**
+	 * Why the last write did not happen: somebody else kept saving. write(), reset() and replace()
+	 * return "nothing changed" then.
+	 *
+	 * @return \WP_Error|null Null when it went well.
+	 */
+	public function failed() {
+		return $this->failed;
 	}
 
 	/**

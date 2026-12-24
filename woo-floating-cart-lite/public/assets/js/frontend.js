@@ -1077,7 +1077,16 @@
 				$(document.body).trigger('xt_woofc_request_done');
 
 				if(cart.refreshTypes.includes(type)) {
-					cart.refreshCart(callback);
+					// The cart is drawn again by a second request, which brings no notices: a refused undo is said here.
+					const refused = data?.fragments?.['.xt_woofc-notice'];
+					cart.refreshCart(() => {
+						if(refused && $(refused).data('type') === 'error') {
+							cart.setNotice($(refused).html(), 'error');
+						}
+						if(callback) {
+							callback();
+						}
+					});
 				}else {
 					cart.onRequestDone(data, type, callback);
 				}

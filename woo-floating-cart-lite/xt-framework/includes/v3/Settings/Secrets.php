@@ -88,31 +88,39 @@ class Secrets {
 	 * @param string $id    Field id.
 	 * @param string $value Value.
 	 * @return bool Whether the stored value changed.
+	 * @throws Busy When somebody else keeps saving; nothing was written.
 	 */
 	public function put( $id, $value ) {
 
-		$all   = $this->all();
 		$value = (string) $value;
 
-		if ( ( isset( $all[ $id ] ) ? (string) $all[ $id ] : '' ) === $value ) {
-			return false;
-		}
+		return Option_Lock::run(
+			$this->option,
+			function () use ( $id, $value ) {
 
-		if ( '' === $value ) {
-			unset( $all[ $id ] );
-		} else {
-			$all[ $id ] = $value;
-		}
+				$all = $this->all();
 
-		if ( ! $all ) {
-			delete_option( $this->option );
-		} elseif ( false === get_option( $this->option, false ) ) {
-			add_option( $this->option, $all, '', false );
-		} else {
-			update_option( $this->option, $all, false );
-		}
+				if ( ( isset( $all[ $id ] ) ? (string) $all[ $id ] : '' ) === $value ) {
+					return false;
+				}
 
-		return true;
+				if ( '' === $value ) {
+					unset( $all[ $id ] );
+				} else {
+					$all[ $id ] = $value;
+				}
+
+				if ( ! $all ) {
+					delete_option( $this->option );
+				} elseif ( false === get_option( $this->option, false ) ) {
+					add_option( $this->option, $all, '', false );
+				} else {
+					update_option( $this->option, $all, false );
+				}
+
+				return true;
+			}
+		);
 	}
 
 	/**

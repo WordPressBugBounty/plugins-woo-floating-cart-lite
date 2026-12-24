@@ -7,6 +7,8 @@
 
 namespace XTFW\Settings\Storage;
 
+use XTFW\Settings\Option_Lock;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -78,18 +80,24 @@ class Compat_Array implements Adapter {
 	 */
 	public function write( array $set, array $remove = array() ) {
 
-		$values = $this->raw();
+		Option_Lock::run(
+			$this->option,
+			function () use ( $set, $remove ) {
 
-		foreach ( $remove as $key ) {
-			unset( $values[ $key ] );
-		}
+				$values = $this->raw();
 
-		foreach ( $set as $key => $value ) {
-			$values[ $key ] = $value;
-		}
+				foreach ( $remove as $key ) {
+					unset( $values[ $key ] );
+				}
 
-		// No autoload argument: an existing option keeps its autoload flag (2.x saves it autoloaded).
-		update_option( $this->option, $values );
+				foreach ( $set as $key => $value ) {
+					$values[ $key ] = $value;
+				}
+
+				// No autoload argument: an existing option keeps its autoload flag (2.x saves it autoloaded).
+				update_option( $this->option, $values );
+			}
+		);
 	}
 
 	/**

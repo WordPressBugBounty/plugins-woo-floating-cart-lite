@@ -345,6 +345,10 @@ class Commands {
 		$field  = $store->schema()->field( $args[0] );
 		$result = $store->save( array( $args[0] => Args::value_for_field( $field, $args[1] ) ), 'cli' );
 
+		if ( $store->failed() ) {
+			self::check( $store->failed() );
+		}
+
 		if ( $result['errors'] ) {
 			self::check( \XTFW\Settings\Store::invalid_error( $result['errors'] ) );
 		}
@@ -440,6 +444,9 @@ class Commands {
 		}
 
 		$reset = $services->store()->reset( $ids, 'reset' );
+		if ( $services->store()->failed() ) {
+			self::check( $services->store()->failed() );
+		}
 
 		\WP_CLI::success( $reset ? sprintf( 'Reset %s.', implode( ', ', $reset ) ) : 'Nothing to reset.' );
 	}
@@ -517,6 +524,10 @@ class Commands {
 		}
 
 		$result = $registry->set( array( $args[1] => 'enable' === $action ) );
+
+		if ( isset( $result['error'] ) ) {
+			self::check( $result['error'] );
+		}
 
 		if ( $result['ignored'] ) {
 			self::warn_ignored( $result['ignored'] );

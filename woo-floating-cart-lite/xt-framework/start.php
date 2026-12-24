@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var string
  */
-$this_fw_version = '3.0.0.51'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Read by other framework copies (first 450 bytes of this file); keep name and position.
+$this_fw_version = '3.0.0.58'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Read by other framework copies (first 450 bytes of this file); keep name and position.
 
 /**
  * Special logic to make sure that every XT plugin framework

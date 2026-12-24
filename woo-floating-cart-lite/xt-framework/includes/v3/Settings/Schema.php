@@ -874,9 +874,11 @@ class Schema {
 	/**
 	 * Admin app options: `home` is the route (as in the URL hash, without `#/`) the plugin page opens
 	 * on when the URL has no hash, e.g. `library` (an extension route), `insights` or `settings/button`.
+	 * `short_name` is the plugin's name in the header; `tabs` moves the app's own tabs or takes them out of
+	 * the row: `array( 'modules' => array( 'order' => 60, 'hidden' => true ) )`. Both are only there when set.
 	 *
 	 * @param mixed $admin Declaration.
-	 * @return array{home:string}
+	 * @return array{home:string,short_name?:string,tabs?:array}
 	 */
 	protected function normalize_admin( $admin ) {
 
@@ -893,6 +895,27 @@ class Schema {
 				$out['home'] = $home;
 			} else {
 				$this->errors[] = 'admin: home must be a route such as "library" or "settings/<section>"';
+			}
+		}
+
+		if ( isset( $admin['short_name'] ) && is_string( $admin['short_name'] ) && '' !== trim( $admin['short_name'] ) ) {
+			$out['short_name'] = trim( $admin['short_name'] );
+		}
+
+		foreach ( isset( $admin['tabs'] ) ? (array) $admin['tabs'] : array() as $id => $tab ) {
+			if ( ! in_array( $id, array( 'settings', 'modules', 'insights', 'tools' ), true ) || ! is_array( $tab ) ) {
+				$this->errors[] = 'admin: tabs takes settings, modules, insights and tools, each array( order, hidden )';
+				continue;
+			}
+			$clean = array();
+			if ( isset( $tab['order'] ) && is_numeric( $tab['order'] ) ) {
+				$clean['order'] = (int) $tab['order'];
+			}
+			if ( ! empty( $tab['hidden'] ) ) {
+				$clean['hidden'] = true;
+			}
+			if ( $clean ) {
+				$out['tabs'][ $id ] = $clean;
 			}
 		}
 
@@ -3053,7 +3076,7 @@ class Schema {
 				)
 			),
 			'roles'        => $this->has_field_type( 'rules' ) ? self::roles() : array(),
-			'admin'        => array( 'home' => $this->admin['home'] ),
+			'admin'        => $this->admin,
 		) + $checklist;
 	}
 

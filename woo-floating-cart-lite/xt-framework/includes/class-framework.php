@@ -2366,7 +2366,7 @@ abstract class XTFW_Framework {
         if ( substr( (string) $name, -strlen( $suffix ) ) === $suffix ) {
             return null;
         }
-        throw new BadMethodCallException(sprintf( 'Call to undefined method %s::%s()', get_class( $this ), esc_html( (string) $name ) ));
+        throw new BadMethodCallException(sprintf( 'Call to undefined method %s::%s()', esc_html( get_class( $this ) ), esc_html( (string) $name ) ));
     }
 
     /**

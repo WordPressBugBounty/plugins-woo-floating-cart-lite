@@ -31,6 +31,7 @@ interface Adapter {
 	 * @param array<string,mixed> $set   Values by key.
 	 * @param string[]            $remove Keys to remove.
 	 * @return void
+	 * @throws \XTFW\Settings\Busy When somebody else keeps saving; nothing was written (Native, Compat_Array).
 	 */
 	public function write( array $set, array $remove = array() );
 

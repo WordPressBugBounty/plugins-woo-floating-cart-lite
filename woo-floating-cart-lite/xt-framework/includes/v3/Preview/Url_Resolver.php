@@ -145,7 +145,8 @@ class Url_Resolver {
 	}
 
 	/**
-	 * The plugin's preview product (schema `preview.product`), else the latest published product.
+	 * The plugin's preview product (schema `preview.product`), else the latest published product
+	 * shown in the shop.
 	 *
 	 * @return string
 	 */
@@ -157,16 +158,36 @@ class Url_Resolver {
 			return $url;
 		}
 
-		$ids = get_posts(
-			array(
-				'post_type'        => 'product',
-				'post_status'      => 'publish',
-				'posts_per_page'   => 1,
-				'fields'           => 'ids',
-				'no_found_rows'    => true,
-				'suppress_filters' => false,
-			)
+		$args = array(
+			'post_type'        => 'product',
+			'post_status'      => 'publish',
+			'posts_per_page'   => 1,
+			'fields'           => 'ids',
+			'no_found_rows'    => true,
+			'suppress_filters' => false,
 		);
+		$ids  = array();
+
+		// One shoppers find in the shop: a product hidden from it (an event ticket) opens a page without
+		// a price or a button, where most settings have nothing to show.
+		if ( taxonomy_exists( 'product_visibility' ) ) {
+			$ids = get_posts(
+				$args + array(
+					'tax_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- One row, in the settings app only.
+						array(
+							'taxonomy' => 'product_visibility',
+							'field'    => 'name',
+							'terms'    => array( 'exclude-from-catalog' ),
+							'operator' => 'NOT IN',
+						),
+					),
+				)
+			);
+		}
+
+		if ( ! $ids ) {
+			$ids = get_posts( $args );
+		}
 
 		return $ids ? (string) get_permalink( (int) $ids[0] ) : '';
 	}

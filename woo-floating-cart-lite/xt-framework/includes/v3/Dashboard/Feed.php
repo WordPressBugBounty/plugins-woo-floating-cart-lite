@@ -161,7 +161,7 @@ class Feed {
 	}
 
 	/**
-	 * One feed row, cleaned: text only, links only to xplodedthemes.com (or WordPress.org for icons).
+	 * One feed row, cleaned: text only, links and icons only from xplodedthemes.com.
 	 * Null when it has no slug, name or page.
 	 *
 	 * @param mixed $row Row.
@@ -186,7 +186,7 @@ class Feed {
 			return null;
 		}
 
-		$icon = isset( $row['icon'] ) ? self::our_url( $row['icon'], true ) : '';
+		$icon = isset( $row['icon'] ) ? self::our_url( $row['icon'] ) : '';
 
 		return array(
 			'name'     => $name,
@@ -203,13 +203,12 @@ class Feed {
 	}
 
 	/**
-	 * An https link on xplodedthemes.com ('' otherwise). Icons may also come from WordPress.org.
+	 * An https link on xplodedthemes.com ('' otherwise).
 	 *
-	 * @param mixed $url  URL.
-	 * @param bool  $icon Allow WordPress.org image hosts.
+	 * @param mixed $url URL.
 	 * @return string
 	 */
-	public static function our_url( $url, $icon = false ) {
+	public static function our_url( $url ) {
 
 		if ( ! is_string( $url ) || '' === $url ) {
 			return '';
@@ -218,9 +217,6 @@ class Feed {
 		$parts = wp_parse_url( $url );
 		$host  = isset( $parts['host'] ) ? strtolower( $parts['host'] ) : '';
 		$hosts = array( 'xplodedthemes.com', 'www.xplodedthemes.com' );
-		if ( $icon ) {
-			$hosts[] = 'ps.w.org';
-		}
 
 		/**
 		 * Hosts the plugin list may link to (a local copy of the site adds its own while testing).

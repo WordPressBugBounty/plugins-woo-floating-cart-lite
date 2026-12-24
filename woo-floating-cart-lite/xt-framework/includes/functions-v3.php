@@ -266,6 +266,20 @@ if ( ! function_exists( 'xtfw_kses_html' ) ) {
 	}
 }
 
+if ( ! function_exists( 'xtfw_brand_icon' ) ) {
+	/**
+	 * Logo of a social network or messenger as inline SVG (3.0.0.55), '' when the set has none. See
+	 * XTFW\Ui\Brands: the only place these are drawn.
+	 *
+	 * @param string $id         bluesky | facebook | linkedin | pinterest | slack | telegram | whatsapp | x.
+	 * @param string $class_name Class of the svg element.
+	 * @return string SVG.
+	 */
+	function xtfw_brand_icon( $id, $class_name = '' ) {
+		return \XTFW\Ui\Brands::svg( $id, $class_name );
+	}
+}
+
 if ( ! function_exists( 'xtfw_swatch' ) ) {
 	/**
 	 * One shared swatch (3.0.0.45): `<span class="xtfw-swatch xtfw-swatch--{type}">`, drawn beside a

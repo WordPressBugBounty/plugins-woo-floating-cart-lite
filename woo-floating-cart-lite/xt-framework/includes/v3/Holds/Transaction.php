@@ -18,6 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * is already open (another plugin's, or this one's own) it works inside it through a savepoint: a
  * plain START TRANSACTION would commit what the other one had not finished. A deadlock then ends the
  * whole outer transaction, so there it is reported (`busy`), not retried.
+ *
+ * WordPress writes every failed query in the PHP log. A deadlock that is tried again is not a failure, so it
+ * stays out (Error_Log); the last try, and every other error, is logged as always.
  */
 class Transaction {
 
@@ -44,13 +47,19 @@ class Transaction {
 			$db->query( 'SAVEPOINT xtfw_work' );
 
 			$caught = null;
-			$retry  = false;
+			$log    = $try < $tries ? Error_Log::watch( $db ) : null;
 
 			try {
 				$result = call_user_func( $work );
 			} catch ( \Throwable $e ) {
 				$caught = $e;
 				$result = new \WP_Error( 'failed', $e->getMessage() );
+			}
+
+			$retry = ! $caught && is_wp_error( $result ) && 'failed' === $result->get_error_code() && self::must_retry( $db );
+
+			if ( $log ) {
+				$log->close( $retry );
 			}
 
 			if ( ! is_wp_error( $result ) ) {
@@ -61,9 +70,6 @@ class Transaction {
 				}
 
 				$result = new \WP_Error( 'failed', (string) $db->last_error );
-
-			} elseif ( ! $caught && 'failed' === $result->get_error_code() ) {
-				$retry = self::must_retry( $db );
 			}
 
 			if ( $nested ) {

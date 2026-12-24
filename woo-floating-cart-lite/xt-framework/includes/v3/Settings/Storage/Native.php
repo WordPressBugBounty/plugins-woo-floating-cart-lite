@@ -7,6 +7,8 @@
 
 namespace XTFW\Settings\Storage;
 
+use XTFW\Settings\Option_Lock;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -63,7 +65,7 @@ class Native implements Adapter {
 	}
 
 	/**
-	 * Write.
+	 * Write: the array is read again under a lock, so a change somebody else made meanwhile stays.
 	 *
 	 * @param array    $set   Values by key.
 	 * @param string[] $remove Keys to remove.
@@ -71,21 +73,27 @@ class Native implements Adapter {
 	 */
 	public function write( array $set, array $remove = array() ) {
 
-		$values = $this->all();
+		Option_Lock::run(
+			$this->option,
+			function () use ( $set, $remove ) {
 
-		foreach ( $remove as $key ) {
-			unset( $values[ $key ] );
-		}
+				$values = $this->all();
 
-		foreach ( $set as $key => $value ) {
-			$values[ $key ] = $value;
-		}
+				foreach ( $remove as $key ) {
+					unset( $values[ $key ] );
+				}
 
-		if ( false === get_option( $this->option, false ) ) {
-			add_option( $this->option, $values, '', false );
-		} else {
-			update_option( $this->option, $values, false );
-		}
+				foreach ( $set as $key => $value ) {
+					$values[ $key ] = $value;
+				}
+
+				if ( false === get_option( $this->option, false ) ) {
+					add_option( $this->option, $values, '', false );
+				} else {
+					update_option( $this->option, $values, false );
+				}
+			}
+		);
 	}
 
 	/**

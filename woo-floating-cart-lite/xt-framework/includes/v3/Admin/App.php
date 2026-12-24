@@ -202,7 +202,7 @@ class App {
 			'<div class="wrap xtfw-admin-wrap"><div id="%1$s" class="xtfw" data-plugin="%2$s">%3$s<noscript>%4$s</noscript></div></div>',
 			esc_attr( self::ROOT_ID ),
 			esc_attr( $this->services->plugin()->slug() ),
-			self::shell_html( $this->services->plugin()->name(), $this->services->gate()->is_pro() ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in shell_html().
+			self::shell_html( $this->short_name(), $this->services->gate()->is_pro() ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in shell_html().
 			esc_html__( 'The settings screen needs JavaScript.', 'xt-framework' )
 		);
 
@@ -212,6 +212,16 @@ class App {
 				esc_html__( 'The settings app is not built yet. Run npm run build in the framework folder.', 'xt-framework' )
 			);
 		}
+	}
+
+	/**
+	 * The plugin's name in the app's header: the schema's `admin.short_name`, else its name.
+	 *
+	 * @return string
+	 */
+	protected function short_name() {
+		$admin = $this->services->schema()->admin();
+		return isset( $admin['short_name'] ) ? $admin['short_name'] : $this->services->plugin()->name();
 	}
 
 	/**
@@ -236,8 +246,8 @@ class App {
 		}
 
 		return '<div class="xtfw-shell" aria-busy="true">'
-			. '<header class="xt-head is-shell"><div class="xt-head-start"><div class="xt-brand">' . $mark . '<b>' . esc_html( $name ) . '</b></div>' . $tier . '</div>'
-			. '<nav class="xt-sk-nav" aria-hidden="true">' . $tabs . '</nav><div class="xt-head-end"></div></header>'
+			. '<div class="xt-head is-shell"><div class="xt-head-start"><div class="xt-brand">' . $mark . '<b>' . esc_html( $name ) . '</b></div>' . $tier . '</div>'
+			. '<nav class="xt-sk-nav" aria-hidden="true">' . $tabs . '</nav><div class="xt-head-end"></div></div>'
 			. '<div class="layout sn xt-sk-layout" role="status"><span class="screen-reader-text">' . esc_html__( 'Loading settings…', 'xt-framework' ) . '</span>'
 			. '<div class="sn-col" aria-hidden="true"><div class="sn-top"><i class="xt-sk xt-sk-search"></i></div><div class="xt-sk-list">' . $rows . '</div></div>'
 			. '<div class="xt-sk-preview" aria-hidden="true"><i class="xt-sk xt-sk-frame"></i></div>'
@@ -268,7 +278,7 @@ class App {
 
 		return array(
 			'plugin'      => $plugin->slug(),
-			'name'        => $plugin->name(),
+			'name'        => $this->short_name(),
 			'isPro'       => $this->services->gate()->is_pro(),
 			'restBase'    => Controller::rest_base( $this->services ),
 			'nonce'       => wp_create_nonce( 'wp_rest' ),
