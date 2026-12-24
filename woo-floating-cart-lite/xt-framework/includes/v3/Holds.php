@@ -34,6 +34,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Every change runs in one transaction: pools locked in ascending id order, each counter moved by a
  * guarded UPDATE whose affected rows are checked, all or nothing, tried again after a deadlock.
+ * What the clock decides (has this hold ended?) is asked after the rows are locked, on every try: a time
+ * read before a wait could keep a hold alive whose place somebody else has by then.
  * Inside a transaction somebody else opened it uses a savepoint, so it never commits their work.
  *
  * Columns needed (more are fine; `data` fills them):
@@ -135,22 +137,23 @@ class Holds {
 
 		$token  = isset( $request['token'] ) && '' !== (string) $request['token'] ? (string) $request['token'] : self::token();
 		$status = isset( $request['status'] ) && self::OFFER === $request['status'] ? self::OFFER : self::HELD;
-		$now    = $this->now();
-		$until  = $this->moment( isset( $request['expires'] ) ? $request['expires'] : 900, $now );
+		$until  = '';
 		$common = isset( $request['data'] ) ? (array) $request['data'] : array();
 		$within = isset( $request['within'] ) ? $request['within'] : null;
 
 		$result = $this->take_or_expire(
 			$lines,
-			function () use ( $lines, $token, $status, $now, $until, $common, $within ) {
+			function () use ( $request, $lines, $token, $status, &$until, $common, $within ) {
 
-				$claimed = $this->claim( $lines, $now );
+				$claimed = $this->claim( $lines );
 
 				if ( is_wp_error( $claimed ) ) {
 					return $claimed;
 				}
 
-				$rows = array();
+				$now   = $this->now();
+				$until = $this->moment( isset( $request['expires'] ) ? $request['expires'] : 900, $now );
+				$rows  = array();
 
 				foreach ( $lines as $line ) {
 
@@ -219,11 +222,9 @@ class Holds {
 			return $this->gone();
 		}
 
-		$now = $this->now();
-
 		if ( in_array( $hold['status'], array( self::HELD, self::OFFER ), true ) ) {
 
-			if ( $hold['expires_utc'] > self::format( $now ) ) {
+			if ( $hold['expires_utc'] > self::format( $this->now() ) ) {
 				return $this->gone();
 			}
 
@@ -247,18 +248,19 @@ class Holds {
 		ksort( $lines[0]['pools'] );
 
 		$sell   = ! empty( $args['sell'] );
-		$until  = $this->moment( isset( $args['expires'] ) ? $args['expires'] : 900, $now );
 		$within = isset( $args['within'] ) ? $args['within'] : null;
 
 		return $this->take_or_expire(
 			$lines,
-			function () use ( $hold_id, $hold, $lines, $now, $sell, $until, $within ) {
+			function () use ( $hold_id, $hold, $lines, $sell, $args, $within ) {
 
-				$claimed = $this->claim( $lines, $now, $sell ? 'sold' : 'held' );
+				$claimed = $this->claim( $lines, $sell ? 'sold' : 'held' );
 
 				if ( is_wp_error( $claimed ) ) {
 					return $claimed;
 				}
+
+				$until = $this->moment( isset( $args['expires'] ) ? $args['expires'] : 900, $this->now() );
 
 				$changed = $this->run(
 					"UPDATE {$this->tables['holds']} SET status = %s, expires_utc = %s WHERE id = %d AND status IN ('expired','released') AND qty = %d",
@@ -317,11 +319,10 @@ class Holds {
 	 * Inside a transaction: lock the pools in ascending id order and take the units of every line.
 	 *
 	 * @param array[] $lines  Clean lines.
-	 * @param int     $now    Now.
 	 * @param string  $column Counter to raise: held or sold.
 	 * @return true|\WP_Error
 	 */
-	protected function claim( array $lines, $now, $column = 'held' ) {
+	protected function claim( array $lines, $column = 'held' ) {
 
 		$pools = array();
 
@@ -369,7 +370,9 @@ class Holds {
 			}
 		}
 
-		// Every pool is locked now; read the ranges that overlap.
+		// Every pool is locked now; read the ranges that overlap, by the time it is now.
+		$now = $rows ? $this->now() : 0;
+
 		foreach ( $rows as $pool => $row ) {
 
 			if ( null === $row['capacity'] ) {
@@ -414,11 +417,8 @@ class Holds {
 	 */
 	public function extend( $token, $expires = 900, $count = true ) {
 
-		$now   = $this->now();
-		$until = $this->moment( $expires, $now );
-
 		return $this->transaction(
-			function () use ( $token, $now, $until, $count ) {
+			function () use ( $token, $expires, $count ) {
 
 				$rows = $this->locked( 'token = %s', array( (string) $token ), array( self::HELD, self::OFFER ) );
 
@@ -426,6 +426,7 @@ class Holds {
 					return $this->failed();
 				}
 
+				$now  = $this->now();
 				$end  = '';
 				$live = array();
 
@@ -445,7 +446,7 @@ class Holds {
 					return $this->gone();
 				}
 
-				$end = max( $end, $until );
+				$end = max( $end, $this->moment( $expires, $now ) );
 
 				$done = $this->run(
 					"UPDATE {$this->tables['holds']} SET expires_utc = %s, extended = extended + %d WHERE id IN (" . implode( ',', $live ) . ')',
@@ -469,12 +470,10 @@ class Holds {
 	 */
 	public function attach_order( $token, $source, $order_id, array $args = array() ) {
 
-		$now   = $this->now();
-		$until = isset( $args['expires'] ) ? $this->moment( $args['expires'], $now ) : '';
 		$items = isset( $args['items'] ) ? (array) $args['items'] : array();
 
 		return $this->transaction(
-			function () use ( $token, $source, $order_id, $now, $until, $items ) {
+			function () use ( $token, $source, $order_id, $args, $items ) {
 
 				$rows = $this->locked( 'token = %s', array( (string) $token ), array( self::HELD, self::OFFER ) );
 
@@ -482,7 +481,9 @@ class Holds {
 					return $this->failed();
 				}
 
-				$tied = 0;
+				$now   = $this->now();
+				$until = isset( $args['expires'] ) ? $this->moment( $args['expires'], $now ) : '';
+				$tied  = 0;
 
 				foreach ( $rows as $row ) {
 
@@ -522,11 +523,10 @@ class Holds {
 	 */
 	public function sell( $hold_id, array $order = array(), array $args = array() ) {
 
-		$now    = $this->now();
 		$within = isset( $args['within'] ) ? $args['within'] : null;
 
 		return $this->transaction(
-			function () use ( $hold_id, $order, $now, $within ) {
+			function () use ( $hold_id, $order, $within ) {
 
 				$rows = $this->locked( 'id = %d', array( $hold_id ) );
 
@@ -541,7 +541,7 @@ class Holds {
 					return true;
 				}
 
-				if ( ! $hold || ! in_array( $hold['status'], array( self::HELD, self::OFFER ), true ) || $hold['expires_utc'] <= self::format( $now ) ) {
+				if ( ! $hold || ! in_array( $hold['status'], array( self::HELD, self::OFFER ), true ) || $hold['expires_utc'] <= self::format( $this->now() ) ) {
 					return $this->gone();
 				}
 
@@ -701,10 +701,8 @@ class Holds {
 	 */
 	protected function expire_hold( $hold_id ) {
 
-		$now = self::format( $this->now() );
-
 		return $this->transaction(
-			function () use ( $hold_id, $now ) {
+			function () use ( $hold_id ) {
 
 				$rows = $this->locked( 'id = %d', array( $hold_id ), array( self::HELD, self::OFFER ) );
 
@@ -712,7 +710,7 @@ class Holds {
 					return $this->failed();
 				}
 
-				if ( ! $rows || $rows[0]['expires_utc'] > $now ) {
+				if ( ! $rows || $rows[0]['expires_utc'] > self::format( $this->now() ) ) {
 					return null;
 				}
 

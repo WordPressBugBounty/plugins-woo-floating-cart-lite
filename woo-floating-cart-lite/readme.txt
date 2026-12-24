@@ -5,7 +5,7 @@ Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 2.9.8
+Stable tag: 2.9.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,12 @@ This plugin works without any account or outside service. It contacts these serv
 * XplodedThemes news. The XT dashboard shows news that ships with the plugin. Only on sites whose administrator opted in to usage sharing (above), it also reads the latest list once a day from https://xplodedthemes.com/wp-json/xt/v1/announcements. That request sends no site or user data. [Privacy policy](https://xplodedthemes.com/privacy-policy/).
 
 == Changelog ==
+
+= 2.9.9 - 2026-12-24 =
+* Fix (Pro): suggested products can now be hidden on phones. The switch under "Enable Suggested Products" did nothing when it was off. It is now called "Show on Phones": turn it off and phones (screens up to 480 pixels wide) no longer show the suggestions, while tablets and computers do. It also works behind a page cache, and phones then skip the slider's files
+* Note (Pro): nothing changes on your store when you update. The new switch starts on, whatever the old "Enable on Mobile" said. If you had turned that off to hide suggestions on phones, turn "Show on Phones" off once
+* Fix (Pro): turning "Enable Suggested Products" off now turns them off on phones too, even if "Enable on Mobile" was on
+* Tweak: XT Framework 3.0.0.59
 
 = 2.9.8 - 2026-12-24 =
 * Fix (Pro): "Paypal Express Checkout" shows PayPal's buttons in the cart again with the new settings screen of WooCommerce PayPal Payments. The cart looked for PayPal's mini-cart choice where older versions kept it, so the buttons stayed away even with the mini-cart button on

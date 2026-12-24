@@ -17,6 +17,7 @@ It takes care of basic plugin hooks, admin tabs, customizer fields, plugin setti
 == Changelog ==
 
 #### V.3.0.0 (unreleased)
+- **fix**: A place held for a buyer is never sold twice when its time ends in the very moment the payment comes in: whether the hold has ended is asked after its rows are locked, on every try, for a sale, more time, a new order and taking a place again. (3.0.0.59)
 - **fix**: The settings preview opens a product shoppers find in the shop. It could open one hidden from it, such as an event ticket, where most settings had nothing to show. (3.0.0.58)
 - **fix**: The spoken name of a choice button holds its visible words in the same order, for people who use voice control. (3.0.0.57)
 - **fix**: The button of a choice setting says the line under its value too, so a screen reader hears what is on the button. (3.0.0.56)
