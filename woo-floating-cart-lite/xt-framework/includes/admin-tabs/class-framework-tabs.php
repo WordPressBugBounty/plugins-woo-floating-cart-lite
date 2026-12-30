@@ -102,6 +102,28 @@ if(!class_exists('XTFW_Framework_Tabs')) {
             return ! empty( $current_page ) && ( ( $current_page === $this->core->framework_slug() ) || $current_page === $this->core->framework_slug( $this->active_tab ) );
         }
 
+        /**
+         * Take the divider out of the menu when it would be the first entry.
+         *
+         * @since 3.0.0.61.1
+         */
+        public function drop_leading_divider() {
+
+            global $submenu;
+
+            $slug = $this->core->framework_slug();
+
+            if ( empty( $submenu[ $slug ] ) || ! is_array( $submenu[ $slug ] ) ) {
+                return;
+            }
+
+            $first = reset( $submenu[ $slug ] );
+
+            if ( isset( $first[2] ) && 'xtfw-admin-menu-divider' === $first[2] ) {
+                remove_submenu_page( $slug, 'xtfw-admin-menu-divider' );
+            }
+        }
+
         public function tabs_admin_menu() {
 
             // Add global menu
@@ -113,7 +135,10 @@ if(!class_exists('XTFW_Framework_Tabs')) {
             ), $this->core->framework_icon());
 
             // Add menu divider
-            $divider_hook = add_submenu_page($this->core->framework_slug(), '', '<span class="xtfw-admin-menu-divider"></span>', $this->capability, 'xtfw-admin-menu-divider', '__return_null', 0);
+            $divider_hook = add_submenu_page($this->core->framework_slug(), '', '<span class="xtfw-admin-menu-divider" style="display:block;margin:1px 0 0;height:1px;background:currentColor;opacity:.25"></span>', $this->capability, 'xtfw-admin-menu-divider', '__return_null', 0);
+
+            // With no plugin listed above it there is nothing to divide.
+            add_action( 'admin_head', array( $this, 'drop_leading_divider' ), PHP_INT_MAX );
 
             if ( $divider_hook ) {
                 // The divider is not a real screen: send anyone who clicks it to the XT Plugins dashboard.

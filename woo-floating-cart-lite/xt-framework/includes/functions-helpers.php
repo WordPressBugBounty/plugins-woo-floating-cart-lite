@@ -50,6 +50,10 @@ function xtfw_help_tip( $tip, $allow_html = false ) {
         return '';
     }
 
+    if ( is_admin() && did_action( 'admin_enqueue_scripts' ) ) {
+        wp_enqueue_style( 'xtfw' );
+    }
+
 	if ( $allow_html ) {
 
         $allowed_html = array(

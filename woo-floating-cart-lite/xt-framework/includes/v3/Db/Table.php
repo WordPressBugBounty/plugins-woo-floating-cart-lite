@@ -15,6 +15,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Base class for framework and plugin tables: a subclass gives its name, CREATE TABLE SQL and a
  * version; install() runs dbDelta when the stored version differs (option
  * `xtfw_table_{name}_version`, per site on multisite), drop() removes the table on uninstall.
+ *
+ * The version is stored only once the table is really there with every column of its SQL. When the
+ * database refused it, nothing is stored and it is tried again after RETRY seconds; a table that went
+ * missing later is noticed in wp-admin within a day and made again.
  */
 abstract class Table {
 
@@ -23,6 +27,11 @@ abstract class Table {
 	 * deleting a site drops them even though that site's plugins aren't loaded then.
 	 */
 	const REGISTRY = 'xtfw_tables';
+
+	/**
+	 * Seconds before a table the database refused is tried again.
+	 */
+	const RETRY = 300;
 
 	/**
 	 * Database (wpdb or a stand-in with prefix, query(), get_charset_collate()).
@@ -114,18 +123,118 @@ abstract class Table {
 	}
 
 	/**
-	 * Does the table need dbDelta.
+	 * Transient set while a refused table waits for its next try; holds the database's message.
+	 *
+	 * @return string
+	 */
+	protected function retry_key() {
+		return 'xtfw_table_' . $this->name() . '_retry';
+	}
+
+	/**
+	 * The database's message when the last try to create or upgrade the table failed ('' = no failure).
+	 *
+	 * @return string
+	 */
+	public function last_failure() {
+		return (string) get_transient( $this->retry_key() );
+	}
+
+	/**
+	 * Never created, and the last try failed: skip queries on it. Costs nothing on a healthy site,
+	 * where the version is stored.
+	 *
+	 * @return bool
+	 */
+	public function unavailable() {
+		return '' === $this->installed_version() && '' !== $this->last_failure();
+	}
+
+	/**
+	 * Column names in the CREATE TABLE statement (one column or key per line, like dbDelta).
+	 *
+	 * @return string[]
+	 */
+	protected function declared_columns() {
+
+		if ( ! preg_match( '/\((.*)\)/s', $this->schema(), $body ) ) {
+			return array();
+		}
+
+		$columns = array();
+
+		foreach ( explode( "\n", $body[1] ) as $line ) {
+			$word = strtolower( trim( (string) strtok( trim( $line ), " \t(" ), '`,' ) );
+			if ( '' !== $word && ! in_array( $word, array( 'primary', 'key', 'unique', 'index', 'fulltext', 'spatial', 'constraint', 'foreign', 'check' ), true ) ) {
+				$columns[] = $word;
+			}
+		}
+
+		return $columns;
+	}
+
+	/**
+	 * Is the table in the database with every column of its CREATE TABLE statement.
+	 *
+	 * @return bool
+	 */
+	public function is_complete() {
+
+		$db     = $this->db();
+		$before = $db->suppress_errors( true );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Checks the table right after dbDelta(), and once a day in wp-admin.
+		$found = $db->get_col( $db->prepare( 'DESCRIBE %i', $this->table_name() ) );
+		$db->suppress_errors( $before );
+
+		return is_array( $found ) && $found && ! array_diff( $this->declared_columns(), array_map( 'strtolower', $found ) );
+	}
+
+	/**
+	 * Is it time to look whether an installed table is still there (wp-admin, cron and WP-CLI, once a day).
+	 *
+	 * @return bool
+	 */
+	protected function check_due() {
+
+		if ( ! is_admin() && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return false;
+		}
+
+		$key = 'xtfw_table_' . $this->name() . '_seen';
+
+		if ( get_transient( $key ) ) {
+			return false;
+		}
+
+		set_transient( $key, 1, DAY_IN_SECONDS );
+
+		return true;
+	}
+
+	/**
+	 * Does the table need dbDelta: its stored version differs, or it is marked installed but isn't there.
 	 *
 	 * @return bool
 	 */
 	public function needs_install() {
-		return $this->installed_version() !== (string) $this->version();
+
+		if ( $this->installed_version() !== (string) $this->version() ) {
+			return true;
+		}
+
+		if ( $this->check_due() && ! $this->is_complete() ) {
+			delete_option( $this->version_option() );
+			return true;
+		}
+
+		return false;
 	}
 
 	/**
-	 * Create or upgrade the table when the stored version differs.
+	 * Create or upgrade the table when it needs it. The version is stored only when the table is
+	 * complete afterwards; otherwise the next try comes after RETRY seconds.
 	 *
-	 * @return bool True when dbDelta ran.
+	 * @return bool True when the table was created or upgraded.
 	 */
 	public function install() {
 
@@ -134,12 +243,28 @@ abstract class Table {
 			return false;
 		}
 
+		if ( '' !== $this->last_failure() ) {
+			return false;
+		}
+
 		if ( ! function_exists( 'dbDelta' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		}
 
-		dbDelta( $this->schema() );
+		$db = $this->db();
 
+		// A refusal is reported by the plugin's status check and Site Health, not printed on the page.
+		$before = $db->suppress_errors( true );
+		dbDelta( $this->schema() );
+		$error = (string) $db->last_error;
+		$db->suppress_errors( $before );
+
+		if ( ! $this->is_complete() ) {
+			set_transient( $this->retry_key(), '' !== $error ? $error : 'unknown', self::RETRY );
+			return false;
+		}
+
+		delete_transient( $this->retry_key() );
 		update_option( $this->version_option(), (string) $this->version(), true );
 
 		$this->remember();
@@ -306,5 +431,7 @@ abstract class Table {
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table name from code.
 		$this->db()->query( 'DROP TABLE IF EXISTS `' . $this->table_name() . '`' );
 		delete_option( $this->version_option() );
+		delete_transient( $this->retry_key() );
+		delete_transient( 'xtfw_table_' . $this->name() . '_seen' );
 	}
 }

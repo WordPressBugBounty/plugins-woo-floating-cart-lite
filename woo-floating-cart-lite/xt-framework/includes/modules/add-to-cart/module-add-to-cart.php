@@ -120,7 +120,7 @@ if ( ! class_exists( 'XTFW_Module_Add_To_Cart' ) ) {
             $ajaxSinglePageAddToCart = $customizer->get_option_bool('single_ajax_add_to_cart', true);
             $singleRefreshFragments = $customizer->get_option_bool('single_refresh_fragments', true);
             $singleScrollToNotice = $customizer->get_option_bool('single_added_scroll_to_notice', true);
-            $singleScrollToNoticeTimeout = (!empty($xt_woofc) && $xt_woofc->customizer()->get_option_bool('flytocart_animation') ? $xt_woofc->customizer()->get_option('flytocart_animation_duration') : false);
+            $singleScrollToNoticeTimeout = (!empty($xt_woofc) && $xt_woofc->customizer() && $xt_woofc->customizer()->get_option_bool('flytocart_animation') ? $xt_woofc->customizer()->get_option('flytocart_animation_duration') : false);
             $redirectionEnabled = $customizer->get_option_bool('redirection_enabled', false);
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own add-to-cart hook, called the same way WooCommerce does.
             $redirectionTo = apply_filters('woocommerce_add_to_cart_redirect', wc_get_cart_url(), null);

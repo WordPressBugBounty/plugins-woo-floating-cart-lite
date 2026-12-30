@@ -22,6 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * A resource has a name both sides can work out: `user:<id>` for a person with an account,
  * `post:<id>` for anything that is a post (a room, a teacher's page).
+ *
+ * Two plugins that ask at the same moment would both hear "free". So whoever gives a time away calls
+ * `lock()` first in its transaction, then asks, then saves: the other one waits until that is done.
  */
 class Busy {
 
@@ -81,6 +84,51 @@ class Busy {
 		);
 
 		return $out;
+	}
+
+	/**
+	 * Keep people, rooms or things for this transaction: another plugin that locks the same one waits until
+	 * this transaction ends. Call it inside a transaction, before the first read of it, then ask times().
+	 *
+	 * The locks are rows of the options table (at most 64 small ones, made when first needed), so they
+	 * end with the transaction by themselves, also when it is somebody else's or the server stops.
+	 *
+	 * @param string[] $resources Names as in times().
+	 * @param object   $db        Database (default `$wpdb`).
+	 * @return bool False when the lock was not obtained: do not go on then. Ask Holds\Transaction::must_retry() whether to try again.
+	 */
+	public static function lock( array $resources, $db = null ) {
+
+		$db    = $db ? $db : $GLOBALS['wpdb'];
+		$table = isset( $db->options ) ? $db->options : $db->prefix . 'options';
+		$rows  = array();
+
+		foreach ( $resources as $resource ) {
+			if ( '' !== (string) $resource ) {
+				$rows[] = sprintf( 'xtfw_busy_lock_%02d', crc32( (string) $resource ) % 64 );
+			}
+		}
+
+		// Always in the same order, so two that want the same ones do not wait for each other.
+		$rows = array_unique( $rows );
+		sort( $rows );
+
+		// phpcs:disable WordPress.DB -- A locking read of one known row; the cache must not answer.
+		foreach ( $rows as $row ) {
+
+			$found = $db->get_col( $db->prepare( "SELECT option_id FROM {$table} WHERE option_name = %s FOR UPDATE", $row ) );
+
+			if ( '' !== (string) $db->last_error ) {
+				return false;
+			}
+
+			if ( ! $found && false === $db->query( $db->prepare( "INSERT INTO {$table} (option_name, option_value, autoload) VALUES (%s, '', 'no') ON DUPLICATE KEY UPDATE option_value = option_value", $row ) ) ) {
+				return false;
+			}
+		}
+		// phpcs:enable WordPress.DB
+
+		return true;
 	}
 
 	/**

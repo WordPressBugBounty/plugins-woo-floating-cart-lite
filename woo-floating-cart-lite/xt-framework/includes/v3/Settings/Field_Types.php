@@ -963,6 +963,11 @@ class Field_Types {
 	 */
 	public function sanitize_number( $value, array $field = array() ) {
 
+		// "Not set", for a number that may be left empty (Schema).
+		if ( ! empty( $field['allow_empty'] ) && ( null === $value || '' === $value ) ) {
+			return '';
+		}
+
 		$number = is_numeric( $value ) ? $value + 0 : 0;
 
 		if ( is_float( $number ) && ! is_finite( $number ) ) {

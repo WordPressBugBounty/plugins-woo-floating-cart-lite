@@ -71,7 +71,13 @@ if ( ! class_exists( 'XTFW_Dependencies_Check' ) ) {
 			}
 
 			if ( ! empty( $failed ) ) {
-				$this->render_dependencies_notices();
+
+				// The plugin starts on plugins_loaded; its translations may only be asked for from init on.
+				if ( did_action( 'init' ) ) {
+					$this->render_dependencies_notices();
+				} else {
+					add_action( 'init', array( $this, 'render_dependencies_notices' ), 1 );
+				}
 
 				return false;
 			}
@@ -86,42 +92,35 @@ if ( ! class_exists( 'XTFW_Dependencies_Check' ) ) {
 		 */
 		public function render_dependencies_notices() {
 
-			foreach ( $this->dependencies as $item ) {
+			if ( ! is_admin() || wp_doing_ajax() ) {
+				return;
+			}
 
-				if ( ! empty( $item->failed ) ) {
+			// The plugin's own page says it itself, with the button.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only which screen this is.
+			$page = isset( $_GET['page'] ) && is_scalar( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+			if ( \XTFW\Admin\Isolation::is_xt_page( $page, array( (string) $this->core->plugin_slug() ) ) ) {
+				return;
+			}
 
-					$class = '';
+			foreach ( \XTFW\Admin\Requirement::missing( $this->core ) as $item ) {
 
-				    if(!empty($item->url)) {
+				$message = sprintf(
+					/* translators: 1: opening strong tag, 2: this plugin's name, 3: closing strong tag, 4: required plugin. */
+					esc_html__( '%1$s%2$s%3$s plugin requires %4$s to be installed and active.', 'xt-framework' ),
+					'<strong>',
+					esc_html( $this->core->plugin_name() ),
+					'</strong>',
+					'<strong>' . esc_html( $item['name'] ) . '</strong>'
+				);
 
-				        $target = "_blank";
-                        $url = $item->url;
-
-                    }else{
-
-					    $target = "_self";
-
-				    	if(!empty($item->slug)) {
-						    $url = 'plugin-install.php?tab=plugin-information&plugin=' . esc_attr($item->slug) . '&TB_iframe=true&width=640&height=500';
-					        $class = 'thickbox open-plugin-details-modal';
-				    	}else{
-				    		$url = 'plugin-install.php?s=' . $item->name . '&tab=search&type=term';
-					    }
-
-					    $url = is_multisite() ? network_admin_url($url) : admin_url($url);
-
-                    }
-
-					$this->core->plugin_notices()->add_warning_message( sprintf(
-						/* translators: 1: opening strong tag, 2: this plugin's name, 3: closing strong tag, 4: required plugin link. */
-						esc_html__( '%1$s%2$s%3$s plugin requires %4$s to be installed and active.', 'xt-framework' ),
-						'<strong>',
-						$this->core->plugin_name(),
-						'</strong>',
-						'<a class="'.esc_attr($class).'" target="'.esc_attr($target).'" href="' . esc_url($url) . '"><strong>' . $item->name . '</strong></a>'
-					), array(), false ); // Checked on every request: no redirect parameter.
-
+				if ( $item['can'] && current_user_can( is_network_admin() ? 'manage_network_plugins' : 'manage_options' ) ) {
+					// The plugin's page installs or activates it in place and opens the plugin after.
+					$message .= ' <a href="' . esc_url( \XTFW\Admin\Requirement::url( $this->core ) ) . '">' . esc_html( $item['label'] ) . '</a>';
 				}
+
+				// Checked on every request: no redirect parameter.
+				$this->core->plugin_notices()->add_warning_message( $message, array(), false );
 			}
 		}
 

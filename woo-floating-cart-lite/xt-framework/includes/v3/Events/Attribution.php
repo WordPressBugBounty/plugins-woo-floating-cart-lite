@@ -198,7 +198,7 @@ class Attribution {
 			}
 		}
 
-		if ( ! $wanted ) {
+		if ( ! $wanted || Events_Table::storage_unavailable( $this->db() ) ) {
 			return array();
 		}
 

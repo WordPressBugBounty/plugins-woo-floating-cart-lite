@@ -5,7 +5,7 @@ Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 2.9.9
+Stable tag: 2.9.11
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,15 @@ This plugin works without any account or outside service. It contacts these serv
 * XplodedThemes news. The XT dashboard shows news that ships with the plugin. Only on sites whose administrator opted in to usage sharing (above), it also reads the latest list once a day from https://xplodedthemes.com/wp-json/xt/v1/announcements. That request sends no site or user data. [Privacy policy](https://xplodedthemes.com/privacy-policy/).
 
 == Changelog ==
+
+= 2.9.11 - 2026-12-30 =
+* Fix: a guest's first change in the cart was refused once and sent again
+* Fix: switching on the free version while Pro is on switches Pro off again; before, both stayed on, and the free one could run in place of Pro
+
+= 2.9.10 - 2026-12-30 =
+* Fix: activating Floating Cart on a site without WooCommerce opened "The requested page does not exist". You now see that WooCommerce is needed, with a button that installs or activates it, and Floating Cart opens right after
+* Fix: PHP 8.1 and newer no longer log "Automatic conversion of false to array" on a new site
+* Update: XT Framework 3.0.0.67
 
 = 2.9.9 - 2026-12-24 =
 * Fix (Pro): suggested products can now be hidden on phones. The switch under "Enable Suggested Products" did nothing when it was off. It is now called "Show on Phones": turn it off and phones (screens up to 480 pixels wide) no longer show the suggestions, while tablets and computers do. It also works behind a page cache, and phones then skip the slider's files

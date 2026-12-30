@@ -198,6 +198,10 @@ class Recorder {
 			return 'consent';
 		}
 
+		if ( $this->table->unavailable() ) {
+			return 'db';
+		}
+
 		$row = $this->row( $plugin, $event, $data, $def );
 
 		$db = $this->db();

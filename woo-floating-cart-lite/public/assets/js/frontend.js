@@ -1035,7 +1035,16 @@
 				});
 			};
 
-			send();
+			// A guest without a cart gets no key with the page: the first product starts their session, and an earlier key would be refused.
+			if(option('nonce')) {
+				send();
+				return;
+			}
+
+			cart.refreshNonce().done(send).fail((xhr) => {
+				cart.setNotice(lang('request_failed'), 'error');
+				fail(xhr);
+			});
 		},
 
 		request(type, args, callback) {

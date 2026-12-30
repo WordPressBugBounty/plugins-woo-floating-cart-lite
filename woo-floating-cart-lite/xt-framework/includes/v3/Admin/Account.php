@@ -126,7 +126,7 @@ class Account {
 
 		try {
 			$ref = new \ReflectionMethod( $target, $method );
-			if ( ! $ref->isPublic() ) {
+			if ( PHP_VERSION_ID < 80100 && ! $ref->isPublic() ) { // Not needed since PHP 8.1, deprecated in 8.5.
 				$ref->setAccessible( true );
 			}
 			return $ref->invokeArgs( $target, $args );
@@ -1083,7 +1083,9 @@ class Account {
 		$store = self::call( $fs, 'get_storage' );
 		if ( ! is_object( $store ) ) {
 			$prop = new \ReflectionProperty( $fs, '_storage' );
-			$prop->setAccessible( true );
+			if ( PHP_VERSION_ID < 80100 ) {
+				$prop->setAccessible( true );
+			}
 			$store = $prop->getValue( $fs );
 		}
 		if ( is_object( $store ) ) {

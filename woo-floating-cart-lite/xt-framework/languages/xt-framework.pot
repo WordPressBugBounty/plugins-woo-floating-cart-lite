@@ -7,117 +7,135 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-13T02:37:11+00:00\n"
+"POT-Creation-Date: 2026-12-30T18:50:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: xt-framework\n"
 
-#: includes/admin-tabs/class-admin-tabs.php:336
+#: includes/admin-tabs/class-admin-tabs.php:344
 msgid "Refresh"
 msgstr ""
 
-#: includes/admin-tabs/class-framework-tabs.php:74
-#: includes/admin-tabs/class-framework-tabs.php:80
-#: includes/admin-tabs/class-plugin-tabs.php:284
-#: includes/admin-tabs/class-plugin-tabs.php:290
-msgid "Change Log"
-msgstr ""
-
-#: includes/admin-tabs/class-framework-tabs.php:89
+#: includes/admin-tabs/class-framework-tabs.php:75
 msgid "Get Support"
 msgstr ""
 
-#: includes/admin-tabs/class-framework-tabs.php:101
-#: includes/admin-tabs/class-plugin-tabs.php:301
+#: includes/admin-tabs/class-framework-tabs.php:86
+#: includes/admin-tabs/class-plugin-tabs.php:360
 msgid "XplodedThemes.com"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:201
+#: includes/admin-tabs/class-plugin-tabs.php:112
+#: build/admin/compare.js:1
+msgid "Back to settings"
+msgstr ""
+
+#: includes/admin-tabs/class-plugin-tabs.php:260
 msgid "Upgrade&nbsp;&nbsp;➤"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:216
+#: includes/admin-tabs/class-plugin-tabs.php:275
 msgid "Network Account"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:216
-#: build/admin/dashboard.js:14
+#: includes/admin-tabs/class-plugin-tabs.php:275
+#: build/admin/account.js:6
+#: build/admin/account.js:10
+#: build/admin/index.js:4
+#: build/admin/index.js:32
 msgid "Account"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:228
+#: includes/admin-tabs/class-plugin-tabs.php:287
 msgid "Opt In"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:241
+#: includes/admin-tabs/class-plugin-tabs.php:300
 msgid "Make $$$"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:245
+#: includes/admin-tabs/class-plugin-tabs.php:304
 msgid "Affiliate Program"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:256
-#: includes/admin-tabs/class-plugin-tabs.php:270
-#: includes/class-framework.php:957
+#: includes/admin-tabs/class-plugin-tabs.php:315
+#: includes/admin-tabs/class-plugin-tabs.php:329
+#: includes/class-framework.php:1046
+#: build/admin/hub.js:18
+#: build/admin/index.js:4
 msgid "Support"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:569
+#: includes/admin-tabs/class-plugin-tabs.php:343
+#: includes/admin-tabs/class-plugin-tabs.php:349
+msgid "Change Log"
+msgstr ""
+
+#: includes/admin-tabs/class-plugin-tabs.php:628
 msgid "Active License"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:571
+#: includes/admin-tabs/class-plugin-tabs.php:630
 msgid "Inactive License"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:574
-#: includes/class-admin-messages.php:108
+#: includes/admin-tabs/class-plugin-tabs.php:633
 msgid "Premium Version"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:578
+#: includes/admin-tabs/class-plugin-tabs.php:637
 msgid "Free Version"
 msgstr ""
 
-#: includes/admin-tabs/class-plugin-tabs.php:582
-#: includes/admin-tabs/class-plugin-tabs.php:587
+#: includes/admin-tabs/class-plugin-tabs.php:641
+#: includes/admin-tabs/class-plugin-tabs.php:646
+#: includes/v3/Admin/App.php:238
+#: build/admin/account.js:6
+#: build/admin/account.js:11
+#: build/admin/compare.js:1
 #: build/admin/dashboard.js:4
+#: build/admin/dashboard.js:10
+#: build/admin/dashboard.js:15
+#: build/admin/hub.js:1
 #: build/admin/index.js:4
-#: build/admin/index.js:31
+#: build/admin/index.js:21
 msgid "Free"
 msgstr ""
 
-#. translators: 1: upgrade URL, 2: license activation link, 3: feature name.
-#: includes/class-admin-messages.php:43
-#: includes/class-admin-messages.php:75
-msgid "You can <a href=\"%1$s\">Upgrade</a> or %2$s your license to unlock access to %3$s."
+#: includes/class-admin-messages.php:84
+#: includes/v3/Admin/App.php:238
+#: includes/v3/Admin/Pro_Soon.php:277
+#: build/admin/compare.js:1
+#: build/admin/dashboard.js:10
+#: build/admin/dashboard.js:15
+#: build/admin/hub.js:1
+#: build/admin/index.js:4
+#: build/admin/index.js:14
+#: build/admin/index.js:15
+#: build/admin/index.js:20
+#: build/admin/index.js:21
+#: build/admin/index.js:22
+#: build/admin/index.js:24
+#: build/admin/index.js:31
+#: build/admin/index.js:73
+#: build/admin/index.js:79
+#: build/admin/insights.js:7
+msgid "Pro"
 msgstr ""
 
-#: includes/class-admin-messages.php:45
-#: includes/class-admin-messages.php:77
-msgid "Activate"
+#. translators: 1: what the Pro version adds, 2: plugin name.
+#: includes/class-admin-messages.php:87
+msgid "The Pro version of %2$s adds %1$s."
 msgstr ""
 
-#. translators: 1: upgrade URL, 2: feature name.
-#: includes/class-admin-messages.php:51
-#: includes/class-admin-messages.php:86
-msgid "You can <a href=\"%1$s\">Upgrade</a> your license to unlock access to %2$s."
+#: includes/class-admin-messages.php:92
+#: includes/v3/Dashboard/Dashboard.php:388
+msgid "Activate licence"
 msgstr ""
 
-#. translators: 1: premium version label, 2: feature name.
-#: includes/class-admin-messages.php:107
-msgid "The %1$s will unlock access to %2$s."
-msgstr ""
-
-#: includes/class-admin-messages.php:115
-msgid "Upgrade License"
-msgstr ""
-
-#: includes/class-admin-messages.php:119
-#: includes/class-framework.php:2497
-#: includes/license/includes/class-license.php:113
-msgid "Activate License"
+#: includes/class-admin-messages.php:95
+#: build/admin/index.js:4
+msgid "Upgrade"
 msgstr ""
 
 #. translators: 1: conflicting plugin name, 2: this plugin's name.
@@ -125,415 +143,197 @@ msgstr ""
 msgid "%1$s conflicts with %2$s. Please deactivate %1$s to avoid issues."
 msgstr ""
 
-#. translators: 1: opening strong tag, 2: this plugin's name, 3: closing strong tag, 4: required plugin link.
-#: includes/class-dependencies-check.php:115
+#. translators: 1: opening strong tag, 2: this plugin's name, 3: closing strong tag, 4: required plugin.
+#: includes/class-dependencies-check.php:110
 msgid "%1$s%2$s%3$s plugin requires %4$s to be installed and active."
 msgstr ""
 
 #. translators: 1: plugin names, 2: running framework version.
-#: includes/class-framework.php:515
+#: includes/class-framework.php:517
 msgid "Update your other XT plugins: %1$s needs a newer XT Framework than the one they load (%2$s), so it is paused until they are updated."
 msgstr ""
 
-#: includes/class-framework.php:2803
-#: includes/class-framework.php:2814
+#: includes/class-framework.php:2670
+#: includes/license/includes/class-license.php:113
+msgid "Activate License"
+msgstr ""
+
+#: includes/class-framework.php:2989
+#: includes/class-framework.php:3000
 msgid "Cheatin&#8217; huh?"
 msgstr ""
 
-#: includes/class-recommended-plugins.php:177
+#: includes/class-recommended-plugins.php:101
 msgid "Browse Plugins"
 msgstr ""
 
-#: includes/class-recommended-plugins.php:194
+#: includes/class-recommended-plugins.php:114
 msgid "XT Plugins"
 msgstr ""
 
-#: includes/class-review-notice.php:150
+#: includes/class-review-notice.php:154
 msgid "You are not allowed to dismiss this notice."
 msgstr ""
 
-#: includes/class-review-notice.php:158
+#: includes/class-review-notice.php:162
 msgid "Invalid review action."
 msgstr ""
 
 #. translators: 1: user's first name, 2: plugin name, 3: time since installation.
-#: includes/class-review-notice.php:216
-msgid "Hey %1$s, I noticed you've been using %2$s for the past %3$s – that’s awesome!"
+#: includes/class-review-notice.php:243
+msgid "Hey %1$s, you have been using %2$s for %3$s. Would you leave it a quick review on WordPress.org? It helps other store owners find it."
 msgstr ""
 
-#. translators: 1: opening strong tag, 2: closing strong tag.
-#: includes/class-review-notice.php:219
-msgid "Could you please do me a %1$sBIG favor%2$s and %1$sleave a review%2$s on WordPress.org? Just to %1$s help us%2$s spread the word and boost our motivation. Many thanks!"
+#: includes/class-review-notice.php:255
+msgid "Leave a review"
 msgstr ""
 
-#: includes/class-review-notice.php:224
-msgid "Ok, you deserve it"
+#: includes/class-review-notice.php:262
+#: includes/class-review-notice.php:282
+msgid "Maybe later"
 msgstr ""
 
-#: includes/class-review-notice.php:225
-msgid "Nope, maybe later"
-msgstr ""
-
-#: includes/class-review-notice.php:226
+#: includes/class-review-notice.php:267
 msgid "I already did"
 msgstr ""
 
-#: includes/class-review-notice.php:227
-msgid "Help me first"
+#: includes/class-review-notice.php:273
+msgid "I need help first"
 msgstr ""
 
-#: includes/class-system-status.php:74
+#: includes/class-review-notice.php:279
+msgid "Georges, XplodedThemes"
+msgstr ""
+
+#: includes/class-system-status.php:94
 msgid "WordPress Version"
 msgstr ""
 
-#: includes/class-system-status.php:75
+#: includes/class-system-status.php:95
 msgid "WooCommerce Version"
 msgstr ""
 
-#: includes/class-system-status.php:76
+#: includes/class-system-status.php:96
 msgid "Available Memory"
 msgstr ""
 
-#: includes/class-system-status.php:77
+#: includes/class-system-status.php:97
 msgid "PHP Version"
 msgstr ""
 
-#: includes/class-system-status.php:78
+#: includes/class-system-status.php:98
 msgid "TLS Version"
 msgstr ""
 
-#: includes/class-system-status.php:79
+#: includes/class-system-status.php:99
 msgid "WordPress Cron"
 msgstr ""
 
-#: includes/class-system-status.php:80
+#: includes/class-system-status.php:100
 msgid "SimpleXML"
 msgstr ""
 
-#: includes/class-system-status.php:81
+#: includes/class-system-status.php:101
 msgid "MultiByte String"
 msgstr ""
 
-#: includes/class-system-status.php:82
+#: includes/class-system-status.php:102
 msgid "GD Library"
 msgstr ""
 
-#: includes/class-system-status.php:83
+#: includes/class-system-status.php:103
 msgid "Iconv Module"
 msgstr ""
 
-#: includes/class-system-status.php:84
+#: includes/class-system-status.php:104
 msgid "OPCache Save Comments"
 msgstr ""
 
-#: includes/class-system-status.php:85
+#: includes/class-system-status.php:105
 msgid "URL FOpen"
 msgstr ""
 
-#: includes/class-system-status.php:143
+#: includes/class-system-status.php:145
 msgid "The system check has detected some compatibility issues on your installation."
 msgstr ""
 
-#: includes/class-system-status.php:152
+#: includes/class-system-status.php:154
 msgid "The system check has detected some outdated plugin templates"
 msgstr ""
 
-#: includes/class-system-status.php:169
+#: includes/class-system-status.php:172
 msgid "System Status"
 msgstr ""
 
-#: includes/class-system-status.php:484
-msgid "General Info"
-msgstr ""
-
-#: includes/class-system-status.php:488
-msgid "Site URL"
-msgstr ""
-
-#: includes/class-system-status.php:497
-msgid "Server IP Address"
-msgstr ""
-
-#: includes/class-system-status.php:505
-msgid "XT Framework Active PATH"
-msgstr ""
-
-#: includes/class-system-status.php:514
-msgid "XT Framework Active Version"
-msgstr ""
-
-#: includes/class-system-status.php:522
-msgid "Freemius SDK Active Version"
-msgstr ""
-
-#: includes/class-system-status.php:535
-msgid "Active XT Plugins"
-msgstr ""
-
-#: includes/class-system-status.php:535
-msgid "Network Activated"
-msgstr ""
-
-#: includes/class-system-status.php:594
-msgid "No Active XT Plugins Found"
-msgstr ""
-
-#: includes/class-system-status.php:594
-msgid "at the Network Level"
-msgstr ""
-
-#: includes/class-system-status.php:599
-msgid "Active XT Shared Modules"
-msgstr ""
-
-#: includes/class-system-status.php:605
-msgid "Module Name"
-msgstr ""
-
-#: includes/class-system-status.php:608
-msgid "Loaded From"
-msgstr ""
-
-#: includes/class-system-status.php:611
-msgid "Shared By"
-msgstr ""
-
-#: includes/class-system-status.php:637
-#: includes/v3/Health/Site_Health.php:376
-#: includes/v3/Health/Site_Health.php:381
-#: build/admin/index.js:4
-msgid "None"
-msgstr ""
-
-#: includes/class-system-status.php:648
-msgid "No shared modules found"
-msgstr ""
-
-#: includes/class-system-status.php:653
-msgid "Active Theme"
-msgstr ""
-
-#: includes/class-system-status.php:657
-msgid "Name"
-msgstr ""
-
-#: includes/class-system-status.php:658
-msgid "The name of the current active theme."
-msgstr ""
-
-#: includes/class-system-status.php:662
-msgid "Version"
-msgstr ""
-
-#: includes/class-system-status.php:663
-msgid "The installed version of the current active theme."
-msgstr ""
-
-#. translators: 1: current version. 2: latest version
-#: includes/class-system-status.php:668
-msgid "%1$s (update to version %2$s is available)"
-msgstr ""
-
-#: includes/class-system-status.php:676
-msgid "Author URL"
-msgstr ""
-
-#: includes/class-system-status.php:677
-msgid "The theme developers URL."
-msgstr ""
-
-#: includes/class-system-status.php:681
-msgid "Child theme"
-msgstr ""
-
-#: includes/class-system-status.php:682
-msgid "Displays whether or not the current theme is a child theme."
-msgstr ""
-
-#. Translators: %s docs link.
-#: includes/class-system-status.php:689
-msgid "If you are modifying WooCommerce on a parent theme that you did not build personally we recommend using a child theme. See: <a href=\"%s\" target=\"_blank\">How to create a child theme</a>"
-msgstr ""
-
-#: includes/class-system-status.php:696
-msgid "Parent theme name"
-msgstr ""
-
-#: includes/class-system-status.php:697
-msgid "The name of the parent theme."
-msgstr ""
-
-#: includes/class-system-status.php:701
-msgid "Parent theme version"
-msgstr ""
-
-#: includes/class-system-status.php:702
-msgid "The installed version of the parent theme."
-msgstr ""
-
-#. translators: %s: parent theme latest version
-#: includes/class-system-status.php:708
-msgid "%s is available"
-msgstr ""
-
-#: includes/class-system-status.php:714
-msgid "Parent theme author URL"
-msgstr ""
-
-#: includes/class-system-status.php:715
-msgid "The parent theme developers URL."
-msgstr ""
-
-#: includes/class-system-status.php:720
-msgid "WooCommerce support"
-msgstr ""
-
-#: includes/class-system-status.php:721
-msgid "Displays whether or not the current active theme declares WooCommerce support."
-msgstr ""
-
-#: includes/class-system-status.php:725
-msgid "Not declared"
-msgstr ""
-
-#: includes/class-system-status.php:736
-msgid "Template Overrides"
-msgstr ""
-
-#: includes/class-system-status.php:739
-msgid "Click here to learn how to override plugin templates within your theme"
-msgstr ""
-
-#: includes/class-system-status.php:748
-msgid "Learn how to update outdated templates"
-msgstr ""
-
-#. translators: %s: number of outdated templates.
-#: includes/class-system-status.php:763
-msgid "%s outdated template"
-msgid_plural "%s outdated templates"
-msgstr[0] ""
-msgstr[1] ""
-
-#. Translators: %1$s: Template name, %2$s: Template version, %3$s: Core version.
-#: includes/class-system-status.php:780
-msgid "%1$s version %2$s is out of date. The core version is %3$s"
-msgstr ""
-
-#: includes/class-system-status.php:802
-msgid "No template overrides found"
-msgstr ""
-
-#: includes/class-system-status.php:808
-msgid "System Info"
-msgstr ""
-
-#: includes/class-system-status.php:810
-msgid "Refresh System Info"
-msgstr ""
-
-#: includes/class-system-status.php:840
-#: includes/license/includes/class-license.php:547
-#: build/admin/index.js:60
-msgid "Enabled"
-msgstr ""
-
-#: includes/class-system-status.php:840
-msgid "Disabled"
-msgstr ""
-
-#: includes/class-system-status.php:846
-msgid "N/A"
-msgstr ""
-
-#. translators: 1: plugin name, 2: required PHP extension or setting.
-#: includes/class-system-status.php:862
-msgid "%1$s needs %2$s enabled"
-msgstr ""
-
-#. translators: 1: plugin name, 2: memory size.
-#: includes/class-system-status.php:865
-msgid "%1$s needs at least %2$s of available memory"
-msgstr ""
-
-#. translators: %s: memory size.
-#: includes/class-system-status.php:869
-#: includes/class-system-status.php:918
-msgid "For optimal functioning of our plugins, we suggest setting at least %s of available memory"
-msgstr ""
-
-#. translators: 1: plugin name, 2: version number.
-#: includes/class-system-status.php:873
-msgid "%1$s needs at least %2$s version"
-msgstr ""
-
-#: includes/class-system-status.php:883
-msgid "Update it to the latest version in order to benefit of all new features and security updates."
-msgstr ""
-
-#: includes/class-system-status.php:888
-msgid "Contact your hosting company in order to update it."
-msgstr ""
-
-#. translators: 1: PHP code, 2: file name.
-#: includes/class-system-status.php:893
-msgid "Remove %1$s from %2$s file"
-msgstr ""
-
-#: includes/class-system-status.php:901
-msgid "Contact your hosting company in order to enable it."
-msgstr ""
-
-#. translators: 1: opening link tag, 2: closing link tag.
-#: includes/class-system-status.php:905
-#: includes/class-system-status.php:921
-msgid "Read more %1$s here%2$s or contact your hosting company in order to increase it."
-msgstr ""
-
-#. translators: 1: opening strong tag, 2: closing strong tag.
-#: includes/class-system-status.php:928
-msgid "We cannot determine which %1$sTLS%2$s version is installed."
-msgstr ""
-
-#: includes/class-system-status.php:941
-msgid "Show Full PHP Info"
-msgstr ""
-
-#: includes/class-system-status.php:945
-msgid "Back to System Status"
-msgstr ""
-
-#: includes/class-system-status.php:963
-msgid "Back to top"
-msgstr ""
-
-#: includes/class-system-status.php:994
-#: includes/v3/Admin/Status.php:119
+#: includes/class-system-status.php:425
+#: includes/v3/Admin/Status.php:122
+#: build/admin/hub.js:17
 msgid "WooCommerce"
 msgstr ""
 
 #. translators: 1: opening link tag, 2: closing link tag.
-#: includes/class-system-status.php:1091
+#: includes/class-system-status.php:522
 msgid "{title:}: The system check has detected some compatibility issues on your installation. %1$sClick here%2$s to know more"
 msgstr ""
 
 #. translators: 1: opening link tag, 2: number of templates, 3: closing link tag.
-#: includes/class-system-status.php:1099
+#: includes/class-system-status.php:530
 msgid "{title:}: The system check has detected %1$s%2$s outdated plugin template%3$s "
 msgid_plural "{title:}: The system check has detected %1$s%2$s outdated plugin templates%3$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-system-status.php:1161
-msgid "You are not allowed to view system information."
+#: includes/class-system-status.php:708
+#: includes/license/includes/class-license.php:547
+#: build/admin/index.js:64
+msgid "Enabled"
 msgstr ""
 
-#: includes/class-system-status.php:1162
-#: includes/settings/class-settings.php:1492
-msgid "Forbidden"
+#: includes/class-system-status.php:708
+msgid "Disabled"
 msgstr ""
 
-#: includes/class-woocommerce.php:68
+#. translators: %s: memory size.
+#: includes/class-system-status.php:714
+msgid "For best results, set at least %s of memory. Ask your host to raise it."
+msgstr ""
+
+#: includes/class-system-status.php:717
+msgid "N/A"
+msgstr ""
+
+#: includes/class-system-status.php:720
+msgid "The TLS version could not be read. Updates and licence checks need TLS 1.2 or later."
+msgstr ""
+
+#. translators: 1: plugin name, 2: requirement.
+#: includes/class-system-status.php:727
+msgid "%1$s needs %2$s enabled."
+msgstr ""
+
+#. translators: 1: plugin name, 2: memory size.
+#: includes/class-system-status.php:730
+msgid "%1$s needs at least %2$s of memory."
+msgstr ""
+
+#. translators: 1: plugin name, 2: version.
+#: includes/class-system-status.php:733
+msgid "%1$s needs at least version %2$s."
+msgstr ""
+
+#: includes/class-system-status.php:737
+msgid "Remove define( \"DISABLE_WP_CRON\", true ); from wp-config.php."
+msgstr ""
+
+#: includes/class-system-status.php:739
+msgid "Update it for the latest features and security fixes."
+msgstr ""
+
+#: includes/class-system-status.php:741
+msgid "Ask your hosting company to fix it."
+msgstr ""
+
+#: includes/class-woocommerce.php:195
 msgid "WooCommerce is not installed"
 msgstr ""
 
@@ -550,16 +350,24 @@ msgstr ""
 msgid "Open in Customizer"
 msgstr ""
 
-#: includes/customizer/class-customizer.php:964
+#: includes/customizer/class-customizer.php:972
 msgid "Enter desktop preview mode"
 msgstr ""
 
-#: includes/customizer/class-customizer.php:967
+#: includes/customizer/class-customizer.php:975
 msgid "Enter tablet preview mode"
 msgstr ""
 
-#: includes/customizer/class-customizer.php:970
+#: includes/customizer/class-customizer.php:978
 msgid "Enter mobile preview mode"
+msgstr ""
+
+#: includes/customizer/controls/xt_premium/class-xirki-control-xt-premium.php:95
+msgid "Premium Features"
+msgstr ""
+
+#: includes/customizer/controls/xt_premium/class-xirki-control-xt-premium.php:99
+msgid "Available in the Pro version."
 msgstr ""
 
 #: includes/functions-formatting.php:19
@@ -580,6 +388,28 @@ msgstr ""
 #: includes/functions-formatting.php:22
 #: includes/settings/fields/relative_date_selector.php:17
 msgid "Year(s)"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/functions-loader-copies.php:78
+#: includes/v3/Dashboard/Dashboard.php:357
+msgid "%s needs a newer XT Framework: update your other XT plugins."
+msgstr ""
+
+#: includes/functions-v3.php:136
+msgid "Choose options"
+msgstr ""
+
+#: includes/license/class-pro-locks.php:33
+msgid "This report needs the Pro version."
+msgstr ""
+
+#: includes/license/class-pro-locks.php:36
+msgid "This email needs the Pro version."
+msgstr ""
+
+#: includes/license/class-pro-locks.php:39
+msgid "This needs the Pro version."
 msgstr ""
 
 #: includes/license/includes/class-access-manager.php:42
@@ -634,8 +464,11 @@ msgid "This %1$s is activated somewhere else."
 msgstr ""
 
 #: includes/license/includes/class-license.php:468
-#: build/admin/index.js:25
+#: build/admin/account.js:5
+#: build/admin/fields.js:21
 #: build/admin/index.js:27
+#: build/admin/index.js:29
+#: build/admin/panel.js:1
 msgid "Cancel"
 msgstr ""
 
@@ -726,6 +559,7 @@ msgstr ""
 #: includes/modules/add-to-cart/customizer/fields.php:99
 #: includes/modules/add-to-cart/customizer/fields.php:120
 #: includes/modules/add-to-cart/customizer/fields.php:210
+#: build/admin/account.js:14
 msgid "Yes"
 msgstr ""
 
@@ -807,20 +641,91 @@ msgstr ""
 msgid "Select a redirect page."
 msgstr ""
 
-#: includes/modules/add-to-cart/module-add-to-cart.php:249
+#: includes/modules/add-to-cart/module-add-to-cart.php:259
 msgid "Shop / Archive Pages"
 msgstr ""
 
-#: includes/modules/add-to-cart/module-add-to-cart.php:255
+#: includes/modules/add-to-cart/module-add-to-cart.php:265
 msgid "Single Product Page"
 msgstr ""
 
-#: includes/modules/add-to-cart/module-add-to-cart.php:261
+#: includes/modules/add-to-cart/module-add-to-cart.php:271
 msgid "Loading Spinners"
 msgstr ""
 
-#: includes/modules/add-to-cart/module-add-to-cart.php:267
+#: includes/modules/add-to-cart/module-add-to-cart.php:277
 msgid "Redirection Settings"
+msgstr ""
+
+#: includes/notices/class-notices.php:669
+#: includes/v3/Admin/Pro_Soon.php:321
+#: includes/v3/Announcements/Announcements.php:696
+#: includes/v3/Notices/Stack.php:949
+#: build/admin/account.js:11
+#: build/admin/dashboard.js:13
+#: build/admin/dashboard.js:14
+#: build/admin/hub.js:10
+#: build/admin/hub.js:16
+#: build/admin/hub.js:18
+#: build/admin/index.js:2
+#: build/admin/index.js:4
+#: build/admin/index.js:5
+#: build/admin/index.js:13
+#: build/admin/index.js:68
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: includes/notices/class-notices.php:692
+msgid "Dismiss this notice."
+msgstr ""
+
+#: includes/notices/class-notices.php:815
+#: includes/notices/class-notices.php:1165
+msgid "You are not allowed to deactivate this plugin."
+msgstr ""
+
+#: includes/notices/class-notices.php:821
+msgid "The plugin could not be deactivated. Try again from the Plugins screen."
+msgstr ""
+
+#. translators: 1: plugin name, 2: names of the plugins that include it.
+#: includes/notices/class-notices.php:843
+msgid "%1$s is deactivated. Its features keep working through %2$s."
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/notices/class-notices.php:851
+msgid "%s is deactivated. Its features keep working through the plugins that include it."
+msgstr ""
+
+#. translators: %s: name of the plugin that already loads this one.
+#: includes/notices/class-notices.php:974
+msgid "{title}: This plugin can be disabled since it is already loaded by %s"
+msgstr ""
+
+#: includes/notices/class-notices.php:1015
+#: build/admin/account.js:11
+#: build/admin/hub.js:16
+msgid "Deactivate"
+msgstr ""
+
+#: includes/notices/class-notices.php:1024
+#: build/admin/hub.js:14
+msgid "Deactivating…"
+msgstr ""
+
+#: includes/notices/class-notices.php:1029
+msgid "Keep activated"
+msgstr ""
+
+#. translators: 1: plugin name, 2: names of the plugins that include it.
+#: includes/notices/class-notices.php:1038
+msgid "%1$s is already included in %2$s, so you can deactivate it. Its features keep working."
+msgstr ""
+
+#: includes/notices/class-notices.php:1327
+#: includes/v3/Holds.php:1303
+msgid "Something went wrong. Please try again."
 msgstr ""
 
 #: includes/settings/class-settings.php:750
@@ -859,17 +764,21 @@ msgstr ""
 msgid "Failed saving settings!"
 msgstr ""
 
-#: includes/settings/class-settings.php:1487
-#: includes/settings/class-settings.php:1491
+#: includes/settings/class-settings.php:1490
+#: includes/settings/class-settings.php:1494
 msgid "You are not allowed to manage these settings."
 msgstr ""
 
-#: includes/settings/class-settings.php:1501
-#: includes/settings/class-settings.php:1505
+#: includes/settings/class-settings.php:1495
+msgid "Forbidden"
+msgstr ""
+
+#: includes/settings/class-settings.php:1504
+#: includes/settings/class-settings.php:1508
 msgid "Invalid request method."
 msgstr ""
 
-#: includes/settings/class-settings.php:1506
+#: includes/settings/class-settings.php:1509
 msgid "Method Not Allowed"
 msgstr ""
 
@@ -910,269 +819,1116 @@ msgstr ""
 msgid "Select a page&hellip;"
 msgstr ""
 
-#: includes/v3/Admin/App.php:137
-#: includes/v3/Dashboard/Page.php:113
+#: includes/v3/Admin/Account.php:431
+msgid "Sorry, you are not allowed to see this account."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:438
+msgid "Only an administrator can change the licence."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:622
+#: includes/v3/Admin/Account.php:680
+msgid "This site is not connected to an account."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:626
+msgid "Sensitive information is hidden on this site."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:651
+msgid "This plugin has no licence to manage."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:662
+#: build/admin/account.js:5
+msgid "Enter a licence key."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:666
+msgid "The licence could not be activated."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:672
+#: includes/v3/Admin/Account.php:716
+msgid "There is no licence on this site."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:689
+msgid "Beta versions are for Pro installs connected to an account."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:705
+msgid "Beta updates could not be changed."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:723
+msgid "The setting could not be changed."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:947
+#: includes/v3/Admin/Account.php:1019
+msgid "This plugin has no affiliate programme."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:1031
+msgid "Fill in your PayPal email, your site and how you will promote us."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:1046
+msgid "Enter a valid email address."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:1051
+msgid "The site could not be connected."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:1054
+msgid "Check your inbox and click the activation link, then send the application again."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:1064
+msgid "The affiliate programme could not be reached. Try again in a minute."
+msgstr ""
+
+#: includes/v3/Admin/Account.php:1070
+msgid "The application could not be sent."
+msgstr ""
+
+#: includes/v3/Admin/App.php:196
+#: includes/v3/Dashboard/Page.php:172
 msgid "Sorry, you are not allowed to access this page."
 msgstr ""
 
-#: includes/v3/Admin/App.php:144
+#: includes/v3/Admin/App.php:206
 msgid "The settings screen needs JavaScript."
 msgstr ""
 
-#: includes/v3/Admin/App.php:150
+#: includes/v3/Admin/App.php:212
 msgid "The settings app is not built yet. Run npm run build in the framework folder."
 msgstr ""
 
+#: includes/v3/Admin/App.php:251
+#: build/admin/index.js:21
+#: build/admin/index.js:32
+msgid "Loading settings…"
+msgstr ""
+
 #: includes/v3/Admin/Checklist.php:90
-#: includes/v3/Rest/Controller.php:189
+#: includes/v3/Rest/Controller.php:193
 msgid "Sorry, you are not allowed to manage these settings."
 msgstr ""
 
-#: includes/v3/Admin/Product_Panel.php:428
-#: build/admin/index.js:2
-#: build/admin/index.js:31
-#: build/admin/index.js:32
-#: build/admin/insights.js:8
-msgid "Purchase"
-msgstr ""
-
-#: includes/v3/Admin/Product_Panel.php:437
-#: includes/v3/Admin/Product_Panel.php:531
-#: build/admin/dashboard.js:4
-#: build/admin/index.js:2
-#: build/admin/index.js:3
-#: build/admin/index.js:4
-#: build/admin/index.js:7
-#: build/admin/index.js:11
-#: build/admin/index.js:16
-#: build/admin/index.js:19
+#: includes/v3/Admin/Product_Panel.php:736
+#: build/admin/account.js:13
+#: build/admin/hub.js:1
+#: build/admin/index.js:1
+#: build/admin/index.js:13
 #: build/admin/index.js:20
-#: build/admin/index.js:22
-#: build/admin/index.js:31
-#: build/admin/insights.js:7
-msgid "Pro"
+#: build/admin/index.js:29
+#: build/admin/index.js:32
+msgid "Loading…"
 msgstr ""
 
-#: includes/v3/Admin/Product_Panel.php:717
+#: includes/v3/Admin/Product_Panel.php:1040
 msgid "Unknown action."
 msgstr ""
 
-#: includes/v3/Admin/Product_Panel.php:721
-msgid "The link expired. Reload the page and try again."
-msgstr ""
-
-#: includes/v3/Admin/Product_Panel.php:725
+#: includes/v3/Admin/Product_Panel.php:1044
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
-#: includes/v3/Admin/Product_Panel.php:731
-msgid "This needs the Pro version."
-msgstr ""
-
-#: includes/v3/Admin/Product_Panel.php:735
+#: includes/v3/Admin/Product_Panel.php:1055
 msgid "Turn on the module this needs first."
 msgstr ""
 
-#: includes/v3/Admin/Product_Panel.php:739
+#: includes/v3/Admin/Product_Panel.php:1059
 msgid "This action is not available."
 msgstr ""
 
 #. translators: %s: action label.
-#: includes/v3/Admin/Product_Panel.php:750
+#: includes/v3/Admin/Product_Panel.php:1070
 msgid "%s did not finish."
 msgstr ""
 
 #. translators: %s: action label.
-#: includes/v3/Admin/Product_Panel.php:754
+#: includes/v3/Admin/Product_Panel.php:1074
 msgid "%s: done."
 msgstr ""
 
+#. translators: %s: plugin name.
+#: includes/v3/Admin/Pro_Soon.php:269
+msgid "%s Pro"
+msgstr ""
+
+#: includes/v3/Admin/Pro_Soon.php:281
+msgid "Pro is on its way"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/v3/Admin/Pro_Soon.php:285
+msgid "%s Pro is not available to purchase yet. Everything in the free version works today, and this page will show the plans as soon as Pro launches."
+msgstr ""
+
+#: includes/v3/Admin/Pro_Soon.php:292
+msgid "What Pro will add"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/v3/Admin/Pro_Soon.php:312
+msgid "Back to %s"
+msgstr ""
+
+#: includes/v3/Admin/Pro_Soon.php:316
+#: build/admin/compare.js:1
+#: build/admin/index.js:32
+#: build/admin/index.js:81
+#: build/admin/index.js:84
+#: build/admin/index.js:86
+#: build/admin/index.js:89
+msgid "Compare Free and Pro"
+msgstr ""
+
+#: includes/v3/Admin/Pro_Soon.php:320
+msgid "See the XT bundle"
+msgstr ""
+
+#. translators: %s: name of the required plugin.
+#: includes/v3/Admin/Requirement.php:197
+msgid "Get %s"
+msgstr ""
+
+#: includes/v3/Admin/Requirement.php:203
+msgid "Update WordPress"
+msgstr ""
+
+#. translators: %s: name of the required plugin.
+#: includes/v3/Admin/Requirement.php:231
+msgid "Install and activate %s"
+msgstr ""
+
+#: includes/v3/Admin/Requirement.php:242
+#: includes/v3/Admin/Requirement.php:308
+msgid "Open the Plugins screen"
+msgstr ""
+
+#. translators: %s: name of the required plugin.
+#: includes/v3/Admin/Requirement.php:250
+msgid "Activate %s"
+msgstr ""
+
+#. translators: %s: name of the plugin being installed.
+#: includes/v3/Admin/Requirement.php:273
+msgid "Installing %s…"
+msgstr ""
+
+#. translators: %s: name of the plugin being activated.
+#: includes/v3/Admin/Requirement.php:275
+msgid "Activating %s…"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/v3/Admin/Requirement.php:277
+msgid "Opening %s…"
+msgstr ""
+
+#: includes/v3/Admin/Requirement.php:278
+msgid "That did not work. Try again, or do it on the Plugins screen."
+msgstr ""
+
+#. translators: 1: plugin name, 2: name of the required plugin.
+#: includes/v3/Admin/Requirement.php:297
+msgid "%1$s needs %2$s"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/v3/Admin/Requirement.php:301
+msgid "%s is waiting for an update"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/v3/Admin/Requirement.php:303
+msgid "Another XT plugin on this site is too old to run beside %s. Update your XT plugins and this page opens the settings."
+msgstr ""
+
+#: includes/v3/Admin/Requirement.php:333
+msgid "Your account can’t do this. Ask an administrator of the site."
+msgstr ""
+
+#. translators: 1: plugin name, 2: name of the required plugin.
+#: includes/v3/Admin/Requirement.php:355
+msgid "%1$s is switched on, but it works with %2$s, which is not installed on this site. Install it here (it is free) and your %1$s settings open next."
+msgstr ""
+
+#. translators: 1: plugin name, 2: name of the required plugin.
+#: includes/v3/Admin/Requirement.php:358
+msgid "%1$s is switched on, but it works with %2$s, which is installed and not active. Activate it here and your %1$s settings open next."
+msgstr ""
+
+#. translators: 1: plugin name, 2: name of the required plugin.
+#: includes/v3/Admin/Requirement.php:361
+msgid "%2$s is active but did not start, so %1$s can’t either. The Plugins screen usually says why."
+msgstr ""
+
+#. translators: 1: plugin name, 2: name of what is required.
+#: includes/v3/Admin/Requirement.php:365
+msgid "%1$s is switched on and starts as soon as this site has %2$s."
+msgstr ""
+
 #. translators: %s: WooCommerce version.
-#: includes/v3/Admin/Status.php:129
+#: includes/v3/Admin/Status.php:132
 msgid "WooCommerce %s is active. Version 9.0 or newer is recommended."
 msgstr ""
 
 #. translators: %s: WooCommerce version.
-#: includes/v3/Admin/Status.php:131
+#: includes/v3/Admin/Status.php:134
 msgid "WooCommerce %s is active."
 msgstr ""
 
-#: includes/v3/Admin/Status.php:133
+#: includes/v3/Admin/Status.php:136
 msgid "Update plugins"
 msgstr ""
 
-#: includes/v3/Admin/Status.php:147
+#: includes/v3/Admin/Status.php:150
 msgid "WooCommerce is not active. This plugin needs it."
 msgstr ""
 
-#: includes/v3/Admin/Status.php:149
+#: includes/v3/Admin/Status.php:152
 msgid "Plugins"
 msgstr ""
 
-#. translators: %s: page reference such as shop, cart or wishlist.
 #: includes/v3/Admin/Status.php:172
+msgid "Database tables"
+msgstr ""
+
+#. translators: 1: table name, 2: the database's own error message.
+#: includes/v3/Admin/Status.php:175
+msgid "The database could not create or update the table %1$s, so activity is not counted. The plugin tries again every few minutes. Your host can check that the database user may create and alter tables. Message: %2$s"
+msgstr ""
+
+#. translators: %s: page reference such as shop, cart or wishlist.
+#: includes/v3/Admin/Status.php:200
 msgid "Preview page: %s"
 msgstr ""
 
-#: includes/v3/Admin/Status.php:175
+#: includes/v3/Admin/Status.php:203
 msgid "This page could not be found, so the live preview opens the home page instead."
 msgstr ""
 
-#: includes/v3/Admin/Status.php:194
+#: includes/v3/Admin/Status.php:222
+#: build/admin/fields.js:9
+#: build/admin/fields.js:10
+#: build/admin/hub.js:6
+#: build/admin/index.js:81
 msgid "Theme"
 msgstr ""
 
-#: includes/v3/Admin/Status.php:196
+#: includes/v3/Admin/Status.php:224
 msgid "Block theme detected."
 msgstr ""
 
-#: includes/v3/Admin/Status.php:196
+#: includes/v3/Admin/Status.php:224
 msgid "Classic theme detected."
 msgstr ""
 
-#: includes/v3/Admin/Status.php:221
+#: includes/v3/Admin/Status.php:249
 msgid "a page cache (WP_CACHE is on)"
 msgstr ""
 
-#: includes/v3/Admin/Status.php:224
+#: includes/v3/Admin/Status.php:252
 msgid "Page cache"
 msgstr ""
 
-#: includes/v3/Admin/Status.php:227
+#: includes/v3/Admin/Status.php:255
 msgid "No page cache detected."
 msgstr ""
 
 #. translators: %s: cache plugin names.
-#: includes/v3/Admin/Status.php:236
+#: includes/v3/Admin/Status.php:264
 msgid "Detected %s. Clear the cache after saving so shoppers see the new settings."
 msgstr ""
 
-#: includes/v3/Admin/Status.php:251
+#: includes/v3/Admin/Status.php:279
+#: build/admin/hub.js:7
 msgid "Template overrides"
 msgstr ""
 
-#: includes/v3/Admin/Status.php:267
+#: includes/v3/Admin/Status.php:295
 msgid "None."
 msgstr ""
 
 #. translators: %s: template file paths.
-#: includes/v3/Admin/Status.php:276
+#: includes/v3/Admin/Status.php:304
 msgid "Your theme overrides: %s. Check them after updates."
 msgstr ""
 
-#: includes/v3/Blocks/Runtime.php:146
-#: build/admin/dashboard.js:10
+#: includes/v3/Announcements/Announcements.php:383
+#: includes/v3/Dashboard/Catalog.php:91
+msgid "Starter Sites"
+msgstr ""
+
+#: includes/v3/Announcements/Announcements.php:677
+msgid "News from XplodedThemes"
+msgstr ""
+
+#: includes/v3/Announcements/Announcements.php:707
+msgid "Dismiss this announcement"
+msgstr ""
+
+#: includes/v3/Announcements/list.php:47
+msgid "XplodedThemes now has 15 plugins for your store"
+msgstr ""
+
+#: includes/v3/Announcements/list.php:48
+msgid "Eight new ones joined: Wishlist, Compare, Live Search, Product Filters, Product Boosters, Lookbook, Mega Menu and Starter Sites. Each starts Free, with more in Pro."
+msgstr ""
+
+#: includes/v3/Announcements/list.php:59
+msgid "See the new plugins"
+msgstr ""
+
+#: includes/v3/Announcements/list.php:63
+msgid "Remind me later"
+msgstr ""
+
+#: includes/v3/Announcements/Sales.php:40
+msgid "Valentine’s Day Sale"
+msgstr ""
+
+#: includes/v3/Announcements/Sales.php:47
+msgid "Mother’s Day Sale"
+msgstr ""
+
+#: includes/v3/Announcements/Sales.php:54
+msgid "Father’s Day Sale"
+msgstr ""
+
+#: includes/v3/Announcements/Sales.php:61
+msgid "Halloween Sale"
+msgstr ""
+
+#: includes/v3/Announcements/Sales.php:68
+msgid "Black Friday + Cyber Monday Sale"
+msgstr ""
+
+#: includes/v3/Announcements/Sales.php:75
+msgid "Christmas Sale"
+msgstr ""
+
+#. translators: 1: sale name, 2: discount, e.g. 40%.
+#: includes/v3/Announcements/Sales.php:101
+msgid "%1$s: %2$s off XT plugins"
+msgstr ""
+
+#. translators: 1: coupon code, 2: last day of the sale.
+#: includes/v3/Announcements/Sales.php:107
+msgid "Use the code %1$s at checkout for any XT Pro plugin or bundle, until %2$s."
+msgstr ""
+
+#: includes/v3/Announcements/Sales.php:118
+msgid "See the plugins"
+msgstr ""
+
+#: includes/v3/Blocks/Runtime.php:213
 msgid "Notifications"
 msgstr ""
 
-#: includes/v3/Blocks/Runtime.php:147
+#: includes/v3/Blocks/Runtime.php:214
+#: includes/v3/Notices/Stack.php:920
 #: build/admin/checklist.js:1
-#: build/admin/index.js:25
+#: build/admin/dashboard.js:10
+#: build/admin/index.js:27
 msgid "Dismiss"
 msgstr ""
 
-#: includes/v3/Blocks/Runtime.php:148
+#: includes/v3/Blocks/Runtime.php:215
 #: build/admin/checklist.js:1
 #: build/admin/fields.js:7
-#: build/admin/index.js:10
+#: build/admin/fields.js:19
+#: build/admin/index.js:79
 msgid "Undo"
 msgstr ""
 
+#: includes/v3/Cart/Lines.php:159
+msgid "Choose how many you want."
+msgstr ""
+
+#: includes/v3/Cart/Lines.php:298
+#: includes/v3/Cart/Lines.php:324
+msgid "This cannot be added to the cart now."
+msgstr ""
+
 #. translators: 1: format, 2: allowed formats.
-#: includes/v3/Cli/Args.php:78
+#: includes/v3/Cli/Args.php:126
 msgid "Unknown format \"%1$s\". Use one of: %2$s."
 msgstr ""
 
 #. translators: %s: file path.
-#: includes/v3/Cli/Args.php:175
+#: includes/v3/Cli/Args.php:223
 msgid "Cannot read %s."
 msgstr ""
 
 #. translators: %s: file path.
-#: includes/v3/Cli/Args.php:182
+#: includes/v3/Cli/Args.php:230
 msgid "%s is not a JSON object."
 msgstr ""
 
-#: includes/v3/Cli/Args.php:199
-#: includes/v3/Rest/Controller.php:316
+#: includes/v3/Cli/Args.php:247
+#: includes/v3/Rest/Controller.php:334
 msgid "Unknown section."
 msgstr ""
 
 #. translators: %s: field id.
-#: includes/v3/Cli/Args.php:209
+#: includes/v3/Cli/Args.php:257
 msgid "Unknown setting \"%s\"."
 msgstr ""
 
-#: includes/v3/Core/Framework.php:300
+#: includes/v3/Connect/Account.php:143
+msgid "We got no lasting permission. Remove this app from the account, then connect again."
+msgstr ""
+
+#: includes/v3/Connect/Account.php:238
+msgid "Not connected yet."
+msgstr ""
+
+#: includes/v3/Connect/Account.php:241
+msgid "Connect again."
+msgstr ""
+
+#: includes/v3/Connect/Caldav_Calendar.php:112
+msgid "We found no calendars at this address. Check it, and use an app password if the service has them."
+msgstr ""
+
+#: includes/v3/Connect/Caldav_Calendar.php:124
+msgid "Calendar"
+msgstr ""
+
+#: includes/v3/Connect/Caldav_Calendar.php:263
+msgid "Make a calendar in your calendar app first, then choose it here."
+msgstr ""
+
+#: includes/v3/Connect/Caldav_Calendar.php:291
+msgid "This is not a calendar server."
+msgstr ""
+
+#: includes/v3/Connect/Caldav_Calendar.php:361
+msgid "This calendar is on another server than the account."
+msgstr ""
+
+#: includes/v3/Connect/Caldav_Calendar.php:400
+msgid "The calendar server does not accept this name and password. Apple and some others want an app password."
+msgstr ""
+
+#: includes/v3/Connect/Caldav_Calendar.php:400
+msgid "The calendar server does not allow this."
+msgstr ""
+
+#: includes/v3/Connect/Caldav_Calendar.php:402
+msgid "The calendar server"
+msgstr ""
+
+#. translators: %s: number of an error.
+#: includes/v3/Connect/Feed.php:60
+msgid "The other site no longer has a calendar at this address (error %s). Copy the calendar address there again and paste it here."
+msgstr ""
+
+#: includes/v3/Connect/Feed.php:86
+msgid "Only part of the calendar arrived. This often solves itself."
+msgstr ""
+
+#: includes/v3/Connect/Feed.php:87
+msgid "There is no calendar at this address. Copy the address that ends in .ics from the other site."
+msgstr ""
+
+#: includes/v3/Connect/Feed.php:100
+#: includes/v3/Connect/Feed.php:161
+#: includes/v3/Connect/Google_Calendar.php:245
+#: includes/v3/Connect/Microsoft_Calendar.php:267
+msgid "This calendar has too many entries."
+msgstr ""
+
+#. translators: %s: name of an entry in a calendar.
+#: includes/v3/Connect/Feed.php:141
+msgid "We cannot read the repeat of “%s” in this calendar."
+msgstr ""
+
+#: includes/v3/Connect/Google_Calendar.php:83
+msgid "Main calendar"
+msgstr ""
+
+#: includes/v3/Connect/Google_Calendar.php:157
+msgid "A calendar no longer exists, or is no longer shared with this account."
+msgstr ""
+
+#: includes/v3/Connect/Google_Calendar.php:157
+msgid "Google could not read a calendar."
+msgstr ""
+
+#: includes/v3/Connect/Google_Calendar.php:401
+msgid "Google asks us to wait."
+msgstr ""
+
+#: includes/v3/Connect/Google_Calendar.php:404
+msgid "Google does not let this account change this calendar."
+msgstr ""
+
+#. translators: %s: number of an error.
+#: includes/v3/Connect/Http.php:71
+msgid "The service is busy and asks us to wait (error %s)."
+msgstr ""
+
+#. translators: %s: number of an error.
+#: includes/v3/Connect/Http.php:71
+msgid "The service has a problem right now (error %s)."
+msgstr ""
+
+#. translators: 1: name of a service, 2: its answer.
+#: includes/v3/Connect/Http.php:99
+msgid "%1$s says: %2$s"
+msgstr ""
+
+#: includes/v3/Connect/Microsoft_Calendar.php:186
+msgid "Somebody changed this entry in Outlook."
+msgstr ""
+
+#: includes/v3/Connect/Relay.php:93
+msgid "The sign-in server gave an answer we don’t understand. Please try again."
+msgstr ""
+
+#: includes/v3/Connect/Relay.php:163
+msgid "The sign-in server gave no key."
+msgstr ""
+
+#: includes/v3/Connect/Relay.php:189
+msgid "Connecting with one click is not available. Use your own keys."
+msgstr ""
+
+#: includes/v3/Connect/Relay.php:215
+msgid "The sign-in server asks us to try again."
+msgstr ""
+
+#: includes/v3/Connect/Relay.php:218
+msgid "The clock of your server is wrong. Ask your host to correct it."
+msgstr ""
+
+#: includes/v3/Connect/Relay.php:221
+msgid "Connecting with one click is not available for this service yet. Use your own keys."
+msgstr ""
+
+#: includes/v3/Connect/Relay.php:224
+msgid "This site has another address than when it was connected (a copy, or a move). Connect again here if this is the real shop."
+msgstr ""
+
+#: includes/v3/Connect/Relay.php:226
+msgid "The permission ended. Connect again."
+msgstr ""
+
+#: includes/v3/Connect/Safe_Fetch.php:77
+msgid "The other site takes too long to answer."
+msgstr ""
+
+#: includes/v3/Connect/Safe_Fetch.php:106
+msgid "This file is too big."
+msgstr ""
+
+#: includes/v3/Connect/Safe_Fetch.php:115
+msgid "This address leads to one that is not secure (https)."
+msgstr ""
+
+#. translators: %s: number of an error.
+#: includes/v3/Connect/Safe_Fetch.php:129
+msgid "The other site is busy and asks us to wait (error %s)."
+msgstr ""
+
+#. translators: %s: number of an error.
+#: includes/v3/Connect/Safe_Fetch.php:129
+msgid "The other site has a problem right now (error %s)."
+msgstr ""
+
+#: includes/v3/Connect/Safe_Fetch.php:140
+msgid "This address leads from one page to the next and never to a calendar."
+msgstr ""
+
+#: includes/v3/Connect/Safe_Fetch.php:163
+msgid "This is not a web address."
+msgstr ""
+
+#: includes/v3/Connect/Safe_Fetch.php:166
+msgid "The address must start with https://."
+msgstr ""
+
+#: includes/v3/Connect/Safe_Fetch.php:172
+msgid "This address can’t be reached from the internet."
+msgstr ""
+
+#: includes/v3/Connect/Safe_Fetch.php:178
+msgid "We can’t find this address. Check it for typing mistakes."
+msgstr ""
+
+#: includes/v3/Connect/Safe_Fetch.php:186
+msgid "Your server misses cURL. Ask your host to turn it on."
+msgstr ""
+
+#: includes/v3/Core/Framework.php:336
 msgid "Cookie check failed."
 msgstr ""
 
-#: includes/v3/Core/Framework.php:320
+#: includes/v3/Core/Framework.php:418
 msgid "Send { events: [ … ] }."
 msgstr ""
 
-#: includes/v3/Dashboard/Dashboard.php:104
+#: includes/v3/Dashboard/Catalog.php:31
+msgid "Wishlist"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:32
+msgid "Shoppers save products for later; price-drop and back-in-stock emails bring them back."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:37
+msgid "Compare"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:38
+msgid "A side-by-side table that helps shoppers choose between similar products."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:43
+msgid "Live Search"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:44
+msgid "Instant product results as shoppers type, with a list of searches that found nothing."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:49
+msgid "Product Filters"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:50
+msgid "Fast filters by category, attribute, price and stock, without page reloads."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:55
+msgid "Quick View"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:56
+msgid "Product details and Add to Cart in a modal, straight from the shop grid."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:61
+msgid "Variation Swatches"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:62
+msgid "Colour, image and label swatches instead of dropdowns, on product pages and grids."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:67
+msgid "Floating Cart"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:68
+msgid "A cart that slides in on every page, so shoppers never leave the product they are on."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:73
+msgid "Product Boosters"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:74
+msgid "Sticky add-to-cart bar, bought together offers, size guides and Buy Now on product pages."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:79
+msgid "Lookbook"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:80
+msgid "Shoppable photos with hotspots that open the product, for collections and campaigns."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:85
+msgid "Mega Menu"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:86
+msgid "Wide menu panels with categories, products and images, built for shop navigation."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:92
+msgid "Complete starter stores for the Vitrine theme: preview one, import all of it or only what you pick, and remove it cleanly."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:97
+msgid "Points & Rewards"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:98
+msgid "Customers earn points on orders and spend them as discounts."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:103
+msgid "Product Add-ons"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:104
+msgid "Text, swatches, uploads and dates on any product, each choice priced and carried to the order."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:109
+msgid "Waiting List"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:110
+msgid "A waiting list on every sold-out product, and an email the moment it is back in stock."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:115
+msgid "Catalog Mode"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:116
+msgid "Turn the store into a catalogue: Add to Cart and checkout step aside while every product stays on show."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:121
+msgid "Variations As Singles"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:122
+msgid "Every colour or size shows in the shop as a product of its own, with its own photo, title and price."
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:127
+msgid "Ajax Add To Cart"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:128
+msgid "Add to cart from the shop and product pages, and the cart updates in place without a reload."
+msgstr ""
+
+#. translators: 1: what the plugin does, 2: installed plugin names.
+#: includes/v3/Dashboard/Catalog.php:298
+msgid "%1$s Works with %2$s."
+msgstr ""
+
+#. translators: 1: what the plugin does, 2: installed plugin names.
+#: includes/v3/Dashboard/Catalog.php:298
+msgid " and "
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:300
+msgid "See what it does"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:301
+msgid "Free, with a Pro version"
+msgstr ""
+
+#: includes/v3/Dashboard/Catalog.php:310
+msgid "One licence for every XT plugin"
+msgstr ""
+
+#. translators: %d: number of Pro plugins installed.
+#: includes/v3/Dashboard/Catalog.php:313
+msgid "You use %d XT plugin with a Pro version. An XT bundle licence covers it and every other XT plugin, including new ones; the bundles page shows the price next to buying them one by one."
+msgid_plural "You use %d XT plugins with a Pro version. An XT bundle licence covers them all, plus every other XT plugin and new ones; the bundles page shows the price next to buying them one by one."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/Dashboard/Catalog.php:317
+msgid "Compare bundles"
+msgstr ""
+
+#: includes/v3/Dashboard/Dashboard.php:127
 msgid "Sorry, you are not allowed to see the XT dashboard."
 msgstr ""
 
-#. translators: %s: plugin name.
-#: includes/v3/Dashboard/Dashboard.php:301
-msgid "%s needs a newer XT Framework: update your other XT plugins."
-msgstr ""
-
 #. translators: 1: plugin name, 2: version.
-#: includes/v3/Dashboard/Dashboard.php:312
+#: includes/v3/Dashboard/Dashboard.php:369
 msgid "%1$s %2$s is available."
 msgstr ""
 
+#: includes/v3/Dashboard/Dashboard.php:372
+#: build/admin/dashboard.js:21
+msgid "Update now"
+msgstr ""
+
 #. translators: %s: plugin name.
-#: includes/v3/Dashboard/Dashboard.php:323
+#: includes/v3/Dashboard/Dashboard.php:385
+msgid "%s Pro has no licence yet: activate it to get updates and support."
+msgstr ""
+
+#. translators: 1: plugin name, 2: number of days.
+#: includes/v3/Dashboard/Dashboard.php:404
+msgid "Your %1$s licence ends in %2$d day."
+msgid_plural "Your %1$s licence ends in %2$d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/Dashboard/Dashboard.php:410
+#: includes/v3/Dashboard/Dashboard.php:449
+#: build/admin/account.js:11
+#: build/admin/index.js:76
+msgid "Renew licence"
+msgstr ""
+
+#. translators: 1: plugin name, 2: steps done, 3: steps in all.
+#: includes/v3/Dashboard/Dashboard.php:426
+msgid "Finish setting up %1$s: %2$d of %3$d steps done."
+msgstr ""
+
+#: includes/v3/Dashboard/Dashboard.php:433
+msgid "Continue setup"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/v3/Dashboard/Dashboard.php:446
 msgid "Your %s licence has expired: renew it to keep updates and support."
 msgstr ""
 
-#: includes/v3/Dashboard/Page.php:102
+#. translators: %d: number of searches.
+#: includes/v3/Dashboard/Dashboard.php:582
+msgid "%d search found nothing in the last 30 days. See what shoppers looked for, then add those words to products."
+msgid_plural "%d searches found nothing in the last 30 days. See what shoppers looked for, then add those words to products."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of searches.
+#: includes/v3/Dashboard/Dashboard.php:582
+msgid "See searches"
+msgstr ""
+
+#. translators: %d: number of filter combinations.
+#: includes/v3/Dashboard/Dashboard.php:584
+msgid "%d filter combination led to no products in the last 30 days."
+msgid_plural "%d filter combinations led to no products in the last 30 days."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of filter combinations.
+#: includes/v3/Dashboard/Dashboard.php:584
+msgid "See filters"
+msgstr ""
+
+#: includes/v3/Dashboard/Hub.php:188
+msgid "You are not allowed to view system information."
+msgstr ""
+
+#: includes/v3/Dashboard/Hub.php:306
+msgid "The system status is not available."
+msgstr ""
+
+#: includes/v3/Dashboard/Hub.php:639
+msgid "xplodedthemes.com could not be reached. The list stays as it was; try again in a moment."
+msgstr ""
+
+#: includes/v3/Dashboard/Hub.php:688
+msgid "That action is not available for this plugin."
+msgstr ""
+
+#: includes/v3/Dashboard/Hub.php:737
+msgid "The update could not be installed."
+msgstr ""
+
+#: includes/v3/Dashboard/Hub.php:796
+msgid "WordPress could not write the plugin files. Check the file permissions or the FTP details on the Plugins screen."
+msgstr ""
+
+#. translators: %s: number of products added to the cart.
+#: includes/v3/Dashboard/Overview.php:46
+msgid "%s added to cart"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:54
+msgid "Wishlist saves"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:59
+msgid "Added to cart from wishlists"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:65
+msgid "Quick Views opened"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:72
+msgid "Searches"
+msgstr ""
+
+#. translators: %s: number of searches without results.
+#: includes/v3/Dashboard/Overview.php:76
+msgid "%s search found nothing"
+msgid_plural "%s searches found nothing"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/Dashboard/Overview.php:84
+msgid "Comparisons opened"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:89
+msgid "Products added to comparisons"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:95
+msgid "Filters applied"
+msgstr ""
+
+#. translators: %s: number of filter combinations without results.
+#: includes/v3/Dashboard/Overview.php:99
+msgid "%s led to no products"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:107
+msgid "Added to cart by boosters"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:111
+msgid "Bundle offers seen"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:115
+msgid "Size guides opened"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:121
+msgid "Look hotspots opened"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:126
+msgid "Looks seen"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:132
+msgid "Menu clicks"
+msgstr ""
+
+#. translators: %s: number of menu panels opened.
+#: includes/v3/Dashboard/Overview.php:136
+msgid "%s panel opened"
+msgid_plural "%s panels opened"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/Dashboard/Overview.php:141
+msgid "Menu panels opened"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:147
+msgid "Added to cart without a reload"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:153
+msgid "Cart edits in the floating cart"
+msgstr ""
+
+#. translators: %s: number of coupons applied.
+#: includes/v3/Dashboard/Overview.php:157
+msgid "%s coupon applied"
+msgid_plural "%s coupons applied"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/Dashboard/Overview.php:164
+msgid "Added to cart from swatches"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:170
+msgid "Variations added from shop cards"
+msgstr ""
+
+#: includes/v3/Dashboard/Overview.php:176
+msgid "Catalog-only product views"
+msgstr ""
+
+#. translators: %s: number of product inquiries.
+#: includes/v3/Dashboard/Overview.php:180
+msgid "%s inquiry"
+msgid_plural "%s inquiries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/Dashboard/Overview.php:188
+msgid "Points earned"
+msgstr ""
+
+#. translators: %s: number of points redeemed.
+#: includes/v3/Dashboard/Overview.php:193
+msgid "%s redeemed"
+msgstr ""
+
+#: includes/v3/Dashboard/Page.php:161
 msgid "XT Dashboard"
 msgstr ""
 
-#: includes/v3/Dashboard/Page.php:102
-#: build/admin/dashboard.js:7
+#: includes/v3/Dashboard/Page.php:161
 msgid "Dashboard"
 msgstr ""
 
-#: includes/v3/Dashboard/Page.php:128
+#: includes/v3/Dashboard/Page.php:187
 msgid "The XT dashboard needs JavaScript."
 msgstr ""
 
-#: includes/v3/Emails/Emails.php:109
+#: includes/v3/Emails/Emails.php:114
 #: includes/v3/Emails/Mailer.php:116
+#: includes/v3/Emails/Service.php:238
 msgid "Unknown email."
 msgstr ""
 
-#: includes/v3/Emails/Emails.php:113
-#: includes/v3/Emails/Mailer.php:124
+#: includes/v3/Emails/Emails.php:118
+#: includes/v3/Emails/Mailer.php:131
 msgid "Emails need WooCommerce."
 msgstr ""
 
-#: includes/v3/Emails/Emails.php:161
-#: includes/v3/Emails/Mailer.php:120
-msgid "This email needs the Pro version."
-msgstr ""
-
-#: includes/v3/Emails/Emails.php:173
+#: includes/v3/Emails/Emails.php:188
 msgid "Your account has no email address."
 msgstr ""
 
-#: includes/v3/Emails/Emails.php:180
+#: includes/v3/Emails/Emails.php:195
 msgid "Too many test emails. Try again in a few minutes."
 msgstr ""
 
 #. translators: %s: mailer error.
-#: includes/v3/Emails/Emails.php:207
+#: includes/v3/Emails/Emails.php:210
+#: includes/v3/Emails/Emails.php:237
 msgid "The test email could not be sent: %s"
 msgstr ""
 
-#: includes/v3/Emails/Emails.php:208
+#: includes/v3/Emails/Emails.php:238
 msgid "The test email could not be sent. Check the site's mail settings."
+msgstr ""
+
+#: includes/v3/Emails/Mailer.php:120
+msgid "This is a service email."
+msgstr ""
+
+#: includes/v3/Emails/Service.php:122
+msgid "The email has too many arguments. Pass ids."
+msgstr ""
+
+#: includes/v3/Emails/Service.php:132
+msgid "The email could not be queued."
+msgstr ""
+
+#: includes/v3/Emails/Service.php:135
+msgid "No valid email address."
+msgstr ""
+
+#: includes/v3/Emails/Service.php:311
+msgid "The mail server did not take the email."
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/v3/Emails/Service.php:385
+msgid "The attachment %s is missing."
+msgstr ""
+
+#: includes/v3/Emails/Service.php:396
+#: includes/v3/Emails/Service.php:406
+msgid "The attachments could not be written."
 msgstr ""
 
 #: includes/v3/Emails/Unsubscribe.php:208
@@ -1210,11 +1966,7 @@ msgstr ""
 msgid "Unknown report."
 msgstr ""
 
-#: includes/v3/Events/Reports.php:139
-msgid "This report needs the Pro version."
-msgstr ""
-
-#: includes/v3/Events/Reports.php:193
+#: includes/v3/Events/Reports.php:196
 msgid "Unknown report type."
 msgstr ""
 
@@ -1250,6 +2002,7 @@ msgid "Open the plugin's Tools"
 msgstr ""
 
 #: includes/v3/Health/Site_Health.php:219
+#: includes/v3/Privacy/Privacy.php:1091
 msgid "XT plugins"
 msgstr ""
 
@@ -1258,6 +2011,7 @@ msgid "Plugin version"
 msgstr ""
 
 #: includes/v3/Health/Site_Health.php:365
+#: build/admin/hub.js:10
 msgid "XT Framework"
 msgstr ""
 
@@ -1267,11 +2021,18 @@ msgid "%1$s (running copy from %2$s)"
 msgstr ""
 
 #: includes/v3/Health/Site_Health.php:371
+#: build/admin/hub.js:5
 msgid "Licence"
 msgstr ""
 
 #: includes/v3/Health/Site_Health.php:375
 msgid "Modules on"
+msgstr ""
+
+#: includes/v3/Health/Site_Health.php:376
+#: includes/v3/Health/Site_Health.php:381
+#: build/admin/index.js:21
+msgid "None"
 msgstr ""
 
 #: includes/v3/Health/Site_Health.php:380
@@ -1304,8 +2065,9 @@ msgstr ""
 
 #: includes/v3/Health/Site_Health.php:400
 #: build/admin/fields.js:1
-#: build/admin/index.js:22
-#: build/admin/index.js:60
+#: build/admin/index.js:24
+#: build/admin/index.js:64
+#: build/admin/index.js:79
 msgid "Off"
 msgstr ""
 
@@ -1314,103 +2076,1138 @@ msgstr ""
 msgid "Framework 3 plugin %s."
 msgstr ""
 
+#: includes/v3/Holds.php:1298
+msgid "There are not enough places left."
+msgstr ""
+
+#: includes/v3/Holds.php:1299
+msgid "These places are no longer held."
+msgstr ""
+
+#: includes/v3/Holds.php:1300
+msgid "The time cannot be extended any more."
+msgstr ""
+
+#: includes/v3/Holds.php:1301
+msgid "It is very busy right now. Please try again."
+msgstr ""
+
+#: includes/v3/Holds.php:1302
+msgid "This request is not valid."
+msgstr ""
+
+#: includes/v3/Ics.php:552
+msgid "This is not a calendar file."
+msgstr ""
+
 #. translators: %d: minutes.
-#: includes/v3/Jobs/Scheduler.php:196
+#: includes/v3/Jobs/Scheduler.php:220
 msgid "Every %d minutes (XT)"
 msgstr ""
 
-#: includes/v3/Rest/Controller.php:323
+#: includes/v3/Messages/Twilio.php:180
+msgid "This Twilio account is not active."
+msgstr ""
+
+#: includes/v3/Notices/Stack.php:353
+msgid "Earn with XplodedThemes"
+msgstr ""
+
+#: includes/v3/Notices/Stack.php:355
+msgid "Recommend our plugins and earn a commission."
+msgstr ""
+
+#: includes/v3/Notices/Stack.php:358
+msgid "Learn more"
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/v3/Notices/Stack.php:384
+msgid "Try every Pro feature free for %d day."
+msgid_plural "Try every Pro feature free for %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/Notices/Stack.php:385
+msgid "Try every Pro feature free."
+msgstr ""
+
+#: includes/v3/Notices/Stack.php:386
+#: build/admin/account.js:11
+#: build/admin/compare.js:1
+#: build/admin/index.js:14
+#: build/admin/index.js:32
+#: build/admin/insights.js:8
+msgid "Start free trial"
+msgstr ""
+
+#: includes/v3/Notices/Stack.php:738
+msgid "Show notifications"
+msgstr ""
+
+#: includes/v3/Notices/Stack.php:739
+msgid "That didn’t work. Please try again."
+msgstr ""
+
+#: includes/v3/Notices/Stack.php:740
+msgid "All clear."
+msgstr ""
+
+#. translators: %s: number of notices.
+#: includes/v3/Notices/Stack.php:758
+msgid "%s notice"
+msgid_plural "%s notices"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: "XT Plugins", 2: "7 notices".
+#. translators: 1: setting, 2: device
+#: includes/v3/Notices/Stack.php:770
+#: build/admin/index.js:20
+msgid "%1$s, %2$s"
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/v3/Notices/Stack.php:783
+msgid "What still needs attention comes back in %d day."
+msgid_plural "What still needs attention comes back in %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/Notices/Stack.php:809
+msgid "Notifications from your XplodedThemes plugins"
+msgstr ""
+
+#: includes/v3/Notices/Stack.php:824
+msgid "Dismiss all"
+msgstr ""
+
+#: includes/v3/Notices/Stack.php:825
+msgid "Close the list"
+msgstr ""
+
+#: includes/v3/Notices/Stack.php:902
+msgid "Needs attention:"
+msgstr ""
+
+#: includes/v3/Notices/Stack.php:904
+#: build/admin/index.js:21
+msgid "More"
+msgstr ""
+
+#. translators: 1: plugin name, 2: number of days.
+#: includes/v3/Notices/Stack.php:910
+msgid "Hide for %2$d day: %1$s"
+msgid_plural "Hide for %2$d days: %1$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: plugin name.
+#: includes/v3/Notices/Stack.php:912
+msgid "Dismiss: %1$s"
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/v3/Notices/Stack.php:919
+msgid "Hide for %d day"
+msgid_plural "Hide for %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/Pdf/Font.php:147
+msgid "The font file cannot be read."
+msgstr ""
+
+#: includes/v3/Pdf/Font.php:175
+msgid "The font file is not a complete TrueType font."
+msgstr ""
+
+#: includes/v3/Pdf/Font.php:186
+msgid "This font has PostScript outlines (.otf). Use a TrueType font (.ttf)."
+msgstr ""
+
+#: includes/v3/Pdf/Font.php:227
+msgid "The maker of this font does not allow it to be put in documents."
+msgstr ""
+
+#: includes/v3/Pdf/Image.php:36
+msgid "The picture cannot be read."
+msgstr ""
+
+#: includes/v3/Pdf/Image.php:109
+#: includes/v3/Pdf/Image.php:148
+#: includes/v3/Pdf/Image.php:219
+#: includes/v3/Pdf/Image.php:233
+msgid "The picture is damaged."
+msgstr ""
+
+#: includes/v3/Pdf/Image.php:175
+msgid "The picture is damaged or too large."
+msgstr ""
+
+#: includes/v3/Pdf/Image.php:213
+msgid "This kind of picture cannot be used here. Use a JPEG or PNG file."
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:229
+#: includes/v3/Privacy/Privacy.php:268
+msgid "XT plugins: activity"
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:234
+#: includes/v3/Privacy/Privacy.php:273
+msgid "XT plugins: email preferences"
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:409
+#: includes/v3/Privacy/Privacy.php:557
+#: build/admin/hub.js:5
+msgid "Plugin"
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:413
+msgid "Activity"
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:421
+#: includes/v3/Privacy/Privacy.php:1011
+msgid "Item"
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:428
+msgid "Value"
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:434
+msgid "Date (UTC)"
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:440
+msgid "Activity in XT plugins"
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:441
+msgid "What you did with XT plugin features while signed in (for example saving a product), used for store reports."
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/v3/Privacy/Privacy.php:497
+msgid "%s keeps its activity records of this account."
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:552
+msgid "Email preferences"
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:553
+msgid "Emails from XT plugins you asked not to receive."
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:561
+msgid "Unsubscribed (UTC)"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/v3/Privacy/Privacy.php:600
+msgid "%s keeps a one-way hash of this address so it is not emailed again after unsubscribing."
+msgstr ""
+
+#. translators: 1: plugin and data label.
+#. translators: %s: plugin and data label.
+#: includes/v3/Privacy/Privacy.php:812
+#: includes/v3/Privacy/Privacy.php:939
+#: includes/v3/Privacy/Privacy.php:1048
+msgid "%s is kept."
+msgstr ""
+
+#. translators: %d: days.
+#: includes/v3/Privacy/Privacy.php:1127
+msgid "Some features of this store (for example wishlists) count how shoppers use them, to show the store owner which products are popular. This uses a first-party cookie, xtfw_sid, holding a random identifier for up to one year. No IP address or browser details are stored. When you are signed in, the activity is linked to your account. Detailed activity is kept for %d days, after which only daily totals remain. You can ask for this data to be exported or erased."
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:1131
+msgid "Some emails from this store contain a small image and links that record when the email is opened or a link is clicked, to measure which emails are useful. The record does not contain your email address."
+msgstr ""
+
+#: includes/v3/Privacy/Privacy.php:1135
+msgid "When you unsubscribe from an email, a one-way hash of your email address is kept so that you are not emailed again. The address itself is not stored."
+msgstr ""
+
+#: includes/v3/Repeats.php:142
+msgid "The first date is not valid."
+msgstr ""
+
+#: includes/v3/Repeats.php:148
+msgid "Unknown time zone."
+msgstr ""
+
+#: includes/v3/Repeats.php:190
+msgid "An added date is not valid."
+msgstr ""
+
+#: includes/v3/Repeats.php:205
+msgid "A skipped date is not valid."
+msgstr ""
+
+#: includes/v3/Repeats.php:876
+msgid "A repeat ends after a number of dates or on a day, not both."
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/v3/Repeats.php:963
+#: includes/v3/Repeats.php:971
+msgid "Every day"
+msgstr ""
+
+#: includes/v3/Repeats.php:965
+msgid "Every weekday"
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/v3/Repeats.php:971
+msgid "Every %d day"
+msgid_plural "Every %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of weeks.
+#: includes/v3/Repeats.php:975
+msgid "Every week"
+msgstr ""
+
+#. translators: %d: number of weeks.
+#: includes/v3/Repeats.php:975
+msgid "Every %d week"
+msgid_plural "Every %d weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of months.
+#: includes/v3/Repeats.php:979
+msgid "Every month"
+msgstr ""
+
+#. translators: %d: number of months.
+#: includes/v3/Repeats.php:979
+msgid "Every %d month"
+msgid_plural "Every %d months"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of years.
+#: includes/v3/Repeats.php:983
+msgid "Every year"
+msgstr ""
+
+#. translators: %d: number of years.
+#: includes/v3/Repeats.php:983
+msgid "Every %d year"
+msgid_plural "Every %d years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/Repeats.php:1001
+msgctxt "Monday to Friday"
+msgid "weekday"
+msgstr ""
+
+#. translators: 1: "first", "last", …; 2: weekday.
+#: includes/v3/Repeats.php:1008
+msgctxt "the first Monday"
+msgid "%1$s %2$s"
+msgstr ""
+
+#. translators: %s: list such as "first Monday and last Friday".
+#: includes/v3/Repeats.php:1012
+msgid "on the %s"
+msgstr ""
+
+#. translators: 1: "first", "last", …; 2: weekdays, such as "Monday or Tuesday" or "weekday".
+#: includes/v3/Repeats.php:1016
+msgid "on the %1$s %2$s"
+msgstr ""
+
+#. translators: %s: list of weekdays.
+#. translators: %s: list such as "day 1 and day 15" or "the last day".
+#: includes/v3/Repeats.php:1022
+#: includes/v3/Repeats.php:1043
+msgid "on %s"
+msgstr ""
+
+#. translators: %d: day of the month.
+#: includes/v3/Repeats.php:1033
+msgctxt "day of the month"
+msgid "day %d"
+msgstr ""
+
+#: includes/v3/Repeats.php:1035
+msgid "the last day"
+msgstr ""
+
+#. translators: %d: how many days before the last day of the month.
+#: includes/v3/Repeats.php:1038
+msgid "%d day before the last day"
+msgid_plural "%d days before the last day"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: list of months.
+#: includes/v3/Repeats.php:1048
+msgid "in %s"
+msgstr ""
+
+#. translators: 1: the repeat, such as "Every week on Monday"; 2: number of dates.
+#: includes/v3/Repeats.php:1058
+msgid "%1$s, %2$d time"
+msgid_plural "%1$s, %2$d times"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: the repeat, such as "Every week on Monday"; 2: date.
+#: includes/v3/Repeats.php:1064
+msgid "%1$s, until %2$s"
+msgstr ""
+
+#: includes/v3/Repeats.php:1100
+msgctxt "position in a month"
+msgid "first"
+msgstr ""
+
+#: includes/v3/Repeats.php:1101
+msgctxt "position in a month"
+msgid "second"
+msgstr ""
+
+#: includes/v3/Repeats.php:1102
+msgctxt "position in a month"
+msgid "third"
+msgstr ""
+
+#: includes/v3/Repeats.php:1103
+msgctxt "position in a month"
+msgid "fourth"
+msgstr ""
+
+#: includes/v3/Repeats.php:1104
+msgctxt "position in a month"
+msgid "fifth"
+msgstr ""
+
+#: includes/v3/Repeats.php:1105
+msgctxt "position in a month"
+msgid "last"
+msgstr ""
+
+#: includes/v3/Repeats.php:1106
+msgctxt "position in a month"
+msgid "second to last"
+msgstr ""
+
+#: includes/v3/Repeats.php:1107
+msgctxt "position in a month"
+msgid "third to last"
+msgstr ""
+
+#. translators: %d: position, such as 20 in "number 20 Monday".
+#: includes/v3/Repeats.php:1116
+msgctxt "position in a year"
+msgid "number %d"
+msgstr ""
+
+#. translators: %d: position counted from the end.
+#: includes/v3/Repeats.php:1118
+msgctxt "position in a year"
+msgid "number %d from the end"
+msgstr ""
+
+#: includes/v3/Repeats.php:1137
+msgctxt "between the items of a list"
+msgid ", "
+msgstr ""
+
+#. translators: 1: one or more items; 2: the last item.
+#: includes/v3/Repeats.php:1141
+msgctxt "end of a list"
+msgid "%1$s or %2$s"
+msgstr ""
+
+#. translators: 1: one or more items; 2: the last item.
+#: includes/v3/Repeats.php:1143
+msgctxt "end of a list"
+msgid "%1$s and %2$s"
+msgstr ""
+
+#. translators: %s: the part of the repeat rule that is not understood.
+#: includes/v3/Repeats.php:1368
+msgid "This repeat rule cannot be used: %s"
+msgstr ""
+
+#: includes/v3/Rest/Controller.php:341
 msgid "Say what to reset: scope, section or fields."
 msgstr ""
 
+#: includes/v3/Settings/Busy.php:26
+msgid "Somebody else is saving at this moment. Please try again."
+msgstr ""
+
 #. translators: %s: field label.
-#: includes/v3/Settings/Field_Types.php:842
+#: includes/v3/Settings/Field_Types.php:1297
 msgid "%s does not accept uploaded icons."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/v3/Settings/Field_Types.php:849
+#: includes/v3/Settings/Field_Types.php:1304
 msgid "%s: the uploaded icon is missing or is not an SVG file."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/v3/Settings/Field_Types.php:874
+#: includes/v3/Settings/Field_Types.php:1329
 msgid "%s: that file is not in the media library."
 msgstr ""
 
 #. translators: 1: field label, 2: allowed file types.
-#: includes/v3/Settings/Field_Types.php:881
+#: includes/v3/Settings/Field_Types.php:1336
 msgid "%1$s: choose a file of type %2$s."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/v3/Settings/Field_Types.php:984
+#: includes/v3/Settings/Field_Types.php:1439
 msgid "%s must be a list of rows."
 msgstr ""
 
 #. translators: 1: field label, 2: number of rows.
-#: includes/v3/Settings/Field_Types.php:989
+#: includes/v3/Settings/Field_Types.php:1444
 msgid "%1$s needs at least %2$d rows."
 msgstr ""
 
 #. translators: 1: field label, 2: number of rows.
-#: includes/v3/Settings/Field_Types.php:994
+#: includes/v3/Settings/Field_Types.php:1449
 msgid "%1$s can have at most %2$d rows."
 msgstr ""
 
 #. translators: 1: field label, 2: row number.
-#: includes/v3/Settings/Field_Types.php:1002
+#: includes/v3/Settings/Field_Types.php:1457
 msgid "%1$s, row %2$d"
 msgstr ""
 
 #. translators: %s: field label and row.
-#: includes/v3/Settings/Field_Types.php:1006
+#: includes/v3/Settings/Field_Types.php:1461
 msgid "%s is not a row."
 msgstr ""
 
 #. translators: %s: field label and row.
-#: includes/v3/Settings/Field_Types.php:1011
+#: includes/v3/Settings/Field_Types.php:1466
 msgid "%s has an invalid id."
 msgstr ""
 
 #. translators: 1: field label and row, 2: column label.
-#: includes/v3/Settings/Field_Types.php:1024
+#: includes/v3/Settings/Field_Types.php:1482
 msgid "%1$s: %2$s is required."
 msgstr ""
 
-#: includes/v3/Settings/Schema.php:1592
+#: includes/v3/Settings/Schema.php:1798
+#: build/admin/hub.js:18
+msgid "Documentation"
+msgstr ""
+
+#: includes/v3/Settings/Schema.php:2888
 msgid "Guest (not logged in)"
 msgstr ""
 
-#: includes/v3/Settings/Store.php:555
+#: includes/v3/Settings/Store.php:812
 msgid "Some settings are not valid."
+msgstr ""
+
+#. translators: %s: field label.
+#: includes/v3/Settings/Store.php:931
+msgid "%s must be text."
+msgstr ""
+
+#. translators: %s: field label.
+#: includes/v3/Settings/Store.php:938
+#: includes/v3/Settings/Validator.php:283
+msgid "%s is required."
 msgstr ""
 
 #: includes/v3/Settings/Svg.php:430
 msgid "This SVG has no shapes the icon field can use, or it contains content that is not allowed."
 msgstr ""
 
-#: includes/v3/Settings/Transfer.php:153
+#: includes/v3/Settings/Transfer.php:164
 msgid "This file has no settings to import."
 msgstr ""
 
 #. translators: %s: plugin slug found in the file.
-#: includes/v3/Settings/Transfer.php:160
+#: includes/v3/Settings/Transfer.php:171
 msgid "This file holds settings for another plugin (%s)."
 msgstr ""
 
-#: includes/v3/Settings/Transfer.php:256
+#: includes/v3/Settings/Transfer.php:336
 msgid "This version of the settings no longer exists."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/v3/Settings/Validator.php:271
-msgid "%s is required."
+#: includes/v3/Settings/Validator.php:273
+msgid "%s needs a number."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/v3/Settings/Validator.php:277
+#: includes/v3/Settings/Validator.php:289
 msgid "%s must be a finite number."
+msgstr ""
+
+#: includes/v3/Ui/Sheet.php:84
+#: build/admin/index.js:5
+#: build/admin/index.js:14
+msgid "Close"
+msgstr ""
+
+#. translators: %s: field name
+#: build/admin/account.js:2
+msgid "Hide %s"
+msgstr ""
+
+#. translators: %s: field name
+#: build/admin/account.js:3
+msgid "Show %s"
+msgstr ""
+
+#. translators: %s: field name
+#. translators: %s: what is copied
+#: build/admin/account.js:4
+#: build/admin/index.js:10
+msgid "Copy %s"
+msgstr ""
+
+#. translators: %s: field name
+#: build/admin/account.js:5
+msgid "%s copied."
+msgstr ""
+
+#: build/admin/account.js:5
+msgid "Could not copy. Select the text instead."
+msgstr ""
+
+#: build/admin/account.js:5
+msgid "Licence activated."
+msgstr ""
+
+#: build/admin/account.js:5
+#: build/admin/account.js:11
+msgid "Licence key"
+msgstr ""
+
+#: build/admin/account.js:5
+msgid "sk_… licence key"
+msgstr ""
+
+#: build/admin/account.js:5
+#: build/admin/account.js:6
+#: build/admin/account.js:13
+#: build/admin/dashboard.js:10
+#: build/admin/dashboard.js:24
+#: build/admin/fields.js:13
+#: build/admin/hub.js:1
+#: build/admin/index.js:1
+#: build/admin/index.js:32
+#: build/admin/index.js:62
+#: build/admin/insights.js:15
+msgid "Try again"
+msgstr ""
+
+#: build/admin/account.js:5
+#: build/admin/index.js:33
+msgid "Date"
+msgstr ""
+
+#: build/admin/account.js:5
+msgid "Amount"
+msgstr ""
+
+#: build/admin/account.js:5
+msgid "Invoice"
+msgstr ""
+
+#: build/admin/account.js:5
+msgid "Refund"
+msgstr ""
+
+#: build/admin/account.js:5
+msgid "No payments on this account yet."
+msgstr ""
+
+#: build/admin/account.js:5
+msgid "Loading payments…"
+msgstr ""
+
+#. translators: %s: error message
+#: build/admin/account.js:6
+msgid "The account could not load. %s"
+msgstr ""
+
+#: build/admin/account.js:6
+msgid "The free version from WordPress.org. Everything here is yours to use, with no account needed."
+msgstr ""
+
+#: build/admin/account.js:6
+msgid "Every Free feature works without an account. Pro adds more when you need it."
+msgstr ""
+
+#: build/admin/account.js:6
+msgid "This plugin is free, with every feature included. There is nothing to activate or renew."
+msgstr ""
+
+#: build/admin/account.js:6
+#: build/admin/dashboard.js:4
+#: build/admin/dashboard.js:10
+msgid "Licence expired"
+msgstr ""
+
+#. translators: %s: date
+#: build/admin/account.js:7
+msgid "Expired on %s. Pro keeps working, but updates and support stopped. Renew to get them back."
+msgstr ""
+
+#: build/admin/account.js:7
+msgid "Pro, with your XT bundle"
+msgstr ""
+
+#: build/admin/account.js:7
+msgid "Pro is on"
+msgstr ""
+
+#: build/admin/account.js:7
+msgid "Pro features are on for this site. Activate a licence key to get updates and support here."
+msgstr ""
+
+#: build/admin/account.js:7
+msgid "Pro licence active"
+msgstr ""
+
+#: build/admin/account.js:7
+msgid "Lifetime licence: updates and support for as long as the plugin exists."
+msgstr ""
+
+#. translators: 1: date, 2: days
+#: build/admin/account.js:8
+msgid "Renews or expires on %1$s, in %2$d day."
+msgid_plural "Renews or expires on %1$s, in %2$d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin/account.js:8
+msgid "Updates and support are on."
+msgstr ""
+
+#: build/admin/account.js:8
+msgid "Pro installed, no licence yet"
+msgstr ""
+
+#: build/admin/account.js:8
+msgid "Activate your licence key to turn on the Pro features, updates and support."
+msgstr ""
+
+#: build/admin/account.js:8
+msgid "Plan"
+msgstr ""
+
+#: build/admin/account.js:8
+msgid "trial"
+msgstr ""
+
+#: build/admin/account.js:8
+msgid "Sites"
+msgstr ""
+
+#. translators: %d: number of sites
+#: build/admin/account.js:9
+msgid "%d of unlimited"
+msgstr ""
+
+#. translators: 1: used, 2: quota
+#. translators: 1: number of items, 2: maximum
+#. translators: 1: chosen, 2: total
+#: build/admin/account.js:10
+#: build/admin/fields.js:9
+#: build/admin/index.js:19
+msgid "%1$d of %2$d"
+msgstr ""
+
+#: build/admin/account.js:10
+msgid "Expires"
+msgstr ""
+
+#: build/admin/account.js:10
+msgid "Never"
+msgstr ""
+
+#: build/admin/account.js:10
+#: build/admin/hub.js:5
+msgid "Version"
+msgstr ""
+
+#: build/admin/account.js:10
+msgid "Network account"
+msgstr ""
+
+#. translators: %s: plugin name
+#: build/admin/account.js:11
+msgid "Your %s licence and account on this site."
+msgstr ""
+
+#: build/admin/account.js:11
+#: build/admin/hub.js:15
+msgid "Active"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Needs a licence"
+msgstr ""
+
+#: build/admin/account.js:11
+#: build/admin/index.js:4
+#: build/admin/index.js:5
+msgid "Upgrade to Pro"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Licence synced."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Sync licence"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Change licence"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Activate a licence key"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Use another licence key on this site"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Have a licence key? Activate it here."
+msgstr ""
+
+#: build/admin/account.js:11
+#: build/admin/hub.js:15
+msgid "Activate"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Check your inbox"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Connect this site"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "We sent you an email with an activation link. Click it to finish connecting this site."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Connect to get security and feature update notices, and to manage your licence from here. Nothing changes in your settings."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Resend or change email"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Connect"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Account details"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Our support team may ask for these. Keys stay hidden until you show them."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Name"
+msgstr ""
+
+#: build/admin/account.js:11
+#: build/admin/account.js:14
+msgid "Email"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "User ID"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Site ID"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Plugin ID"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Public key"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Secret key"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Preferences"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Beta versions"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Get new versions before everyone else. Best on a staging site."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Beta versions on."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Beta versions off."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Hide sensitive info on client sites"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Hides your email, licence key, prices and invoices from this site’s admin, for sites you build for clients. You can turn it back on from My Account on xplodedthemes.com."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Sensitive info is now hidden on this site."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Sensitive info is shown again."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Payments and invoices"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Your XplodedThemes account"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Manage subscriptions, invoices and licences in one place."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Open My Account"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Show payments"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Deactivate licence"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Frees this site’s seat so you can use the licence on another site. Pro features stop here until you activate a licence again; your settings stay."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Keep it"
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Licence deactivated on this site."
+msgstr ""
+
+#: build/admin/account.js:11
+msgid "Deactivate now"
+msgstr ""
+
+#: build/admin/account.js:11
+#: build/admin/hub.js:18
+msgid "Get support"
+msgstr ""
+
+#: build/admin/account.js:11
+#: build/admin/account.js:12
+#: build/admin/dashboard.js:26
+#: build/admin/hub.js:18
+#: build/admin/index.js:4
+#: build/admin/index.js:32
+msgid "What’s new"
+msgstr ""
+
+#: build/admin/account.js:11
+#: build/admin/account.js:13
+#: build/admin/index.js:4
+#: build/admin/index.js:32
+msgid "Affiliate programme"
+msgstr ""
+
+#. translators: 1: plugin version, 2: framework version
+#: build/admin/account.js:12
+msgid "Version %1$s · XT Framework %2$s"
+msgstr ""
+
+#. translators: %s: plugin name
+#: build/admin/account.js:13
+msgid "Every %s release, newest first."
+msgstr ""
+
+#: build/admin/account.js:13
+msgid "Recommend XplodedThemes plugins to your clients and audience, and earn a commission on every sale you refer."
+msgstr ""
+
+#: build/admin/account.js:13
+msgid "commission on every sale"
+msgstr ""
+
+#. translators: %d: days
+#. translators: %d: number of days
+#: build/admin/account.js:14
+#: build/admin/dashboard.js:23
+msgid "%d days"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "referral window after a click"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "First sale"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "commission on renewals, for life"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "commission on renewals too"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "commission on the first payment"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "You’re an affiliate"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Application received"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Application not accepted"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Affiliate account paused"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Your links, sales and payouts are in your affiliate area."
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "We review every application within 14 days and reply by email."
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "You can apply again with more detail about how you’ll promote us."
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Contact us through support to sort it out."
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Open affiliate area"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Application sent. Thank you!"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Apply"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Takes two minutes. Payouts go to your PayPal account."
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Programme terms"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Full name"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Your account email."
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "PayPal email"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Your website"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Other sites (optional)"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Separate them with commas."
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Where you’ll promote us"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Social media"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Mobile apps"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "How will you promote us?"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Your blog, newsletter, client work, YouTube channel… a few lines are enough."
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Your audience (optional)"
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Monthly visitors, subscribers or followers, roughly."
+msgstr ""
+
+#: build/admin/account.js:14
+msgid "Send application"
 msgstr ""
 
 #: build/admin/checklist.js:1
@@ -1457,6 +3254,42 @@ msgstr ""
 msgid "Get started: %1$d of %2$d"
 msgstr ""
 
+#: build/admin/compare.js:1
+msgid "Included"
+msgstr ""
+
+#: build/admin/compare.js:1
+msgid "Not included"
+msgstr ""
+
+#. translators: %s: plugin name
+#: build/admin/compare.js:1
+msgid "Built from %s’s own settings, so it always matches what your licence turns on."
+msgstr ""
+
+#: build/admin/compare.js:1
+#: build/admin/index.js:14
+#: build/admin/index.js:32
+#: build/admin/insights.js:8
+msgid "Purchase"
+msgstr ""
+
+#: build/admin/compare.js:1
+#: build/admin/index.js:24
+msgid "Setting"
+msgstr ""
+
+#: build/admin/compare.js:1
+#: build/admin/index.js:4
+#: build/admin/index.js:22
+#: build/admin/index.js:79
+msgid "Modules"
+msgstr ""
+
+#: build/admin/compare.js:1
+msgid "Pro adds"
+msgstr ""
+
 #. translators: %s: expiry date
 #: build/admin/dashboard.js:4
 msgid "Licence active until %s"
@@ -1467,133 +3300,264 @@ msgid "Licence active"
 msgstr ""
 
 #: build/admin/dashboard.js:4
-msgid "Licence expired"
-msgstr ""
-
-#: build/admin/dashboard.js:4
+#: build/admin/dashboard.js:10
 msgid "No licence"
 msgstr ""
 
 #: build/admin/dashboard.js:4
-msgid "Dismiss this notice"
+#: build/admin/index.js:1
+msgid "New"
+msgstr ""
+
+#. translators: %d: number of days
+#: build/admin/dashboard.js:5
+msgid "none in the %d days before"
+msgstr ""
+
+#: build/admin/dashboard.js:5
+msgid "Same"
+msgstr ""
+
+#. translators: %d: number of days
+#: build/admin/dashboard.js:6
+msgid "the same as the %d days before"
+msgstr ""
+
+#. translators: 1: percentage, 2: number of days
+#: build/admin/dashboard.js:7
+msgid "up %1$d%% on the %2$d days before"
+msgstr ""
+
+#. translators: 1: percentage, 2: number of days
+#: build/admin/dashboard.js:8
+msgid "down %1$d%% on the %2$d days before"
+msgstr ""
+
+#: build/admin/dashboard.js:8
+#: build/admin/dashboard.js:13
+#: build/admin/index.js:4
+#: build/admin/index.js:79
+#: build/admin/insights.js:12
+msgid "Insights"
+msgstr ""
+
+#: build/admin/dashboard.js:8
+msgid "What XT did for your store"
+msgstr ""
+
+#. translators: 1: number of days, 2: the same number
+#: build/admin/dashboard.js:9
+msgid "Last %1$d days, compared with the %2$d days before."
+msgstr ""
+
+#. translators: %s: error message
+#: build/admin/dashboard.js:10
+msgid "Insights could not load. %s"
+msgstr ""
+
+#: build/admin/dashboard.js:10
+msgid "No shopper activity in this period yet"
+msgstr ""
+
+#: build/admin/dashboard.js:10
+msgid "As shoppers save, search, compare and add to cart with your XT plugins, the numbers show up here. Nothing to set up."
+msgstr ""
+
+#: build/admin/dashboard.js:10
+msgid "XT plugins with Insights count what shoppers do with them. None of your plugins records activity yet."
+msgstr ""
+
+#: build/admin/dashboard.js:10
+msgid "Problem:"
+msgstr ""
+
+#: build/admin/dashboard.js:10
+msgid "Warning:"
+msgstr ""
+
+#: build/admin/dashboard.js:10
+msgid "To do:"
+msgstr ""
+
+#: build/admin/dashboard.js:10
+msgid "Show the checks"
+msgstr ""
+
+#. translators: %s: plugin name
+#: build/admin/dashboard.js:11
+msgid ": open the %s account"
+msgstr ""
+
+#. translators: %s: version
+#: build/admin/dashboard.js:12
+#: build/admin/hub.js:15
+msgid "v%s"
+msgstr ""
+
+#. translators: %s: new version
+#. translators: %s: version
+#: build/admin/dashboard.js:13
+#: build/admin/hub.js:7
+msgid "%s available"
+msgstr ""
+
+#: build/admin/dashboard.js:13
+#: build/admin/hub.js:16
+#: build/admin/index.js:4
+#: build/admin/index.js:22
+#: build/admin/index.js:79
+#: build/admin/index.js:89
+msgid "Settings"
+msgstr ""
+
+#. translators: %s: suggestion title
+#: build/admin/dashboard.js:14
+msgid "Not interested: %s"
+msgstr ""
+
+#: build/admin/dashboard.js:14
+msgid "New plugins"
+msgstr ""
+
+#. translators: %s: announcement title
+#: build/admin/dashboard.js:15
+msgid "Dismiss: %s"
 msgstr ""
 
 #. translators: %d: number of checks that need attention
-#: build/admin/dashboard.js:5
+#: build/admin/dashboard.js:16
 msgid "%d check needs attention."
 msgid_plural "%d checks need attention."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin/dashboard.js:5
+#: build/admin/dashboard.js:16
 msgid "Everything is in place."
 msgstr ""
 
-#: build/admin/dashboard.js:5
+#: build/admin/dashboard.js:16
 msgid "No checks reported."
 msgstr ""
 
 #. translators: 1: framework version, 2: plugin name
-#: build/admin/dashboard.js:6
+#: build/admin/dashboard.js:17
 msgid "Running framework %1$s from %2$s"
 msgstr ""
 
 #. translators: %s: framework version
-#: build/admin/dashboard.js:7
+#: build/admin/dashboard.js:18
 msgid "Running framework %s"
 msgstr ""
 
-#: build/admin/dashboard.js:7
-msgid "Your XT plugins"
+#. translators: %d: number of plugin updates
+#: build/admin/dashboard.js:19
+msgid "%d XT plugin update is available."
+msgid_plural "%d XT plugin updates are available."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of Pro plugins
+#: build/admin/dashboard.js:20
+msgid "%d Pro plugin has no licence yet: activate it to get updates and support."
+msgid_plural "%d Pro plugins have no licence yet: activate them to get updates and support."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of plugins
+#: build/admin/dashboard.js:21
+msgid "Finish setting up %d plugin."
+msgid_plural "Finish setting up %d plugins."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of system checks
+#: build/admin/dashboard.js:22
+msgid "%d system check needs a look."
+msgid_plural "%d system checks need a look."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin/dashboard.js:22
+msgid "Your store with XT"
 msgstr ""
 
-#: build/admin/dashboard.js:7
-msgid "Versions, licences, updates and status in one place."
+#: build/admin/dashboard.js:22
+msgid "Period"
+msgstr ""
+
+#. translators: %s: error message
+#: build/admin/dashboard.js:24
+msgid "The dashboard could not load. %s"
+msgstr ""
+
+#: build/admin/dashboard.js:24
+msgid "Your plugins"
 msgstr ""
 
 #. translators: %s: file name
-#: build/admin/dashboard.js:8
+#: build/admin/dashboard.js:25
 #: build/admin/insights.js:13
 msgid "%s downloaded."
 msgstr ""
 
 #. translators: %s: error message
-#: build/admin/dashboard.js:9
+#: build/admin/dashboard.js:26
 #: build/admin/insights.js:14
 msgid "Export failed. %s"
 msgstr ""
 
-#: build/admin/dashboard.js:9
+#: build/admin/dashboard.js:26
 msgid "Preparing…"
 msgstr ""
 
-#: build/admin/dashboard.js:9
+#: build/admin/dashboard.js:26
 msgid "Export all XT settings"
 msgstr ""
 
-#. translators: %s: error message
-#: build/admin/dashboard.js:10
-msgid "The dashboard could not load. %s"
-msgstr ""
-
-#: build/admin/dashboard.js:10
-#: build/admin/fields.js:14
-#: build/admin/index.js:11
-#: build/admin/index.js:32
-#: build/admin/insights.js:15
-msgid "Try again"
-msgstr ""
-
-#: build/admin/dashboard.js:10
-msgid "Loading your XT plugins…"
-msgstr ""
-
-#: build/admin/dashboard.js:10
-msgid "Installed"
-msgstr ""
-
-#. translators: %d: number of plugin updates
-#: build/admin/dashboard.js:11
-msgid "%d update available"
-msgid_plural "%d updates available"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: new version
-#: build/admin/dashboard.js:12
-msgid "Update to %s"
-msgstr ""
-
-#. translators: %s: plugin version
-#: build/admin/dashboard.js:13
-msgid "Version %s"
-msgstr ""
-
-#. translators: %s: framework version
-#: build/admin/dashboard.js:14
-msgid "Ships framework %s"
-msgstr ""
-
-#: build/admin/dashboard.js:14
-#: build/admin/index.js:4
-#: build/admin/index.js:11
-#: build/admin/index.js:14
-#: build/admin/index.js:20
-msgid "Settings"
-msgstr ""
-
-#: build/admin/dashboard.js:14
+#: build/admin/dashboard.js:26
 msgid "No XT plugins found"
 msgstr ""
 
-#: build/admin/dashboard.js:14
-#: build/admin/index.js:11
-#: build/admin/index.js:27
-msgid "System status"
+#: build/admin/dashboard.js:26
+msgid "Store status"
 msgstr ""
 
+#: build/admin/dashboard.js:26
+msgid "Needs your attention"
+msgstr ""
+
+#: build/admin/dashboard.js:26
+msgid "All good."
+msgstr ""
+
+#: build/admin/dashboard.js:26
+msgid "Plugins are up to date, licences are fine and every check passes."
+msgstr ""
+
+#: build/admin/dashboard.js:26
+msgid "Do more"
+msgstr ""
+
+#: build/admin/dashboard.js:26
+msgid "System health"
+msgstr ""
+
+#. translators: %d: number of checks
+#: build/admin/dashboard.js:27
+msgid "%d check passes."
+msgid_plural "All %d checks pass."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of passing checks
+#: build/admin/dashboard.js:28
+msgid "%d passing check"
+msgid_plural "%d passing checks"
+msgstr[0] ""
+msgstr[1] ""
+
 #: build/admin/fields.js:1
-#: build/admin/index.js:22
+#: build/admin/index.js:24
 msgid "On"
 msgstr ""
 
@@ -1606,6 +3570,8 @@ msgid "Order"
 msgstr ""
 
 #: build/admin/fields.js:1
+#: build/admin/index.js:6
+#: build/admin/index.js:12
 #: build/admin/insights.js:5
 msgid "Actions"
 msgstr ""
@@ -1661,12 +3627,13 @@ msgid "“%s” removed."
 msgstr ""
 
 #: build/admin/fields.js:7
-#: build/admin/fields.js:18
-#: build/admin/index.js:31
+#: build/admin/fields.js:17
+#: build/admin/setup.js:3
 msgid "Done"
 msgstr ""
 
 #: build/admin/fields.js:7
+#: build/admin/hub.js:18
 msgid "Nothing here yet."
 msgstr ""
 
@@ -1681,383 +3648,917 @@ msgstr[1] ""
 msgid "Add the first one below."
 msgstr ""
 
-#. translators: 1: number of items, 2: maximum
-#. translators: 1: matches, 2: total settings
-#: build/admin/fields.js:9
-#: build/admin/index.js:15
-msgid "%1$d of %2$d"
-msgstr ""
-
 #: build/admin/fields.js:9
 msgid "Drag rows or use the arrows to reorder."
 msgstr ""
 
-#. translators: %d: attachment id
+#: build/admin/fields.js:9
+msgid "Light"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Regular"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Medium"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Semibold"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Bold"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Extra bold"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Black"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Font"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Theme font"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Weight"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Size"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "For example 16px or 1.2em"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Letter spacing"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Letter case"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "As typed"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Capitalised"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Uppercase"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Lowercase"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Italic"
+msgstr ""
+
+#: build/admin/fields.js:9
+msgid "Colour"
+msgstr ""
+
+#. translators: %s: setting name
 #: build/admin/fields.js:10
-msgid "File #%d is missing"
+msgid "%s colour"
 msgstr ""
 
 #: build/admin/fields.js:10
+msgid "Top"
+msgstr ""
+
+#: build/admin/fields.js:10
+#: build/admin/index.js:19
+#: build/admin/index.js:20
+msgid "Right"
+msgstr ""
+
+#: build/admin/fields.js:10
+msgid "Bottom"
+msgstr ""
+
+#: build/admin/fields.js:10
+#: build/admin/index.js:19
+#: build/admin/index.js:20
+msgid "Left"
+msgstr ""
+
+#. translators: %d: attachment id
+#: build/admin/fields.js:11
+msgid "File #%d is missing"
+msgstr ""
+
+#: build/admin/fields.js:11
 msgid "Use this file"
 msgstr ""
 
 #. translators: %s: file types, e.g. PNG, SVG
-#: build/admin/fields.js:11
+#: build/admin/fields.js:12
 msgid "Choose a %s file."
 msgstr ""
 
-#: build/admin/fields.js:11
-#: build/admin/fields.js:14
+#: build/admin/fields.js:12
+#: build/admin/fields.js:13
 msgid "The media library is not available on this page."
 msgstr ""
 
-#: build/admin/fields.js:11
+#: build/admin/fields.js:12
+#: build/admin/fields.js:20
 msgid "Replace"
 msgstr ""
 
-#: build/admin/fields.js:11
+#: build/admin/fields.js:12
+#: build/admin/index.js:20
 msgid "Choose…"
 msgstr ""
 
-#: build/admin/fields.js:11
+#: build/admin/fields.js:12
 msgid "Remove"
 msgstr ""
 
-#: build/admin/fields.js:11
-#: build/admin/fields.js:17
-msgid "Search products…"
-msgstr ""
-
-#: build/admin/fields.js:11
-msgid "Type to search…"
+#: build/admin/fields.js:12
+msgid "Uploaded icon"
 msgstr ""
 
 #. translators: %s: setting name
-#: build/admin/fields.js:12
-msgid "Chosen for %s"
-msgstr ""
-
-#. translators: %s: item name
 #: build/admin/fields.js:13
-#: build/admin/fields.js:17
-#: build/admin/fields.js:18
-msgid "Remove %s"
+msgid "Upload an SVG for %s"
 msgstr ""
 
 #: build/admin/fields.js:13
-msgid "Uploaded icon"
+msgid "Use this icon"
+msgstr ""
+
+#: build/admin/fields.js:13
+msgid "Choose an SVG file."
+msgstr ""
+
+#: build/admin/fields.js:13
+msgid "Replace SVG"
+msgstr ""
+
+#: build/admin/fields.js:13
+msgid "Upload SVG"
 msgstr ""
 
 #: build/admin/fields.js:13
 msgid "Uploaded"
 msgstr ""
 
-#. translators: %s: setting name
-#: build/admin/fields.js:14
-msgid "Upload an SVG for %s"
+#: build/admin/fields.js:13
+msgid "Choose an icon"
 msgstr ""
 
-#: build/admin/fields.js:14
-msgid "Use this icon"
+#: build/admin/fields.js:13
+msgid "Filter icons"
 msgstr ""
 
-#: build/admin/fields.js:14
-msgid "Choose an SVG file."
-msgstr ""
-
-#: build/admin/fields.js:14
-msgid "Replace SVG"
-msgstr ""
-
-#: build/admin/fields.js:14
-msgid "Upload SVG"
+#: build/admin/fields.js:13
+msgid "No icons match."
 msgstr ""
 
 #. translators: %s: attribute name, e.g. Color
-#: build/admin/fields.js:15
+#: build/admin/fields.js:14
 msgid "Search %s terms…"
 msgstr ""
 
-#: build/admin/fields.js:15
+#: build/admin/fields.js:14
 msgid "Could not load the attributes."
 msgstr ""
 
-#: build/admin/fields.js:15
+#: build/admin/fields.js:14
 #: build/admin/index.js:33
 msgid "Attribute"
 msgstr ""
 
-#: build/admin/fields.js:15
+#: build/admin/fields.js:14
 msgid "Choose an attribute…"
 msgstr ""
 
-#: build/admin/fields.js:15
+#: build/admin/fields.js:14
 msgid "Loading attributes…"
 msgstr ""
 
-#: build/admin/fields.js:15
+#: build/admin/fields.js:14
 msgid "No attributes in this store yet."
 msgstr ""
 
-#: build/admin/fields.js:15
+#: build/admin/fields.js:14
 msgid "Could not load the terms."
 msgstr ""
 
-#: build/admin/fields.js:15
+#: build/admin/fields.js:14
 msgid "This attribute has no terms yet."
 msgstr ""
 
-#: build/admin/fields.js:15
+#: build/admin/fields.js:14
 msgid "Loading terms…"
 msgstr ""
 
-#: build/admin/fields.js:15
+#: build/admin/fields.js:14
 msgid "This attribute is no longer in the store."
 msgstr ""
 
 #. translators: %s: attribute name, e.g. Color
-#: build/admin/fields.js:16
+#: build/admin/fields.js:15
 msgid "Chosen %s terms"
 msgstr ""
 
+#. translators: %s: item name
+#: build/admin/fields.js:16
 #: build/admin/fields.js:17
+#: build/admin/index.js:4
+msgid "Remove %s"
+msgstr ""
+
+#: build/admin/fields.js:16
 msgid "Search categories…"
 msgstr ""
 
-#: build/admin/fields.js:17
+#: build/admin/fields.js:16
 msgid "Search tags…"
 msgstr ""
 
-#: build/admin/fields.js:17
+#: build/admin/fields.js:16
+#: build/admin/index.js:4
+msgid "Search products…"
+msgstr ""
+
+#: build/admin/fields.js:16
 msgid "Chosen"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "Nothing to choose from."
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 #: build/admin/index.js:33
 msgid "Logged in"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "Guest"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 #: build/admin/index.js:33
 msgid "On sale"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "Not on sale"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "Min"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "Max"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 #: build/admin/insights.js:12
 msgid "From"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 #: build/admin/insights.js:12
 msgid "To"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "Needs a fix"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "Edit conditions"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "Add a condition"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "Show when"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "Match"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "all conditions match"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "any condition matches"
 msgstr ""
 
-#: build/admin/fields.js:18
-#: build/admin/index.js:23
+#: build/admin/fields.js:17
+#: build/admin/index.js:25
 msgid "or"
 msgstr ""
 
-#: build/admin/fields.js:18
+#: build/admin/fields.js:17
 msgid "and"
 msgstr ""
 
 #. translators: %d: condition number
-#: build/admin/fields.js:19
+#: build/admin/fields.js:18
 msgid "Condition %d"
 msgstr ""
 
-#: build/admin/fields.js:19
+#: build/admin/fields.js:18
 msgid "Comparison"
 msgstr ""
 
 #. translators: %d: condition number
-#: build/admin/fields.js:20
+#: build/admin/fields.js:19
 msgid "Remove condition %d"
 msgstr ""
 
-#: build/admin/fields.js:20
+#: build/admin/fields.js:19
 msgid "Add condition"
 msgstr ""
 
-#: build/admin/index.js:1
-msgid "OK"
+#: build/admin/fields.js:19
+#: build/admin/index.js:53
+msgid "Set in wp-config.php"
 msgstr ""
 
-#: build/admin/index.js:1
-msgid "Check"
-msgstr ""
-
-#: build/admin/index.js:1
-msgid "Problem"
-msgstr ""
-
-#: build/admin/index.js:1
-msgid "Running checks…"
-msgstr ""
-
-#: build/admin/index.js:2
-msgid "%s, Pro"
-msgstr ""
-
-#: build/admin/index.js:2
-msgid "Close"
-msgstr ""
-
-#. translators: %s: plugin name
-#: build/admin/index.js:2
-msgid "Part of %s Pro."
-msgstr ""
-
-#: build/admin/index.js:2
-#: build/admin/index.js:31
-#: build/admin/index.js:32
-#: build/admin/insights.js:8
-msgid "Start free trial"
+#: build/admin/fields.js:19
+msgid "Will be cleared when you save"
 msgstr ""
 
 #. translators: %s: setting name
-#. translators: %s: module name
-#: build/admin/index.js:3
-#: build/admin/index.js:7
-#: build/admin/index.js:20
-msgid "Pro: about %s"
+#: build/admin/fields.js:20
+msgid "Replace %s"
 msgstr ""
 
-#: build/admin/index.js:3
-#: build/admin/index.js:27
-#: build/admin/index.js:32
-msgid "Loading…"
+#. translators: %s: setting name
+#: build/admin/fields.js:21
+msgid "Clear %s"
 msgstr ""
 
-#. translators: 1: setting, 2: device
-#: build/admin/index.js:3
-msgid "%1$s, %2$s"
-msgstr ""
-
-#: build/admin/index.js:3
-#: build/admin/index.js:33
-msgid "Desktop"
-msgstr ""
-
-#: build/admin/index.js:3
-#: build/admin/index.js:33
-msgid "Tablet"
-msgstr ""
-
-#: build/admin/index.js:3
-#: build/admin/index.js:33
-msgid "Phone"
-msgstr ""
-
-#. translators: %s: name of the colour that applies
-#: build/admin/index.js:4
-msgid "Theme default (%s)"
-msgstr ""
-
-#: build/admin/index.js:4
-msgid "none"
-msgstr ""
-
-#: build/admin/index.js:4
-msgid "More colours"
-msgstr ""
-
-#: build/admin/index.js:4
-msgid "Custom colour"
-msgstr ""
-
-#: build/admin/index.js:4
-msgid "More"
-msgstr ""
-
-#: build/admin/index.js:4
-msgid "Custom"
-msgstr ""
-
-#: build/admin/index.js:4
-msgid "Custom colours stay the same in dark mode. Pick a theme colour to follow the theme."
-msgstr ""
-
-#: build/admin/index.js:4
-msgid "Use theme default"
-msgstr ""
-
-#: build/admin/index.js:4
-msgid "Theme colours"
-msgstr ""
-
-#: build/admin/index.js:4
-msgid "— Select a page —"
-msgstr ""
-
-#: build/admin/index.js:4
-msgid "Loading pages…"
-msgstr ""
-
-#: build/admin/index.js:4
+#: build/admin/fields.js:21
 #: build/admin/index.js:11
-#: build/admin/index.js:20
-#: build/admin/index.js:31
-msgid "Modules"
+#: build/admin/index.js:19
+msgid "Clear"
+msgstr ""
+
+#: build/admin/fields.js:21
+msgid "Paste the new key"
+msgstr ""
+
+#: build/admin/fields.js:21
+msgid "Paste your key"
+msgstr ""
+
+#: build/admin/fields.js:21
+msgid "Hide the key"
+msgstr ""
+
+#: build/admin/fields.js:21
+msgid "Show the key"
+msgstr ""
+
+#: build/admin/hub.js:1
+msgid "Pro, no licence"
+msgstr ""
+
+#: build/admin/hub.js:1
+#: build/admin/index.js:2
+msgid "OK"
+msgstr ""
+
+#: build/admin/hub.js:1
+#: build/admin/index.js:2
+msgid "Check"
+msgstr ""
+
+#: build/admin/hub.js:1
+#: build/admin/index.js:2
+msgid "Problem"
+msgstr ""
+
+#: build/admin/hub.js:1
+msgid "Checks run again."
+msgstr ""
+
+#: build/admin/hub.js:1
+#: build/admin/hub.js:18
+#: build/admin/index.js:29
+#: build/admin/index.js:79
+msgid "System status"
+msgstr ""
+
+#: build/admin/hub.js:1
+msgid "What your site runs, and whether it meets what the XT plugins need. Copy the report into a support ticket and we can help faster."
+msgstr ""
+
+#: build/admin/hub.js:1
+#: build/admin/index.js:29
+msgid "Run checks again"
+msgstr ""
+
+#: build/admin/hub.js:1
+msgid "Download"
+msgstr ""
+
+#: build/admin/hub.js:1
+msgid "Report copied. Paste it into your support ticket."
+msgstr ""
+
+#: build/admin/hub.js:1
+msgid "Copy report"
+msgstr ""
+
+#. translators: %d: number of problems
+#: build/admin/hub.js:2
+msgid "%d requirement is not met"
+msgid_plural "%d requirements are not met"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of warnings
+#: build/admin/hub.js:3
+msgid "%d thing to check"
+msgid_plural "%d things to check"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin/hub.js:3
+msgid "Everything the XT plugins need is in place."
+msgstr ""
+
+#. translators: 1: passing checks, 2: total checks
+#: build/admin/hub.js:4
+msgid "%1$d of %2$d checks pass"
+msgstr ""
+
+#. translators: %d: number of templates
+#: build/admin/hub.js:5
+msgid "%d outdated template"
+msgid_plural "%d outdated templates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin/hub.js:5
+msgid "Requirements"
+msgstr ""
+
+#: build/admin/hub.js:5
+msgid "Active XT plugins (network)"
+msgstr ""
+
+#: build/admin/hub.js:5
+msgid "Active XT plugins"
+msgstr ""
+
+#: build/admin/hub.js:5
+msgid "Framework"
+msgstr ""
+
+#: build/admin/hub.js:5
+msgid "Folder"
+msgstr ""
+
+#: build/admin/hub.js:5
+msgid "(older than the active framework)"
+msgstr ""
+
+#: build/admin/hub.js:5
+msgid "No active XT plugins."
+msgstr ""
+
+#: build/admin/hub.js:5
+msgid "Shared modules"
+msgstr ""
+
+#. translators: %s: plugin names
+#: build/admin/hub.js:6
+msgid "Shared by %s"
+msgstr ""
+
+#: build/admin/hub.js:6
+msgid "Active theme"
+msgstr ""
+
+#: build/admin/hub.js:7
+msgid "Parent theme"
+msgstr ""
+
+#: build/admin/hub.js:7
+msgid "WooCommerce support"
+msgstr ""
+
+#: build/admin/hub.js:7
+msgid "Declared"
+msgstr ""
+
+#: build/admin/hub.js:7
+msgid "Not declared"
+msgstr ""
+
+#: build/admin/hub.js:7
+msgid "How to update outdated templates"
+msgstr ""
+
+#: build/admin/hub.js:7
+msgid "How overrides work"
+msgstr ""
+
+#: build/admin/hub.js:7
+msgid "Your theme does not override any XT plugin template."
+msgstr ""
+
+#. translators: %d: number of files
+#: build/admin/hub.js:8
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of outdated templates
+#: build/admin/hub.js:9
+msgid "%d outdated"
+msgid_plural "%d outdated"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: theme version, 2: plugin version
+#: build/admin/hub.js:10
+msgid "version %1$s, current is %2$s"
+msgstr ""
+
+#: build/admin/hub.js:10
+msgid "Site"
+msgstr ""
+
+#: build/admin/hub.js:10
+msgid "Site URL"
+msgstr ""
+
+#: build/admin/hub.js:10
+msgid "Server IP"
+msgstr ""
+
+#: build/admin/hub.js:10
+#: build/admin/hub.js:17
+msgid "WordPress"
+msgstr ""
+
+#: build/admin/hub.js:10
+msgid "multisite"
+msgstr ""
+
+#: build/admin/hub.js:10
+msgid "PHP"
+msgstr ""
+
+#: build/admin/hub.js:10
+msgid "Licensing SDK"
+msgstr ""
+
+#: build/admin/hub.js:10
+msgid "Full PHP information"
+msgstr ""
+
+#. translators: %s: number like 10k
+#: build/admin/hub.js:11
+msgid "%s+ stores"
+msgstr ""
+
+#. translators: %d: number
+#: build/admin/hub.js:12
+msgid "%d+ stores"
+msgstr ""
+
+#. translators: 1: rating, 2: number of ratings
+#: build/admin/hub.js:13
+msgid "%1$s out of 5 (%2$d ratings)"
+msgstr ""
+
+#. translators: 1: rating, 2: number of ratings
+#: build/admin/hub.js:14
+msgid "Rated %1$s out of 5 from %2$d ratings"
+msgstr ""
+
+#: build/admin/hub.js:14
+msgid "Installed. Activate it when you are ready."
+msgstr ""
+
+#: build/admin/hub.js:14
+msgid "Activated."
+msgstr ""
+
+#: build/admin/hub.js:14
+msgid "Deactivated. Its settings are kept."
+msgstr ""
+
+#: build/admin/hub.js:14
+msgid "Updated."
+msgstr ""
+
+#: build/admin/hub.js:14
+msgid "Installing…"
+msgstr ""
+
+#: build/admin/hub.js:14
+msgid "Activating…"
+msgstr ""
+
+#: build/admin/hub.js:14
+msgid "Updating…"
+msgstr ""
+
+#: build/admin/hub.js:15
+msgid "Network active"
+msgstr ""
+
+#: build/admin/hub.js:15
+msgid "Pro active"
+msgstr ""
+
+#: build/admin/hub.js:15
+#: build/admin/hub.js:18
+#: build/admin/index.js:1
+msgid "Installed"
+msgstr ""
+
+#: build/admin/hub.js:15
+msgid "Install free"
+msgstr ""
+
+#. translators: %s: version
+#: build/admin/hub.js:16
+msgid "Update to %s"
+msgstr ""
+
+#: build/admin/hub.js:16
+msgid "Open"
+msgstr ""
+
+#: build/admin/hub.js:16
+msgid "Product info"
+msgstr ""
+
+#: build/admin/hub.js:16
+msgid "Manage in Network Admin"
+msgstr ""
+
+#: build/admin/hub.js:16
+msgid "Every XT plugin, one licence"
+msgstr ""
+
+#: build/admin/hub.js:16
+msgid "All Access unlocks Pro in every plugin shown here, and in every one we add to it while you are a member. It costs less than buying them one by one."
+msgstr ""
+
+#: build/admin/hub.js:16
+msgid "See All Access"
+msgstr ""
+
+#: build/admin/hub.js:16
+msgid "Compare the 3 bundles"
+msgstr ""
+
+#: build/admin/hub.js:16
+msgid "Inside All Access"
+msgstr ""
+
+#: build/admin/hub.js:16
+msgid "Pro in every plugin"
+msgstr ""
+
+#: build/admin/hub.js:16
+msgid "Every plugin we release while you are a member"
+msgstr ""
+
+#. translators: %s: date
+#: build/admin/hub.js:17
+msgid "Plugin list from xplodedthemes.com, checked %s."
+msgstr ""
+
+#: build/admin/hub.js:17
+msgid "This is the plugin list that came with your XT plugins. New XT plugins may be out since."
+msgstr ""
+
+#: build/admin/hub.js:17
+msgid "The list is up to date."
+msgstr ""
+
+#: build/admin/hub.js:17
+msgid "Check for new plugins"
+msgstr ""
+
+#: build/admin/hub.js:17
+#: build/admin/hub.js:18
+msgid "Browse plugins"
+msgstr ""
+
+#: build/admin/hub.js:17
+msgid "Every XT plugin starts Free, with more in Pro. They share one framework, so each one you add feels like part of the same store."
+msgstr ""
+
+#: build/admin/hub.js:17
+#: build/admin/index.js:33
+msgid "Category"
+msgstr ""
+
+#: build/admin/hub.js:17
+#: build/admin/index.js:24
+msgid "All"
+msgstr ""
+
+#: build/admin/hub.js:17
+msgid "Show"
+msgstr ""
+
+#. translators: %d: number of plugins
+#: build/admin/hub.js:18
+msgid "Not installed (%d)"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "You have every XT plugin."
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Our dedicated support team answers every ticket, and bugs are usually fixed within 24 to 48 hours."
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Open a ticket"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Questions, bugs, setup help or a feature you wish existed."
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Go to support"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Guides for every plugin, template overrides and hooks for developers."
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Read the docs"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Get an answer on the first reply"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Update your XT plugins"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "The fix may already be out."
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Check for updates"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Add your system report"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Versions, theme and server details in one paste."
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "System report copied. Paste it into your ticket."
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Could not copy. Open System status and download the report instead."
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Copy system report"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "View it first"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Tell us the steps"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "What you clicked, what you expected and what happened. A screenshot or page link helps a lot."
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "Overview"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "What’s new in XT Framework"
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "The framework every XT plugin runs on: settings screens, Insights, emails and this dashboard."
+msgstr ""
+
+#: build/admin/hub.js:18
+msgid "XT dashboard"
+msgstr ""
+
+#: build/admin/index.js:1
+msgid "Fix"
+msgstr ""
+
+#: build/admin/index.js:1
+msgid "Update"
+msgstr ""
+
+#: build/admin/index.js:1
+msgid "Faster"
+msgstr ""
+
+#: build/admin/index.js:1
+msgid "Tweak"
+msgstr ""
+
+#: build/admin/index.js:1
+msgid "Security"
+msgstr ""
+
+#: build/admin/index.js:1
+msgid "Developers"
+msgstr ""
+
+#: build/admin/index.js:1
+msgid "Better"
+msgstr ""
+
+#: build/admin/index.js:1
+msgid "No release notes yet"
+msgstr ""
+
+#. translators: %d: number of older releases
+#: build/admin/index.js:2
+msgid "Show %d older release"
+msgid_plural "Show %d older releases"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin/index.js:2
+msgid "Running checks…"
+msgstr ""
+
+#. translators: %d: number of items
+#: build/admin/index.js:3
+msgid "%d items"
+msgstr ""
+
+#: build/admin/index.js:3
+msgid "Search failed."
 msgstr ""
 
 #: build/admin/index.js:4
-#: build/admin/index.js:11
-#: build/admin/insights.js:12
-msgid "Insights"
+msgid "Search people…"
 msgstr ""
 
 #: build/admin/index.js:4
-#: build/admin/index.js:11
-#: build/admin/index.js:27
+msgid "Type to search…"
+msgstr ""
+
+#: build/admin/index.js:4
+msgid "Nothing found."
+msgstr ""
+
+#: build/admin/index.js:4
+msgid "Nothing to pick yet."
+msgstr ""
+
+#: build/admin/index.js:4
+#: build/admin/index.js:29
+#: build/admin/index.js:79
 msgid "Tools"
 msgstr ""
 
@@ -2066,711 +4567,549 @@ msgid "Search settings, modules and tools"
 msgstr ""
 
 #: build/admin/index.js:4
+#: build/admin/index.js:7
+msgid "Search"
+msgstr ""
+
+#: build/admin/index.js:4
 msgid "Search settings"
 msgstr ""
 
 #: build/admin/index.js:4
+msgid "(new release)"
+msgstr ""
+
+#. translators: %s: plugin name
+#: build/admin/index.js:5
+msgid "Every Pro feature of %s."
+msgstr ""
+
+#: build/admin/index.js:5
+msgid "All Access and bundles"
+msgstr ""
+
+#: build/admin/index.js:5
+msgid "Want more than one plugin? Every XT plugin, for less."
+msgstr ""
+
+#: build/admin/index.js:5
 msgid "More pages"
 msgstr ""
 
-#. translators: 1: setting, 2: section
-#: build/admin/index.js:4
-msgid "Open %1$s in %2$s"
-msgstr ""
-
-#: build/admin/index.js:4
-#: build/admin/index.js:17
-msgid "Advanced"
-msgstr ""
-
-#: build/admin/index.js:4
-msgid "Value for device"
-msgstr ""
-
-#. translators: %s: device name
 #: build/admin/index.js:5
+msgid "Every XT plugin, for less"
+msgstr ""
+
+#: build/admin/index.js:5
+msgid "move"
+msgstr ""
+
+#: build/admin/index.js:5
+msgid "choose"
+msgstr ""
+
+#: build/admin/index.js:5
+msgid "type to jump"
+msgstr ""
+
+#: build/admin/index.js:5
+msgid "close"
+msgstr ""
+
+#. translators: %s: what the actions are for
 #: build/admin/index.js:6
-msgid "%s value"
+msgid "More actions: %s"
 msgstr ""
 
 #: build/admin/index.js:6
-msgid "Differs by device"
+msgid "More actions"
 msgstr ""
+
+#. translators: %d: number of items
+#: build/admin/index.js:7
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
 
 #: build/admin/index.js:7
-msgid "Changed"
+msgid "Pages"
+msgstr ""
+
+#. translators: 1: first row, 2: last row, 3: total, 4: noun
+#: build/admin/index.js:8
+msgid "%1$d–%2$d of %3$d %4$s"
+msgstr ""
+
+#: build/admin/index.js:8
+msgid "Previous"
+msgstr ""
+
+#. translators: 1: page, 2: pages
+#: build/admin/index.js:9
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#: build/admin/index.js:9
+msgid "Next"
+msgstr ""
+
+#: build/admin/index.js:10
+#: build/admin/index.js:29
+msgid "Copied"
+msgstr ""
+
+#: build/admin/index.js:10
+msgid "Copy"
+msgstr ""
+
+#: build/admin/index.js:10
+msgid "Bulk actions"
+msgstr ""
+
+#. translators: %d: number of selected rows
+#: build/admin/index.js:11
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of rows
+#: build/admin/index.js:12
+msgid "%d result"
+msgid_plural "%d results"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin/index.js:12
+msgid "Select all on this page"
+msgstr ""
+
+#. translators: %s: row number
+#: build/admin/index.js:13
+msgid "Select row %s"
+msgstr ""
+
+#: build/admin/index.js:13
+msgid "Nothing to show yet."
+msgstr ""
+
+#: build/admin/index.js:13
+msgid "Want more than one plugin? All Access gets you every XT plugin for less."
+msgstr ""
+
+#: build/admin/index.js:13
+msgid "See the bundles"
+msgstr ""
+
+#: build/admin/index.js:14
+msgid "%s, Pro"
+msgstr ""
+
+#. translators: %s: plugin name
+#: build/admin/index.js:14
+msgid "Part of %s Pro."
 msgstr ""
 
 #. translators: %s: setting name
-#: build/admin/index.js:8
-msgid "Reset %s to its default"
-msgstr ""
-
-#: build/admin/index.js:8
-#: build/admin/index.js:27
-#: build/admin/index.js:29
-msgid "Reset"
-msgstr ""
-
-#: build/admin/index.js:8
-msgid "Unsaved changes"
-msgstr ""
-
-#: build/admin/index.js:8
-#: build/admin/index.js:10
-msgid "Saving…"
-msgstr ""
-
-#. translators: %d: number of settings with errors
-#: build/admin/index.js:9
-msgid "%d setting needs a fix"
-msgid_plural "%d settings need a fix"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of unsaved changes
-#: build/admin/index.js:10
-msgid "%d unsaved"
-msgid_plural "%d unsaved"
-msgstr[0] ""
-msgstr[1] ""
-
-#: build/admin/index.js:10
-msgid "change"
-msgid_plural "changes"
-msgstr[0] ""
-msgstr[1] ""
-
-#: build/admin/index.js:10
-msgid "All changes saved"
-msgstr ""
-
-#: build/admin/index.js:10
-msgid "Undo last change"
-msgstr ""
-
-#: build/admin/index.js:10
-#: build/admin/index.js:31
-#: build/admin/index.js:60
-msgid "Preview"
-msgstr ""
-
-#: build/admin/index.js:10
-msgid "Save changes"
-msgstr ""
-
-#. translators: %s: section name
-#: build/admin/index.js:10
-msgid "Following %s"
-msgstr ""
-
-#: build/admin/index.js:10
-msgid "Live preview"
-msgstr ""
-
-#: build/admin/index.js:10
-msgid "Close preview"
-msgstr ""
-
-#: build/admin/index.js:10
-msgid "Store preview"
-msgstr ""
-
-#: build/admin/index.js:10
-msgid "Wide preview: narrow the settings, widen the store"
-msgstr ""
-
-#: build/admin/index.js:10
-msgid "Wide preview"
-msgstr ""
-
-#: build/admin/index.js:10
-msgid "Preview device"
-msgstr ""
-
-#. translators: 1: device name, 2: width in pixels
-#: build/admin/index.js:11
-msgid "%1$s, %2$dpx"
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "State:"
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Preview state"
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Show parts"
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "The preview could not load."
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Store preview with your unsaved changes"
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "These settings don't change how the store looks."
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Following"
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Draft changes show only to you until you save."
-msgstr ""
-
-#: build/admin/index.js:11
-#: build/admin/index.js:27
-msgid "Export settings"
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Download all settings as a JSON file."
-msgstr ""
-
-#: build/admin/index.js:11
-#: build/admin/index.js:29
-msgid "Import settings"
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Load a settings file, with a dry run first."
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Reset settings"
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Put one section or everything back to the defaults."
-msgstr ""
-
-#: build/admin/index.js:11
-#: build/admin/index.js:29
-msgid "Settings history"
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Restore an earlier version of your settings."
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Checks for WooCommerce, the theme and caches, with Copy for support."
-msgstr ""
-
-#: build/admin/index.js:11
-#: build/admin/index.js:29
-#: build/admin/index.js:32
-msgid "Quick setup"
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "The setup questions, again."
-msgstr ""
-
-#: build/admin/index.js:11
-msgid "Sections"
-msgstr ""
-
-#. translators: %s: search text
-#: build/admin/index.js:12
-msgid "No settings match “%s”, but these pages do."
-msgstr ""
-
-#. translators: %d: number of settings
-#: build/admin/index.js:13
-msgid "%d setting"
-msgid_plural "%d settings"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: 1: search text, 2: number of sections
-#: build/admin/index.js:14
-msgid "match “%1$s” in %2$d section"
-msgid_plural "match “%1$s” in %2$d sections"
-msgstr[0] ""
-msgstr[1] ""
-
-#: build/admin/index.js:14
-msgid ", one of them Pro"
-msgstr ""
-
-#. translators: %d: number of Pro settings
-#: build/admin/index.js:14
-msgid ", %d of them Pro"
-msgstr ""
-
-#. translators: %s: search text
-#: build/admin/index.js:14
-msgid "No settings match “%s”."
-msgstr ""
-
-#: build/admin/index.js:14
-msgid "Try a word you'd see on the store, like heart, badge or share."
-msgstr ""
-
-#: build/admin/index.js:14
-msgid "In modules and tools"
-msgstr ""
-
-#: build/admin/index.js:14
-msgid "next result"
-msgstr ""
-
-#: build/admin/index.js:14
-msgid "open the first result"
-msgstr ""
-
-#: build/admin/index.js:14
-msgid "clear search"
-msgstr ""
-
-#: build/admin/index.js:14
-msgid "Search also reads help text, options, and Pro settings."
-msgstr ""
-
-#: build/admin/index.js:14
-msgid "Jump to section"
-msgstr ""
-
-#. translators: %d: number of settings
-#: build/admin/index.js:15
-msgid "Search %d settings"
-msgstr ""
-
-#. translators: %d: number of settings
-#: build/admin/index.js:15
-msgid "Search %d settings…"
-msgstr ""
-
-#: build/admin/index.js:15
-msgid "Clear search"
-msgstr ""
-
-#: build/admin/index.js:15
-msgid "Show changed only"
-msgstr ""
-
-#: build/admin/index.js:15
-msgid "Include Pro"
-msgstr ""
-
-#. translators: %d: number of settings
-#: build/admin/index.js:16
-msgid "Showing %d setting that differs from the defaults."
-msgid_plural "Showing %d settings that differ from the defaults."
-msgstr[0] ""
-msgstr[1] ""
-
-#: build/admin/index.js:16
-msgid "Show all"
-msgstr ""
-
-#: build/admin/index.js:16
-msgid "Nothing differs from the defaults."
-msgstr ""
-
-#: build/admin/index.js:16
-msgid "Every setting is as it was on activation."
-msgstr ""
-
-#: build/admin/index.js:16
-#: build/admin/index.js:17
-#: build/admin/index.js:18
-#: build/admin/index.js:19
-#: build/admin/index.js:31
-#: build/admin/index.js:32
-msgid "Compare Free and Pro"
-msgstr ""
-
 #. translators: %s: module name
+#: build/admin/index.js:15
+#: build/admin/index.js:22
+#: build/admin/index.js:73
+msgid "Pro: about %s"
+msgstr ""
+
+#. translators: 1: item name, 2: position, 3: number of items
+#: build/admin/index.js:16
+msgid "%1$s moved to position %2$d of %3$d"
+msgstr ""
+
+#. translators: %s: item name
 #: build/admin/index.js:17
-msgid "The %s module is off"
+msgid "Reorder %s (up and down arrows)"
 msgstr ""
 
 #: build/admin/index.js:17
-msgid "These settings are kept, but nothing uses them until the module is on."
+msgid "Filter"
 msgstr ""
 
-#: build/admin/index.js:17
-msgid "Turn on module"
-msgstr ""
-
-#: build/admin/index.js:17
-msgid "Nothing to set here right now."
-msgstr ""
-
-#. translators: %s: list of Pro settings
+#. translators: %s: setting name
 #: build/admin/index.js:18
-msgid "Pro adds: %s."
-msgstr ""
-
-#. translators: %s: list of Pro sections
-#: build/admin/index.js:19
-msgid "Pro adds %s."
+msgid "Filter %s"
 msgstr ""
 
 #: build/admin/index.js:19
+msgid "Nothing matches."
+msgstr ""
+
+#. translators: 1: left part name, 2: its share, 3: right part name, 4: its share.
+#: build/admin/index.js:20
+msgid "%1$s %2$s%%, %3$s %4$s%%"
+msgstr ""
+
+#: build/admin/index.js:20
+msgid "Presets"
+msgstr ""
+
+#: build/admin/index.js:20
+#: build/admin/index.js:33
+msgid "Desktop"
+msgstr ""
+
+#: build/admin/index.js:20
+#: build/admin/index.js:33
+msgid "Tablet"
+msgstr ""
+
+#: build/admin/index.js:20
+#: build/admin/index.js:33
+msgid "Phone"
+msgstr ""
+
+#. translators: %s: name of the colour that applies
+#: build/admin/index.js:21
+msgid "Theme default (%s)"
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "none"
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "More colours"
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "Custom colour"
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "This store"
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "Theme default"
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "Default"
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "Theme colours"
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "Custom colours stay the same in dark mode. Pick a theme colour to follow the theme."
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "Custom"
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "Use theme default"
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "— Select a page —"
+msgstr ""
+
+#: build/admin/index.js:21
+msgid "Loading pages…"
+msgstr ""
+
+#: build/admin/index.js:21
 msgid "Core"
 msgstr ""
 
-#: build/admin/index.js:19
+#: build/admin/index.js:21
 msgid "Features"
 msgstr ""
 
-#: build/admin/index.js:19
+#: build/admin/index.js:21
 msgid "Integrations"
 msgstr ""
 
-#: build/admin/index.js:19
+#: build/admin/index.js:21
 msgid "Always on"
 msgstr ""
 
 #. translators: %s: plugin name
-#: build/admin/index.js:21
+#: build/admin/index.js:23
 msgid "Turn parts of %s on or off. Each one says what it adds to your pages; sizes are estimates."
 msgstr ""
 
 #. translators: 1: number of modules, 2: number turned on
-#: build/admin/index.js:22
+#: build/admin/index.js:24
 msgid "%1$d modules · %2$d on"
 msgstr ""
 
-#: build/admin/index.js:22
+#: build/admin/index.js:24
 msgid "Filter modules"
 msgstr ""
 
-#: build/admin/index.js:22
-msgid "All"
-msgstr ""
-
-#: build/admin/index.js:22
+#: build/admin/index.js:24
 msgid "No modules here."
 msgstr ""
 
-#: build/admin/index.js:22
+#: build/admin/index.js:24
 msgid "Try another filter."
 msgstr ""
 
-#: build/admin/index.js:22
-#: build/admin/index.js:31
-msgid "Setting"
-msgstr ""
-
-#: build/admin/index.js:22
+#: build/admin/index.js:24
 msgid "Now"
 msgstr ""
 
-#: build/admin/index.js:22
+#: build/admin/index.js:24
 msgid "After"
 msgstr ""
 
 #. translators: %d: number of settings
-#: build/admin/index.js:23
+#: build/admin/index.js:25
 msgid "%d setting is skipped:"
 msgid_plural "%d settings are skipped:"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: file name, 2: plugin name
-#: build/admin/index.js:23
+#: build/admin/index.js:25
 msgid "“%1$s” isn’t a %2$s settings file. Export one from Tools on the other site, then try again."
 msgstr ""
 
 #. translators: %d: number of settings
-#: build/admin/index.js:23
+#: build/admin/index.js:25
 msgid "Imported %d setting."
 msgid_plural "Imported %d settings."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin/index.js:23
+#: build/admin/index.js:25
 msgid "Drop a settings file here"
 msgstr ""
 
-#: build/admin/index.js:23
+#: build/admin/index.js:25
 msgid "choose a file"
 msgstr ""
 
 #. translators: %s: plugin name
-#: build/admin/index.js:23
+#: build/admin/index.js:25
 msgid "Use a .json exported from %s on another site."
 msgstr ""
 
-#: build/admin/index.js:23
+#: build/admin/index.js:25
 msgid "Checking…"
 msgstr ""
 
 #. translators: 1: number of settings, 2: file name
-#: build/admin/index.js:24
+#: build/admin/index.js:26
 msgid "Imported %1$d setting from %2$s."
 msgid_plural "Imported %1$d settings from %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin/index.js:24
+#: build/admin/index.js:26
 msgid "The previous values are in Settings history below."
 msgstr ""
 
-#: build/admin/index.js:24
+#: build/admin/index.js:26
 msgid "Import another"
 msgstr ""
 
 #. translators: 1: settings that change, 2: settings that stay
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Dry run: %1$d settings will change, %2$d stay the same."
 msgstr ""
 
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Dry run: nothing would change. The file matches this site."
 msgstr ""
 
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Choose another file"
 msgstr ""
 
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Nothing changes until you apply. Settings history keeps the current values."
 msgstr ""
 
 #. translators: %d: number of changes
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Apply %d change"
 msgid_plural "Apply %d changes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "All settings are back to their defaults."
 msgstr ""
 
 #. translators: %s: section
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "%s is back to its defaults."
 msgstr ""
 
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Done. Settings are back to their defaults. Settings history keeps the previous values."
 msgstr ""
 
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Reset one section"
 msgstr ""
 
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Puts that section back to its defaults. Shoppers’ data is not touched."
 msgstr ""
 
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Section to reset"
 msgstr ""
 
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Reset section"
 msgstr ""
 
 #. translators: %s: section
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Reset %s to its defaults?"
 msgstr ""
 
 #. translators: %s: section
-#: build/admin/index.js:25
+#: build/admin/index.js:27
 msgid "Reset %s"
 msgstr ""
 
-#: build/admin/index.js:25
-#: build/admin/index.js:26
 #: build/admin/index.js:27
+#: build/admin/index.js:28
+#: build/admin/index.js:29
 msgid "Reset everything"
 msgstr ""
 
 #. translators: %d: number of settings
-#: build/admin/index.js:26
+#: build/admin/index.js:28
 msgid "All %d settings go back to their defaults. Shoppers’ data is kept."
 msgstr ""
 
 #. translators: 1: total settings, 2: settings that differ from defaults
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Reset all %1$d settings to their defaults? %2$d differ from the defaults today."
 msgstr ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
+#: build/admin/index.js:54
 msgid "Saved"
 msgstr ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Imported"
 msgstr ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
+#: build/admin/index.js:31
+#: build/admin/index.js:75
+msgid "Reset"
+msgstr ""
+
+#: build/admin/index.js:29
 msgid "Plugin update"
 msgstr ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Restored"
 msgstr ""
 
 #. translators: %d: changes
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "%d change"
 msgid_plural "%d changes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Restore this version"
 msgstr ""
 
 #. translators: %d: number of settings
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Dry run: %d setting will change."
 msgid_plural "Dry run: %d settings will change."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "This version matches your current settings."
 msgstr ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Restoring is itself kept in history, so you can undo it."
 msgstr ""
 
 #. translators: %d: number of settings
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Restored %d setting."
 msgid_plural "Restored %d settings."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Restore"
 msgstr ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Comparing with your current settings…"
 msgstr ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "No history yet."
 msgstr ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Every save, import, reset and plugin update keeps a copy here, the last 10."
 msgstr ""
 
-#: build/admin/index.js:27
-msgid "Run checks again"
-msgstr ""
-
-#: build/admin/index.js:27
-msgid "Copied"
-msgstr ""
-
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Copy for support"
 msgstr ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "Move settings between sites, start over, and check that everything is in place."
 msgstr ""
 
-#: build/admin/index.js:27
+#: build/admin/index.js:29
+#: build/admin/index.js:79
+msgid "Export settings"
+msgstr ""
+
+#: build/admin/index.js:29
 msgid "Download settings"
 msgstr ""
 
 #. translators: %s: plugin name
-#: build/admin/index.js:27
+#: build/admin/index.js:29
 msgid "All %s settings as a JSON file. Licence details and shoppers’ data are not included."
 msgstr ""
 
 #. translators: %s: file name
-#: build/admin/index.js:29
+#: build/admin/index.js:31
 msgid "%s downloaded"
 msgstr ""
 
-#: build/admin/index.js:29
+#: build/admin/index.js:31
 msgid "Download JSON"
 msgstr ""
 
-#: build/admin/index.js:29
+#: build/admin/index.js:31
+#: build/admin/index.js:79
+msgid "Import settings"
+msgstr ""
+
+#: build/admin/index.js:31
+#: build/admin/index.js:79
+msgid "Settings history"
+msgstr ""
+
+#: build/admin/index.js:31
 msgid "Emails"
-msgstr ""
-
-#: build/admin/index.js:29
-msgid "Nothing to set up."
-msgstr ""
-
-#: build/admin/index.js:29
-#: build/admin/index.js:31
-msgid "Go to settings"
-msgstr ""
-
-#. translators: %d: number of questions
-#: build/admin/index.js:30
-msgid "%d questions, about a minute. Everything already works with the defaults, and your answers are kept if you leave halfway."
-msgstr ""
-
-#: build/admin/index.js:30
-msgid "Skip setup, use defaults"
-msgstr ""
-
-#. translators: 1: current question, 2: total
-#. translators: 1: current, 2: total
-#: build/admin/index.js:31
-msgid "Question %1$d of %2$d"
-msgstr ""
-
-#: build/admin/index.js:31
-msgid "Back"
-msgstr ""
-
-#: build/admin/index.js:31
-msgid "Continue"
-msgstr ""
-
-#: build/admin/index.js:31
-msgid "Change"
-msgstr ""
-
-#: build/admin/index.js:31
-msgid "You’re set"
-msgstr ""
-
-#: build/admin/index.js:31
-msgid "Your answers are saved. Everything else is in Settings, with the same live preview."
-msgstr ""
-
-#: build/admin/index.js:31
-msgid "A short summary, then the full settings."
-msgstr ""
-
-#: build/admin/index.js:31
-msgid "Nothing is saved to your store until you continue or skip."
-msgstr ""
-
-#: build/admin/index.js:31
-msgid "Included"
-msgstr ""
-
-#: build/admin/index.js:31
-msgid "Not included"
-msgstr ""
-
-#. translators: %s: plugin name
-#: build/admin/index.js:31
-msgid "Built from %s’s own settings, so it always matches what your licence turns on."
-msgstr ""
-
-#: build/admin/index.js:31
-msgid "Back to settings"
 msgstr ""
 
 #. translators: 1: feature, 2: plugin name
@@ -2780,22 +5119,20 @@ msgstr ""
 msgid "%1$s is part of %2$s Pro."
 msgstr ""
 
+#: build/admin/index.js:32
+#: build/admin/index.js:79
+#: build/admin/setup.js:1
+msgid "Quick setup"
+msgstr ""
+
 #. translators: %s: error message
 #: build/admin/index.js:32
 msgid "Settings could not load. %s"
 msgstr ""
 
-#: build/admin/index.js:32
-msgid "Loading settings…"
-msgstr ""
-
 #. translators: %s: extension name (field type, route or slot)
 #: build/admin/index.js:33
 msgid "This part (%s) could not be shown."
-msgstr ""
-
-#: build/admin/index.js:33
-msgid "Category"
 msgstr ""
 
 #: build/admin/index.js:33
@@ -2823,10 +5160,6 @@ msgstr ""
 
 #: build/admin/index.js:33
 msgid "Device"
-msgstr ""
-
-#: build/admin/index.js:33
-msgid "Date"
 msgstr ""
 
 #: build/admin/index.js:33
@@ -3045,161 +5378,585 @@ msgid "Shown when %s"
 msgstr ""
 
 #: build/admin/index.js:53
+msgid "Will be cleared"
+msgstr ""
+
+#: build/admin/index.js:53
+msgid "New value (not saved yet)"
+msgstr ""
+
+#. translators: %s: last four characters of the saved key
+#: build/admin/index.js:54
+msgid "Saved ••••%s"
+msgstr ""
+
+#: build/admin/index.js:54
+msgid "Not set"
+msgstr ""
+
+#: build/admin/index.js:54
 msgid "This setting is required."
 msgstr ""
 
-#: build/admin/index.js:53
+#: build/admin/index.js:54
 msgid "Enter a number."
 msgstr ""
 
-#: build/admin/index.js:53
+#: build/admin/index.js:54
 msgid "Enter a whole number."
 msgstr ""
 
 #. translators: %s: smallest allowed number
-#: build/admin/index.js:54
+#: build/admin/index.js:55
 msgid "Use %s or more."
 msgstr ""
 
 #. translators: %s: largest allowed number
-#: build/admin/index.js:55
+#: build/admin/index.js:56
 msgid "Use %s or less."
 msgstr ""
 
 #. translators: %d: maximum number of characters
-#: build/admin/index.js:56
+#: build/admin/index.js:57
 msgid "Keep it under %d characters."
 msgstr ""
 
 #. translators: %d: minimum number of characters
-#: build/admin/index.js:57
+#: build/admin/index.js:58
 msgid "Use at least %d characters."
 msgstr ""
 
-#: build/admin/index.js:57
+#: build/admin/index.js:58
 msgid "This value is not in the expected format."
 msgstr ""
 
-#: build/admin/index.js:57
+#: build/admin/index.js:58
 msgid "Enter a full address, starting with https://."
 msgstr ""
 
-#: build/admin/index.js:57
+#: build/admin/index.js:58
 msgid "Enter an email address."
 msgstr ""
 
-#: build/admin/index.js:57
+#: build/admin/index.js:58
 msgid "Pick one of the options."
 msgstr ""
 
-#: build/admin/index.js:57
+#: build/admin/index.js:58
 msgid "A condition needs a fix."
 msgstr ""
 
 #. translators: %d: maximum number of items
-#: build/admin/index.js:58
+#: build/admin/index.js:59
 msgid "Use at most %d items."
 msgstr ""
 
 #. translators: %d: minimum number of items
-#: build/admin/index.js:59
+#: build/admin/index.js:60
 msgid "Add at least %d items."
 msgstr ""
 
 #. translators: %d: item position
-#: build/admin/index.js:60
+#: build/admin/index.js:61
 msgid "Item %d needs a fix."
 msgstr ""
 
-#: build/admin/index.js:60
+#. translators: %s: section name
+#: build/admin/index.js:61
+msgid "Following %s"
+msgstr ""
+
+#: build/admin/index.js:61
+msgid "Live preview"
+msgstr ""
+
+#: build/admin/index.js:61
+#: build/admin/index.js:64
+#: build/admin/index.js:79
+#: build/admin/setup.js:3
+msgid "Preview"
+msgstr ""
+
+#: build/admin/index.js:61
+msgid "Close preview"
+msgstr ""
+
+#: build/admin/index.js:61
+msgid "Store preview"
+msgstr ""
+
+#: build/admin/index.js:61
+msgid "Wide preview: narrow the settings, widen the store"
+msgstr ""
+
+#: build/admin/index.js:61
+msgid "Wide preview"
+msgstr ""
+
+#: build/admin/index.js:61
+msgid "Preview device"
+msgstr ""
+
+#. translators: 1: device name, 2: width in pixels
+#: build/admin/index.js:62
+msgid "%1$s, %2$dpx"
+msgstr ""
+
+#: build/admin/index.js:62
+msgid "State"
+msgstr ""
+
+#: build/admin/index.js:62
+msgid "Preview state"
+msgstr ""
+
+#: build/admin/index.js:62
+msgid "The preview could not load."
+msgstr ""
+
+#: build/admin/index.js:62
+msgid "Store preview with your unsaved changes"
+msgstr ""
+
+#: build/admin/index.js:62
+msgid "Updating preview…"
+msgstr ""
+
+#: build/admin/index.js:62
+msgid "Turn on Show parts to click a part and edit it"
+msgstr ""
+
+#. translators: %d: number of parts
+#: build/admin/index.js:63
+#: build/admin/index.js:64
+msgid "%d parts here"
+msgstr ""
+
+#: build/admin/index.js:64
+msgid "Parts here"
+msgstr ""
+
+#: build/admin/index.js:64
+msgid "These settings don't change how the store looks."
+msgstr ""
+
+#: build/admin/index.js:64
+msgid "Following"
+msgstr ""
+
+#: build/admin/index.js:64
+msgid "Draft changes show only to you until you save."
+msgstr ""
+
+#: build/admin/index.js:64
+msgid "Show parts"
+msgstr ""
+
+#: build/admin/index.js:64
+msgid "Number every part of the store you can change and click one to edit it. Off, the preview works like the real store"
+msgstr ""
+
+#: build/admin/index.js:64
+msgid "Highlight"
+msgstr ""
+
+#: build/admin/index.js:64
+msgid "Ring the part of the store the setting you are editing changes"
+msgstr ""
+
+#: build/admin/index.js:64
+msgid "Preview overlays"
+msgstr ""
+
+#: build/admin/index.js:64
+msgid "View"
+msgstr ""
+
+#: build/admin/index.js:64
+msgid "Preview view"
+msgstr ""
+
+#: build/admin/index.js:64
 msgid "Not sent"
 msgstr ""
 
-#: build/admin/index.js:60
+#: build/admin/index.js:64
 msgid "To the store admin"
 msgstr ""
 
-#: build/admin/index.js:60
+#: build/admin/index.js:64
 msgid "To shoppers"
 msgstr ""
 
-#: build/admin/index.js:60
+#: build/admin/index.js:64
 msgid "Subject, heading and on/off in WooCommerce"
 msgstr ""
 
-#: build/admin/index.js:60
+#: build/admin/index.js:64
 msgid "Hide preview"
 msgstr ""
 
 #. translators: 1: email title, 2: address
-#: build/admin/index.js:61
+#: build/admin/index.js:65
 msgid "“%1$s” test sent to %2$s."
 msgstr ""
 
 #. translators: %s: email title
-#: build/admin/index.js:62
+#: build/admin/index.js:66
 msgid "“%s” test sent to your address."
 msgstr ""
 
 #. translators: %s: error message
-#: build/admin/index.js:63
+#: build/admin/index.js:67
 msgid "Test not sent. %s"
 msgstr ""
 
-#: build/admin/index.js:63
+#: build/admin/index.js:67
 msgid "Sending…"
 msgstr ""
 
-#: build/admin/index.js:63
+#: build/admin/index.js:67
 msgid "Send test to me"
 msgstr ""
 
-#: build/admin/index.js:63
+#: build/admin/index.js:67
 msgid "Rendering preview…"
 msgstr ""
 
-#: build/admin/index.js:63
+#: build/admin/index.js:67
 msgid "Subject"
 msgstr ""
 
 #. translators: %s: email title
-#: build/admin/index.js:64
+#: build/admin/index.js:68
 msgid "Preview of “%s”"
 msgstr ""
 
+#: build/admin/index.js:68
+msgid "Changed from the default"
+msgstr ""
+
+#: build/admin/index.js:68
+msgid "Setting for device"
+msgstr ""
+
+#. translators: %s: device name
+#: build/admin/index.js:69
+#: build/admin/index.js:70
+msgid "%s setting"
+msgstr ""
+
+#: build/admin/index.js:70
+msgid "Value for device"
+msgstr ""
+
+#. translators: %s: device name
+#: build/admin/index.js:71
+#: build/admin/index.js:72
+msgid "%s value"
+msgstr ""
+
+#: build/admin/index.js:72
+msgid "Differs by device"
+msgstr ""
+
+#. translators: %s: setting name
+#: build/admin/index.js:74
+msgid "Revert %s to its saved value"
+msgstr ""
+
+#. translators: %s: setting name
+#: build/admin/index.js:75
+msgid "Reset %s to its default"
+msgstr ""
+
+#: build/admin/index.js:75
+msgid "Revert"
+msgstr ""
+
+#. translators: %s: the saved Pro choice.
+#: build/admin/index.js:76
+msgid "Your saved Pro choice (%s) is paused while the licence is inactive. It applies again as soon as you renew; nothing is lost."
+msgstr ""
+
+#. translators: %s: setting name
+#: build/admin/index.js:77
+msgid "Insert a placeholder into %s"
+msgstr ""
+
+#: build/admin/index.js:77
+msgid "Insert"
+msgstr ""
+
+#: build/admin/index.js:77
+msgid "Unsaved changes"
+msgstr ""
+
+#: build/admin/index.js:77
+#: build/admin/index.js:79
+msgid "Saving…"
+msgstr ""
+
+#. translators: %d: number of settings with errors
+#: build/admin/index.js:78
+msgid "%d setting needs a fix"
+msgid_plural "%d settings need a fix"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of unsaved changes
+#: build/admin/index.js:79
+msgid "%d unsaved"
+msgid_plural "%d unsaved"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin/index.js:79
+msgid "change"
+msgid_plural "changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin/index.js:79
+msgid "All changes saved"
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Undo last change"
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Save changes"
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Save"
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "General"
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Download all settings as a JSON file."
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Load a settings file, with a dry run first."
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Reset settings"
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Put one section or everything back to the defaults."
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Restore an earlier version of your settings."
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Checks for WooCommerce, the theme and caches, with Copy for support."
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "The setup questions, again."
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Sections"
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Nothing differs from the defaults."
+msgstr ""
+
+#: build/admin/index.js:79
+msgid "Every setting is as it was on activation."
+msgstr ""
+
+#. translators: %d: number of changed settings
+#. translators: %d: number of settings
+#: build/admin/index.js:80
+#: build/admin/index.js:87
+msgid "%d changed"
+msgid_plural "%d changed"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: list of Pro sections
+#: build/admin/index.js:81
+msgid "Pro adds %s."
+msgstr ""
+
+#. translators: %s: search text (the number of settings comes before)
+#: build/admin/index.js:82
+msgid "setting for “%s”"
+msgid_plural "settings for “%s”"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin/index.js:82
+#: build/admin/index.js:83
+msgid "among changed settings"
+msgstr ""
+
+#. translators: %s: search text
+#: build/admin/index.js:83
+msgid "No setting matches “%s”"
+msgstr ""
+
+#: build/admin/index.js:83
+msgid "Also looking for"
+msgstr ""
+
+#. translators: %s: words typed
+#: build/admin/index.js:84
+msgid "for %s"
+msgstr ""
+
+#: build/admin/index.js:84
+msgid "Section"
+msgstr ""
+
+#: build/admin/index.js:84
+msgid "Try a plainer word"
+msgstr ""
+
+#: build/admin/index.js:84
+msgid "For example “corners”, “bigger”, “colour” or “free shipping”."
+msgstr ""
+
+#: build/admin/index.js:84
+msgid "In modules and tools"
+msgstr ""
+
+#: build/admin/index.js:84
+msgid "Back to all sections"
+msgstr ""
+
+#: build/admin/index.js:84
+msgid "Breadcrumb"
+msgstr ""
+
+#. translators: %d: number of settings
+#: build/admin/index.js:85
+msgid "%d setting differs from the defaults here."
+msgid_plural "%d settings differ from the defaults here."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin/index.js:85
+msgid "Nothing here differs from the defaults."
+msgstr ""
+
+#: build/admin/index.js:85
+msgid "Show all"
+msgstr ""
+
+#. translators: %s: module name
+#: build/admin/index.js:86
+msgid "The %s module is off"
+msgstr ""
+
+#: build/admin/index.js:86
+msgid "These settings are kept, but nothing uses them until the module is on."
+msgstr ""
+
+#: build/admin/index.js:86
+msgid "Turn on module"
+msgstr ""
+
+#: build/admin/index.js:86
+msgid "Has changed settings"
+msgstr ""
+
+#. translators: %d: number of settings
+#: build/admin/index.js:88
+#: build/admin/index.js:92
+msgid "%d setting"
+msgid_plural "%d settings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin/index.js:88
+msgid "Nothing to set here right now."
+msgstr ""
+
+#. translators: %s: list of Pro settings
+#: build/admin/index.js:89
+msgid "Pro adds: %s."
+msgstr ""
+
+#: build/admin/index.js:89
+msgid "Shrink settings"
+msgstr ""
+
+#: build/admin/index.js:89
+msgid "Expand settings"
+msgstr ""
+
+#. translators: %d: number of settings
+#: build/admin/index.js:90
+msgid "Search %d settings"
+msgstr ""
+
+#: build/admin/index.js:90
+msgid "Search, e.g. rounded corners"
+msgstr ""
+
+#: build/admin/index.js:90
+msgid "Clear search"
+msgstr ""
+
+#: build/admin/index.js:90
+msgid "All settings"
+msgstr ""
+
+#: build/admin/index.js:90
+msgid "Changed"
+msgstr ""
+
+#. translators: %d: number of settings
+#: build/admin/index.js:91
+msgid "of %d"
+msgstr ""
+
 #. translators: %d: number of settings with an error
-#: build/admin/index.js:65
+#: build/admin/index.js:93
 msgid "%d setting needs a fix before saving."
 msgid_plural "%d settings need a fix before saving."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of saved settings
-#: build/admin/index.js:66
+#: build/admin/index.js:94
 msgid "%d setting saved."
 msgid_plural "%d settings saved."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of settings with an error
-#: build/admin/index.js:67
+#: build/admin/index.js:95
 msgid "Not saved: %d setting needs a fix."
 msgid_plural "Not saved: %d settings need a fix."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: error message
-#: build/admin/index.js:67
+#: build/admin/index.js:95
 msgid "Not saved. %s"
 msgstr ""
 
 #. translators: %s: module name
-#: build/admin/index.js:68
+#: build/admin/index.js:96
 msgid "%s turned on."
 msgstr ""
 
 #. translators: %s: module name
-#: build/admin/index.js:69
+#: build/admin/index.js:97
 msgid "%s turned off."
 msgstr ""
 
@@ -3416,7 +6173,7 @@ msgid "No data yet:"
 msgstr ""
 
 #: build/admin/insights.js:12
-msgid "numbers appear once shoppers start saving."
+msgid "numbers appear here as shoppers use this feature on your store."
 msgstr ""
 
 #: build/admin/insights.js:12
@@ -3442,4 +6199,61 @@ msgstr ""
 #. translators: 1: report title, 2: error message
 #: build/admin/insights.js:15
 msgid "%1$s could not load. %2$s"
+msgstr ""
+
+#. translators: %s: action label
+#: build/admin/panel.js:2
+msgid "%s (Pro)"
+msgstr ""
+
+#: build/admin/setup.js:1
+msgid "Nothing to set up."
+msgstr ""
+
+#: build/admin/setup.js:1
+#: build/admin/setup.js:3
+msgid "Go to settings"
+msgstr ""
+
+#. translators: %d: number of questions
+#: build/admin/setup.js:2
+msgid "%d questions, about a minute. Everything already works with the defaults, and your answers are kept if you leave halfway."
+msgstr ""
+
+#: build/admin/setup.js:2
+msgid "Skip setup, use defaults"
+msgstr ""
+
+#. translators: 1: current question, 2: total
+#. translators: 1: current, 2: total
+#: build/admin/setup.js:3
+msgid "Question %1$d of %2$d"
+msgstr ""
+
+#: build/admin/setup.js:3
+msgid "Back"
+msgstr ""
+
+#: build/admin/setup.js:3
+msgid "Continue"
+msgstr ""
+
+#: build/admin/setup.js:3
+msgid "Change"
+msgstr ""
+
+#: build/admin/setup.js:3
+msgid "You’re set"
+msgstr ""
+
+#: build/admin/setup.js:3
+msgid "Your answers are saved. Everything else is in Settings, with the same live preview."
+msgstr ""
+
+#: build/admin/setup.js:3
+msgid "A short summary, then the full settings."
+msgstr ""
+
+#: build/admin/setup.js:3
+msgid "Nothing is saved to your store until you continue or skip."
 msgstr ""

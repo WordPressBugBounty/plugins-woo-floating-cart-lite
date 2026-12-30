@@ -105,7 +105,7 @@ class Scheduler {
 		$key      = $hook . ':' . md5( (string) wp_json_encode( $args ) );
 		$backend  = self::has_action_scheduler() ? 'as' : 'cron';
 
-		if ( isset( $checked[ $key ] ) && is_array( $checked[ $key ] ) && $checked[ $key ]['backend'] === $backend && time() - (int) $checked[ $key ]['time'] < 12 * HOUR_IN_SECONDS ) {
+		if ( isset( $checked[ $key ] ) && is_array( $checked[ $key ] ) && isset( $checked[ $key ]['plugin'] ) && $checked[ $key ]['backend'] === $backend && time() - (int) $checked[ $key ]['time'] < 12 * HOUR_IN_SECONDS ) {
 			return true;
 		}
 
@@ -123,10 +123,34 @@ class Scheduler {
 		$checked[ $key ] = array(
 			'time'    => time(),
 			'backend' => $backend,
+			'plugin'  => (string) $plugin,
 		);
 		update_option( self::CHECK_OPTION, $checked, true );
 
 		return true;
+	}
+
+	/**
+	 * A plugin is switched off: remove its recurring jobs, which nothing would answer any more. Jobs that
+	 * run once stay, so what was waiting goes on when the plugin is switched on again.
+	 *
+	 * @param string $plugin Plugin slug ('framework' for the framework's own jobs).
+	 * @return string[] Hooks removed.
+	 */
+	public static function stop_recurring( $plugin ) {
+
+		$hooks = array();
+		foreach ( (array) get_option( self::CHECK_OPTION, array() ) as $key => $job ) {
+			if ( is_array( $job ) && isset( $job['plugin'] ) && $job['plugin'] === (string) $plugin ) {
+				$hooks[] = substr( (string) $key, 0, (int) strrpos( (string) $key, ':' ) );
+			}
+		}
+		$hooks = array_values( array_unique( $hooks ) );
+		foreach ( $hooks as $hook ) {
+			self::unschedule( $plugin, $hook );
+		}
+
+		return $hooks;
 	}
 
 	/**

@@ -363,7 +363,8 @@ class XT_Woo_Floating_Cart_Public
             'home_url' => home_url(),
             'is_customize_preview' => is_customize_preview(),
             'wc_ajax_url' => $this->core->wc_ajax()->get_ajax_url(),
-            'nonce' => wp_create_nonce('woocommerce_xt_woofc_cart_action'),
+            // Without a session yet, the key of a guest would be refused as soon as the first product starts one: the script asks for it then.
+            'nonce' => is_user_logged_in() || ( WC()->session && method_exists( WC()->session, 'has_session' ) && WC()->session->has_session() ) ? wp_create_nonce('woocommerce_xt_woofc_cart_action') : '',
             'layouts' => $this->core->customizer()->breakpointsJson(),
             'body_lock_scroll' => $this->core->customizer()->get_option_bool('active_cart_body_lock_scroll', false),
             'theme_cart_opens_cart' => $this->core->customizer()->get_option_bool('theme_cart_opens_cart', true),

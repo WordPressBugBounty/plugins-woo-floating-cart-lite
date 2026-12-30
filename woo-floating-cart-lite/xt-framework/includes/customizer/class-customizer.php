@@ -1010,7 +1010,7 @@ if(!class_exists('XTFW_Customizer')) {
         public function check_filetype_and_ext($data, $file, $filename, $mimes ) {
 
             global $wp_version;
-            if ( $wp_version <= '4.7.1' ) {
+            if ( version_compare( $wp_version, '4.7.1', '<=' ) ) {
                 return $data;
             }
 

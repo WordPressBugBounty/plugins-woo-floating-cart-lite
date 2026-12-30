@@ -12,7 +12,7 @@
  * Plugin URI:  https://xplodedthemes.com/products/woo-floating-cart/
  * Description: An Interactive Side Cart / Floating Cart for WooCommerce that slides in when the user decides to buy an item. Fully customizable right from WordPress Customizer with Live Preview. Products, quantities and prices are updated instantly via Ajax.
  * Tags: woocommerce cart, floating cart, site cart, mini cart, interactive cart, cart
- * Version:     2.9.9
+ * Version:     2.9.11
  * WC requires at least: 3.0.0
  * WC tested up to: 11.2.1
  * Author:      XplodedThemes
@@ -36,7 +36,7 @@ $market = ( strpos( $market, 'XT_MARKET' ) !== false ) ? 'freemius' : $market;
 $market = ( defined( 'XT_MARKET' ) ) ? XT_MARKET : $market;
 
 $xt_woofc_plugin = array(
-	'version'      => '2.9.9',
+	'version'      => '2.9.11',
 	'name'         => 'Floating Cart for WooCommerce',
 	'menu_name'    => 'Floating Cart',
 	'url'          => 'https://xplodedthemes.com/products/woo-floating-cart/',
@@ -87,10 +87,16 @@ $xt_woofc_plugin = array(
 );
 
 
+/**
+ * The other copy (free or Pro) is already running: tell it about this one, so that switching one on switches the other off.
+ * Written once: in the free package Freemius turns only one `true` of this file into `false`.
+ */
+$xt_woofc_hand_over = static function () {
+	xt_woo_floating_cart()->access_manager()->set_basename( false, __FILE__ );
+};
+
 if ( function_exists( 'xt_woo_floating_cart' ) ) {
-
-	xt_woo_floating_cart()->access_manager()->set_basename( true, __FILE__ );
-
+	$xt_woofc_hand_over();
 } else {
 
 	/**
@@ -107,11 +113,11 @@ if ( function_exists( 'xt_woo_floating_cart' ) ) {
 	 *
 	 * @since    2.9.1
 	 */
-	$xt_woofc_boot = static function () {
+	$xt_woofc_boot = static function () use ( $xt_woofc_hand_over ) {
 
 		if ( function_exists( 'xt_woo_floating_cart' ) ) {
 			// The other copy of this plugin started while this one waited for the framework.
-			xt_woo_floating_cart()->access_manager()->set_basename( false, __FILE__ );
+			$xt_woofc_hand_over();
 			return;
 		}
 

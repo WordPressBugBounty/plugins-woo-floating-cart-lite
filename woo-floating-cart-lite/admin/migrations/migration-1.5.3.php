@@ -17,7 +17,7 @@ $sync_desktop_values_to_other = array(
 	'border_radius' => array('border_radius_tablet', 'border_radius_mobile')
 );
 
-$options = $customizer->get_options();
+$options = $customizer->get_options() ?: array();
 
 foreach ( $convert_bool_to_string as $key ) {
 

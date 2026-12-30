@@ -1516,6 +1516,12 @@ class Schema {
 			$field['default'] = $this->types->type_default( $field );
 		}
 
+		// A number may be left empty ("not set", saved as '') when it says so, or when it is empty by default.
+		// Every other number needs a value: its plugin does not expect to read ''.
+		if ( 'number' === $field['type'] ) {
+			$field['allow_empty'] = ! $field['required'] && ( isset( $field['allow_empty'] ) ? (bool) $field['allow_empty'] : ( null === $field['default'] || '' === $field['default'] ) );
+		}
+
 		if ( $field['responsive'] ) {
 			$field['default'] = Responsive::expand( $field['default'] );
 		}

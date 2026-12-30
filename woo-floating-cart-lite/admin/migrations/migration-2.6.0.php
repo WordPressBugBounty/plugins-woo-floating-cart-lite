@@ -2,7 +2,7 @@
 
 defined( 'ABSPATH' ) || exit;
 $customizer = xt_woo_floating_cart()->customizer();
-$options = $customizer->get_options();
+$options = $customizer->get_options() ?: array();
 
 $move_options = array(
     'cart_body_bg_color' => 'bg_color',

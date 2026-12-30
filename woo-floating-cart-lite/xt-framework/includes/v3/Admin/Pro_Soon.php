@@ -333,7 +333,7 @@ class Pro_Soon {
 	 *
 	 * @return string CSS.
 	 */
-	private static function font_face() {
+	public static function font_face() {
 
 		$fonts = glob( XTFW_DIR . '/build/fonts/mona-sans-*.woff2' );
 

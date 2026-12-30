@@ -14,8 +14,8 @@ if(!empty($module)) {
 		'addtocart_checkmark' => 'checkmark_icon'
 	);
 
-	$options = $customizer->get_options();
-	$module_options = $module_customizer->get_options();
+	$options = $customizer->get_options() ?: array();
+	$module_options = $module_customizer->get_options() ?: array();
 
 	foreach ( $move_options as $key => $new_key ) {
 

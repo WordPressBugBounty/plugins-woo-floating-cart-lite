@@ -35,6 +35,26 @@ class Renamer {
 	const VERSION = '1';
 
 	/**
+	 * Did the database refuse a step of the running move.
+	 *
+	 * @var bool
+	 */
+	protected static $failed = false;
+
+	/**
+	 * Note a refused step.
+	 *
+	 * @param int|bool $result Result of wpdb::query() or wpdb::update().
+	 * @return int Changed rows.
+	 */
+	protected static function checked( $result ) {
+		if ( false === $result ) {
+			self::$failed = true;
+		}
+		return (int) $result;
+	}
+
+	/**
 	 * Move the data when it still has to be.
 	 *
 	 * @param array $spec See the class description; `exact` (old name => new name) overrides the prefix
@@ -65,6 +85,13 @@ class Renamer {
 			return false;
 		}
 
+		// The database refused a step a moment ago: every step is safe to repeat, but not on every request.
+		if ( get_transient( $flag . '_retry' ) ) {
+			return false;
+		}
+
+		self::$failed = false;
+
 		$changed  = self::tables( $spec['tables'] );
 		$changed += self::options( $spec );
 		$changed += self::meta( $spec );
@@ -72,7 +99,12 @@ class Renamer {
 		$changed += self::cron( $spec );
 		$changed += self::actions( $spec );
 
-		update_option( $flag, (string) $spec['version'], true );
+		// Done only when the database took every step; otherwise the move runs again in a few minutes.
+		if ( self::$failed ) {
+			set_transient( $flag . '_retry', 1, 5 * MINUTE_IN_SECONDS );
+		} else {
+			update_option( $flag, (string) $spec['version'], true );
+		}
 
 		// Meta, content and actions changed behind the object cache.
 		if ( $changed && function_exists( 'wp_cache_flush' ) ) {
@@ -237,7 +269,7 @@ class Renamer {
 					foreach ( $keys as $key ) {
 						$new = self::rename( substr( (string) $key, strlen( $lead ) ), $spec );
 						if ( '' !== $new && $lead . $new !== $key ) {
-							$changed += (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET meta_key = %s WHERE meta_key = %s', $table, $lead . $new, $key ) );
+							$changed += self::checked( $wpdb->query( $wpdb->prepare( 'UPDATE %i SET meta_key = %s WHERE meta_key = %s', $table, $lead . $new, $key ) ) );
 						}
 					}
 				}
@@ -283,7 +315,7 @@ class Renamer {
 				$content = self::replace_shortcodes( $post->post_content, $map );
 				if ( $content !== $post->post_content ) {
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- No revision, no modified date: only a tag's name changes.
-					$wpdb->update( $wpdb->posts, array( 'post_content' => $content ), array( 'ID' => (int) $post->ID ) );
+					self::checked( $wpdb->update( $wpdb->posts, array( 'post_content' => $content ), array( 'ID' => (int) $post->ID ) ) );
 					++$changed;
 				}
 			}
@@ -353,10 +385,15 @@ class Renamer {
 				if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $to ) ) ) {
 					continue; // Both hold data: never drop either.
 				}
-				$wpdb->query( $wpdb->prepare( 'DROP TABLE %i', $to ) );
+				if ( false === $wpdb->query( $wpdb->prepare( 'DROP TABLE %i', $to ) ) ) {
+					self::$failed = true;
+					continue;
+				}
+				delete_option( 'xtfw_table_' . $new . '_version' ); // It isn't there any more, whatever comes next.
 			}
 
 			if ( false === $wpdb->query( $wpdb->prepare( 'RENAME TABLE %i TO %i', $from, $to ) ) ) {
+				self::$failed = true;
 				continue;
 			}
 			++$changed;
@@ -429,7 +466,7 @@ class Renamer {
 			foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT hook FROM %i WHERE hook LIKE %s', $table, $wpdb->esc_like( $old ) . '%' ) ) as $hook ) {
 				$new = self::rename( $hook, $spec );
 				if ( '' !== $new && $new !== $hook ) {
-					$changed += (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET hook = %s WHERE hook = %s', $table, $new, $hook ) );
+					$changed += self::checked( $wpdb->query( $wpdb->prepare( 'UPDATE %i SET hook = %s WHERE hook = %s', $table, $new, $hook ) ) );
 				}
 			}
 		}

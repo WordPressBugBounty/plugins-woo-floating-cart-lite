@@ -121,6 +121,166 @@ if ( ! function_exists( 'xtfw_product_requires_options' ) ) {
 	}
 }
 
+if ( ! function_exists( 'xtfw_product_choose_label' ) ) {
+	/**
+	 * The words on a button that leads to a product's choices instead of adding it to the cart (see
+	 * xtfw_product_requires_options()): "Choose options", or what the plugin that asks for the choices says,
+	 * e.g. "Choose dates" or "Ask for a date". Plain text: escape it where it is printed.
+	 *
+	 * @param WC_Product|int $product Product, variation or id.
+	 * @param string         $context Where the button is: `loop`, `wishlist`, `compare`, `quick_view`, `lookbook`, `search`, `cart`… ('' = not said).
+	 * @return string Never empty.
+	 */
+	function xtfw_product_choose_label( $product, $context = '' ) {
+
+		$default = __( 'Choose options', 'xt-framework' );
+
+		if ( is_numeric( $product ) && function_exists( 'wc_get_product' ) ) {
+			$product = wc_get_product( (int) $product );
+		}
+
+		if ( ! is_object( $product ) ) {
+			return $default;
+		}
+
+		/**
+		 * Filters the words on a button that leads to a product's choices.
+		 *
+		 * @param string     $label   Default "Choose options".
+		 * @param WC_Product $product Product or variation.
+		 * @param string     $context Where the button is ('' = not said).
+		 */
+		$label = apply_filters( 'xtfw_product_choose_label', $default, $product, (string) $context );
+		$label = is_scalar( $label ) ? trim( wp_strip_all_tags( (string) $label ) ) : '';
+
+		return '' !== $label ? $label : $default;
+	}
+}
+
+if ( ! function_exists( 'xtfw_product_facts' ) ) {
+	/**
+	 * Short facts of a product for cards, search results and compare tables ("per night", "45 minutes",
+	 * "Next free: tomorrow"), told by the plugin that knows them. Nobody has to know which plugin that is.
+	 *
+	 * A fact that changes by the minute is an empty slot: `value` is '' and `attrs` names it. The plugin
+	 * that made it fills every slot on the page itself, in one request, so cached pages stay right. Print the
+	 * facts with xtfw_product_facts_html(), or your own way: every text is plain and must be escaped.
+	 *
+	 * @param WC_Product|int $product Product, variation or id.
+	 * @param string         $context Where they are shown: `loop`, `search`, `compare`, `wishlist`, `quick_view`… ('' = not said).
+	 * @return array<int,array{id:string,label:string,value:string,attrs:array<string,string>}> Empty when there are none.
+	 */
+	function xtfw_product_facts( $product, $context = '' ) {
+
+		if ( is_numeric( $product ) && function_exists( 'wc_get_product' ) ) {
+			$product = wc_get_product( (int) $product );
+		}
+
+		if ( ! is_object( $product ) ) {
+			return array();
+		}
+
+		/**
+		 * Filters the short facts of a product.
+		 *
+		 * @param array      $facts   Facts: `id` (needed), `label`, `value` (plain texts), `attrs` (`data-*` => value, for a slot filled in the browser).
+		 * @param WC_Product $product Product or variation.
+		 * @param string     $context Where they are shown ('' = not said).
+		 */
+		$facts = apply_filters( 'xtfw_product_facts', array(), $product, (string) $context );
+		$clean = array();
+
+		foreach ( is_array( $facts ) ? $facts : array() as $fact ) {
+			$id = is_array( $fact ) && isset( $fact['id'] ) && is_scalar( $fact['id'] ) ? sanitize_key( (string) $fact['id'] ) : '';
+			if ( '' === $id || isset( $clean[ $id ] ) ) {
+				continue;
+			}
+			$row = array(
+				'id'    => $id,
+				'label' => '',
+				'value' => '',
+				'attrs' => array(),
+			);
+			foreach ( array( 'label', 'value' ) as $key ) {
+				if ( isset( $fact[ $key ] ) && is_scalar( $fact[ $key ] ) ) {
+					$row[ $key ] = trim( wp_strip_all_tags( (string) $fact[ $key ] ) );
+				}
+			}
+			foreach ( isset( $fact['attrs'] ) && is_array( $fact['attrs'] ) ? $fact['attrs'] : array() as $name => $value ) {
+				if ( is_string( $name ) && preg_match( '/^data-[a-z0-9-]+$/', $name ) && is_scalar( $value ) ) {
+					$row['attrs'][ $name ] = (string) $value;
+				}
+			}
+			if ( '' !== $row['value'] || $row['attrs'] ) {
+				$clean[ $id ] = $row;
+			}
+		}
+
+		return array_values( $clean );
+	}
+}
+
+if ( ! function_exists( 'xtfw_product_facts_html' ) ) {
+	/**
+	 * The facts of xtfw_product_facts() as a small list, already escaped. A slot that is not filled yet is
+	 * hidden, label included; whoever fills it takes `hidden` away from the `li`.
+	 *
+	 * @param WC_Product|int $product Product, variation or id.
+	 * @param string         $context Where they are shown.
+	 * @return string '' when there are none.
+	 */
+	function xtfw_product_facts_html( $product, $context = '' ) {
+
+		$items = '';
+
+		foreach ( xtfw_product_facts( $product, $context ) as $fact ) {
+			$attrs = '';
+			foreach ( $fact['attrs'] as $name => $value ) {
+				$attrs .= ' ' . $name . '="' . esc_attr( $value ) . '"';
+			}
+			$items .= '<li class="xtfw-fact xtfw-fact--' . esc_attr( $fact['id'] ) . '"' . ( '' === $fact['value'] ? ' hidden' : '' ) . '>'
+				. ( '' !== $fact['label'] ? '<span class="xtfw-fact-label">' . esc_html( $fact['label'] ) . '</span> ' : '' )
+				. '<span class="xtfw-fact-value"' . $attrs . '>' . esc_html( $fact['value'] ) . '</span></li>';
+		}
+
+		return '' !== $items ? '<ul class="xtfw-facts">' . $items . '</ul>' : '';
+	}
+}
+
+if ( ! function_exists( 'xtfw_product_module_applies' ) ) {
+	/**
+	 * Does a feature make sense on this product? A delivery date, a stock message or a back-in-stock list says
+	 * nothing useful on a product that is booked by date. Ask before showing the feature; a plugin that knows
+	 * better answers through the filter.
+	 *
+	 * Ids in use: `delivery_date`, `stock_message`, `stock_bar`, `back_in_stock`, `quantity`, `sale_countdown`, `size_guide`,
+	 * `sticky_bar`, `buy_now`, `bought_together`, `quick_view`, `compare`. A plugin adds its own the same way.
+	 *
+	 * @param string         $module  Feature.
+	 * @param WC_Product|int $product Product, variation or id.
+	 * @return bool Default true.
+	 */
+	function xtfw_product_module_applies( $module, $product ) {
+
+		if ( is_numeric( $product ) && function_exists( 'wc_get_product' ) ) {
+			$product = wc_get_product( (int) $product );
+		}
+
+		if ( ! is_object( $product ) ) {
+			return true;
+		}
+
+		/**
+		 * Filters whether a feature makes sense on a product.
+		 *
+		 * @param bool       $applies Default true.
+		 * @param string     $module  Feature, e.g. `delivery_date`.
+		 * @param WC_Product $product Product or variation.
+		 */
+		return (bool) apply_filters( 'xtfw_product_module_applies', true, sanitize_key( (string) $module ), $product );
+	}
+}
+
 if ( ! function_exists( 'xtfw_product_sold_out_action' ) ) {
 	/**
 	 * The label of what a shopper can do about a sold-out product (XT Waiting List's "Notify me"), '' when

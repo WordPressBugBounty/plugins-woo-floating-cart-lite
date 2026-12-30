@@ -24,6 +24,13 @@ if ( ! class_exists( 'XTFW_Base_Hooks' ) ) {
          */
         private $core;
 
+        /**
+         * XT plugins switched off in this request.
+         *
+         * @var string[]
+         */
+        private static $switched_off = array();
+
         public function __construct( $core ) {
 
             $this->core = $core;
@@ -77,6 +84,34 @@ if ( ! class_exists( 'XTFW_Base_Hooks' ) ) {
             if ( file_exists( plugin_dir_path( $this->core->plugin()->file ) . 'base/class-deactivator.php' ) ) {
                 require_once plugin_dir_path( $this->core->plugin()->file ) . 'base/class-deactivator.php';
             }
+
+            $this->stop_jobs();
+        }
+
+        /**
+         * Remove the plugin's recurring jobs, and the framework's own when no other XT plugin stays active.
+         */
+        private function stop_jobs() {
+
+            global $xtfw_active_plugins;
+
+            if ( ! class_exists( '\XTFW\Jobs\Scheduler' ) ) {
+                return;
+            }
+
+            \XTFW\Jobs\Scheduler::stop_recurring( $this->core->plugin()->slug );
+
+            // Several switched off at once are all still listed as active here.
+            self::$switched_off[] = plugin_basename( $this->core->plugin()->file );
+            if ( isset( $xtfw_active_plugins->plugins ) ) {
+                foreach ( (array) $xtfw_active_plugins->plugins as $copy ) {
+                    if ( ! empty( $copy->plugin_path ) && ! in_array( $copy->plugin_path, self::$switched_off, true ) && is_plugin_active( $copy->plugin_path ) ) {
+                        return;
+                    }
+                }
+            }
+
+            \XTFW\Jobs\Scheduler::stop_recurring( 'framework' );
         }
 
 

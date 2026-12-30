@@ -54,7 +54,7 @@ class Option_Lock {
 			return call_user_func( $work );
 		}
 
-		$got = self::ask( 'SELECT GET_LOCK(%s, %d)', array( $name, (int) $wait ) );
+		$got = self::ask( $name, (int) $wait );
 
 		if ( '0' === $got ) {
 			throw new Busy( 'xtfw_busy' );
@@ -68,7 +68,7 @@ class Option_Lock {
 		} finally {
 			unset( self::$held[ $name ] );
 			if ( '1' === $got ) {
-				self::ask( 'SELECT RELEASE_LOCK(%s)', array( $name ) );
+				self::ask( $name );
 			}
 		}
 	}
@@ -106,11 +106,11 @@ class Option_Lock {
 	/**
 	 * Ask the database, without a line in the log when it does not know named locks.
 	 *
-	 * @param string $sql  SQL.
-	 * @param array  $args Values.
+	 * @param string   $name Lock.
+	 * @param int|null $wait Seconds to wait for it; null lets it go.
 	 * @return string|null Null when there was no answer.
 	 */
-	protected static function ask( $sql, array $args ) {
+	protected static function ask( $name, $wait = null ) {
 
 		global $wpdb;
 
@@ -121,7 +121,11 @@ class Option_Lock {
 		$was = $wpdb->suppress_errors( true );
 
 		try {
-			$answer = $wpdb->get_var( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB -- A lock, no data; the statement is written in this class.
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery -- A lock, no data.
+			$answer = null === $wait
+				? $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', array( $name ) ) )
+				: $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', array( $name, $wait ) ) );
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery
 		} finally {
 			$wpdb->suppress_errors( $was );
 		}

@@ -7,7 +7,7 @@ $icons                            = array();
 $icons['cart_trigger_icon']       = $customizer->get_option( 'cart_trigger_icon' );
 $icons['cart_trigger_close_icon'] = $customizer->get_option( 'cart_trigger_close_icon' );
 
-$options = $customizer->get_options();
+$options = $customizer->get_options() ?: array();
 
 foreach ( $icons as $key => $icon ) {
 

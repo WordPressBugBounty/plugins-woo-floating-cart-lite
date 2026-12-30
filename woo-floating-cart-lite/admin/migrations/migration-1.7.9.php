@@ -12,8 +12,8 @@ if(!empty($module)) {
 		'trigger_hide_view_cart' => 'hide_view_cart_button'
 	);
 
-	$options = $customizer->get_options();
-	$module_options = $module_customizer->get_options();
+	$options = $customizer->get_options() ?: array();
+	$module_options = $module_customizer->get_options() ?: array();
 
 	foreach ( $move_options as $key => $new_key ) {
 

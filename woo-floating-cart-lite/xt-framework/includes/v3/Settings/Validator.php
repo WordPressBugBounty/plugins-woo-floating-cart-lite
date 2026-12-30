@@ -268,6 +268,10 @@ class Validator {
 			if ( isset( $schema['type'] ) && 'string' === $schema['type'] && '' === $value ) {
 				return true;
 			}
+			if ( 'number' === $field['type'] && '' === $value ) {
+				/* translators: %s: field label. */
+				return ! empty( $field['allow_empty'] ) ? true : sprintf( __( '%s needs a number.', 'xt-framework' ), $field['label'] );
+			}
 		}
 
 		if ( $empty && $field['required'] ) {

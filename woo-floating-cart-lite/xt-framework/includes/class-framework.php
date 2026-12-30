@@ -419,7 +419,11 @@ abstract class XTFW_Framework {
         $this->init_plugin_notices();
         $this->init_conflicts_check();
         $this->init_dependencies_check();
-        if ( $this->plugin_dependencies()->passed() ) {
+        if ( !$this->plugin_dependencies()->passed() ) {
+            // Nothing of the plugin loads: its address says what is missing instead of "page does not exist".
+            \XTFW\Admin\Requirement::register( $this );
+        } else {
+            \XTFW\Admin\Requirement::returning();
             if ( $this->plugin_dependencies()->depends_on( 'WooCommerce' ) ) {
                 add_action( 'before_woocommerce_init', array($this, 'wc_declare_compatibility') );
             }
@@ -428,6 +432,7 @@ abstract class XTFW_Framework {
                 // An older framework copy is running: this plugin needs a newer one, so it stays idle.
                 add_action( 'admin_notices', array(__CLASS__, 'framework_requirement_notice') );
                 add_action( 'network_admin_notices', array(__CLASS__, 'framework_requirement_notice') );
+                \XTFW\Admin\Requirement::register( $this );
                 return;
             }
             $this->load_plugin();
@@ -650,14 +655,30 @@ abstract class XTFW_Framework {
      * @access   private
      */
     public function enqueue_framework_assets() {
-        // Enqueue Framework Assets
-        wp_enqueue_style(
+        // Registered on every admin screen, loaded on XT screens only. A heading, help tip or notice printed
+        // on another screen (the product editor, the Plugins screen) asks for it itself.
+        wp_register_style(
             'xtfw',
             xtfw_dir_url( XTFW_DIR_ASSETS ) . '/css/admin.css',
             array(),
             XTFW_VERSION,
             'all'
         );
+        if ( self::is_xt_screen() ) {
+            wp_enqueue_style( 'xtfw' );
+        }
+    }
+
+    /**
+     * Is this one of XT's own admin screens (the XT Plugins menu, a plugin's settings and account pages).
+     *
+     * @since    3.0.0.61.1
+     * @return   bool
+     */
+    public static function is_xt_screen() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only which screen this is.
+        $page = ( isset( $_GET['page'] ) && is_scalar( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '' );
+        return '' !== $page && \XTFW\Admin\Isolation::is_xt_page( $page, \XTFW\Admin\Isolation::slugs() );
     }
 
     /**
@@ -796,29 +817,14 @@ abstract class XTFW_Framework {
             add_action( 'wp_footer', array($this, 'maybe_enqueue_inline_script'), 19 );
             return;
         }
-        if ( !wp_script_is( 'xtfw-inline' ) ) {
-            if ( is_admin() ) {
-                wp_add_inline_script( 'xtfw-inline', '
-                    (function( $ ) {
-                        $(function() {
-                            // Hide XT Plugins menu divider if no plugins are shown
-                            $(".xtfw-admin-menu-divider").each(function() {
-                                var $li = $(this).closest("li.wp-first-item");
-                                if($li.length) {
-                                    $li.remove();
-                                }
-                            });
-                        });
-                    })( jQuery );
-                ' );
-            }
-        }
+        // As on the storefront: printed only when something attached code to them.
         wp_enqueue_style( 'xtfw-inline' );
-        wp_enqueue_script( 'xtfw-inline' );
+        add_action( 'admin_print_scripts', array($this, 'maybe_enqueue_inline_script'), 8 );
+        add_action( 'admin_print_footer_scripts', array($this, 'maybe_enqueue_inline_script'), 5 );
     }
 
     /**
-     * Front end: print xtfw-inline (and its jQuery dependency) only when code was attached to it,
+     * Print xtfw-inline (and its jQuery dependency) only when code was attached to it,
      * checked just before WordPress prints the head scripts and again before the footer scripts.
      *
      * @since    2.6.0

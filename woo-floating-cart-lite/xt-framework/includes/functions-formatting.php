@@ -527,6 +527,11 @@ if ( ! function_exists( 'xtfw_heading' ) ) {
 	 */
 	function xtfw_heading( $title, $tag = 'h1', $classes = array() ) {
 
+		// The product editor and other WordPress screens load the shared admin styles only when used.
+		if ( is_admin() && did_action( 'admin_enqueue_scripts' ) ) {
+			wp_enqueue_style( 'xtfw' );
+		}
+
 		$classes = array_merge(array('xtfw-heading'), $classes);
 		$classes = implode(" ", $classes);
 

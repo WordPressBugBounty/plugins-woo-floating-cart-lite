@@ -123,6 +123,13 @@ class Rollup {
 		$db    = $this->db();
 		$query = $this->query();
 
+		if ( Events_Table::storage_unavailable( $db ) ) {
+			return array(
+				'days'    => array(),
+				'deleted' => 0,
+			);
+		}
+
 		$rolled = self::rolled_until();
 		$first  = '';
 
@@ -134,16 +141,20 @@ class Rollup {
 		}
 
 		$days = self::pending_days( $rolled, $first, $now );
+		$done = array();
 
 		foreach ( $days as $day ) {
 			list( $sql, $args ) = $query->rollup_day( $day );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Built by Query, prepared here.
-			$db->query( $db->prepare( $sql, $args ) );
+			if ( false === $db->query( $db->prepare( $sql, $args ) ) ) {
+				break; // Not rolled up: this day and the next ones wait for the next run, and keep their raw rows.
+			}
+			$done[] = $day;
 		}
 
-		if ( $days ) {
-			update_option( self::OPTION, end( $days ), false );
-		} elseif ( '' === $rolled && '' === $first ) {
+		if ( $done ) {
+			update_option( self::OPTION, end( $done ), false );
+		} elseif ( ! $days && '' === $rolled && '' === $first ) {
 			// Nothing recorded yet: start from yesterday so the next run has a fixed point.
 			update_option( self::OPTION, gmdate( 'Y-m-d', $now - 86400 ), false );
 		}
@@ -168,7 +179,7 @@ class Rollup {
 		}
 
 		return array(
-			'days'    => $days,
+			'days'    => $done,
 			'deleted' => $deleted,
 		);
 	}

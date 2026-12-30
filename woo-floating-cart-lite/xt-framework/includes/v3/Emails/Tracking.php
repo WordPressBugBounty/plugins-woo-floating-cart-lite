@@ -472,6 +472,10 @@ class Tracking {
 	 */
 	public function recorded( $plugin, array $events, $send ) {
 
+		if ( Events_Table::storage_unavailable( $this->db() ) ) {
+			return array();
+		}
+
 		$sql = $this->query()->send_events( $plugin, $events, $send );
 		$db  = $this->db();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Built by Query, prepared here.
@@ -759,6 +763,10 @@ class Tracking {
 
 		foreach ( $tracked as $plugin => $info ) {
 			$wanted[ $plugin ] = $info['emails'];
+		}
+
+		if ( Events_Table::storage_unavailable( $this->db() ) ) {
+			return array();
 		}
 
 		$sql = $this->query()->email_clicks( $wanted, $sessions, $user_id, gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) );

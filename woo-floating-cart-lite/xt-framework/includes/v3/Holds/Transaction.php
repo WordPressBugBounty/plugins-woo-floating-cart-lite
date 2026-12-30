@@ -28,12 +28,14 @@ class Transaction {
 	 * Run work.
 	 *
 	 * @param object   $db       wpdb or alike.
-	 * @param callable $work     Returns the result, or a WP_Error to undo. Code `failed` means the database failed.
+	 * @param callable $work     Returns the result, or a WP_Error to undo. Code `failed` means the database failed (data `retry`: it may
+	 *                           work next time, though the last query no longer says so). Gets true when it runs inside somebody else's transaction.
 	 * @param int      $attempts Retries after a deadlock.
+	 * @param float    $until    No new try after this moment (`microtime( true )`; 0 = no such limit).
 	 * @return mixed|\WP_Error The result; `busy` when it stayed locked, `failed` for another database error.
 	 * @throws \Throwable What the work threw, after undoing it.
 	 */
-	public static function run( $db, $work, $attempts = 3 ) {
+	public static function run( $db, $work, $attempts = 3, $until = 0.0 ) {
 
 		$nested = self::is_open( $db );
 		$tries  = $nested ? 0 : max( 0, (int) $attempts );
@@ -50,13 +52,13 @@ class Transaction {
 			$log    = $try < $tries ? Error_Log::watch( $db ) : null;
 
 			try {
-				$result = call_user_func( $work );
+				$result = call_user_func( $work, $nested );
 			} catch ( \Throwable $e ) {
 				$caught = $e;
 				$result = new \WP_Error( 'failed', $e->getMessage() );
 			}
 
-			$retry = ! $caught && is_wp_error( $result ) && 'failed' === $result->get_error_code() && self::must_retry( $db );
+			$retry = ! $caught && is_wp_error( $result ) && 'failed' === $result->get_error_code() && ( self::must_retry( $db ) || self::asks_again( $result ) );
 
 			if ( $log ) {
 				$log->close( $retry );
@@ -86,7 +88,7 @@ class Transaction {
 				return $result;
 			}
 
-			if ( $try >= $tries ) {
+			if ( $try >= $tries || ( $until > 0 && microtime( true ) >= $until ) ) {
 				return new \WP_Error( 'busy', '' );
 			}
 
@@ -96,7 +98,19 @@ class Transaction {
 	}
 
 	/**
-	 * Did the last query fail on a deadlock (1213) or a lock timeout (1205).
+	 * Does the work itself say that another try may succeed.
+	 *
+	 * @param \WP_Error $error Error.
+	 * @return bool
+	 */
+	protected static function asks_again( $error ) {
+		$data = $error->get_error_data();
+		return is_array( $data ) && ! empty( $data['retry'] );
+	}
+
+	/**
+	 * Did the last query fail on a deadlock (1213), a lock timeout (1205), or a row that changed since this
+	 * transaction first looked (1020: MariaDB 11.6 and later, which ends the transaction as a deadlock does).
 	 *
 	 * @param object $db wpdb or alike.
 	 * @return bool
@@ -111,11 +125,11 @@ class Transaction {
 
 		$link = isset( $db->dbh ) ? $db->dbh : null;
 
-		if ( $link instanceof \mysqli && in_array( mysqli_errno( $link ), array( 1205, 1213 ), true ) ) { // phpcs:ignore WordPress.DB.RestrictedFunctions.mysql_mysqli_errno -- wpdb does not expose the number; its text may be translated.
+		if ( $link instanceof \mysqli && in_array( mysqli_errno( $link ), array( 1020, 1205, 1213 ), true ) ) { // phpcs:ignore WordPress.DB.RestrictedFunctions.mysql_mysqli_errno -- wpdb does not expose the number; its text may be translated.
 			return true;
 		}
 
-		return false !== stripos( $error, 'deadlock' ) || false !== stripos( $error, 'lock wait timeout' );
+		return false !== stripos( $error, 'deadlock' ) || false !== stripos( $error, 'lock wait timeout' ) || false !== stripos( $error, 'record has changed since last read' );
 	}
 
 	/**

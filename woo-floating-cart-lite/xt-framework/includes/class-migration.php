@@ -82,6 +82,9 @@ if ( ! class_exists( 'XTFW_Migration' ) ) {
 				$migrations[] = $matches[1];
 			}
 
+			// Files come sorted as text, where 1.10.0 is before 1.9.0.
+			usort( $migrations, 'version_compare' );
+
 			return $migrations;
 		}
 
@@ -93,7 +96,8 @@ if ( ! class_exists( 'XTFW_Migration' ) ) {
 
 				foreach ( $migrations as $migration ) {
 
-					if ( $this->old_version < $migration ) {
+					// As versions, not as text: 2.10.0 is newer than 2.6.0. No stored version (a new install) is older than all.
+					if ( version_compare( (string) $this->old_version, $migration, '<' ) ) {
 
 						$this->migrate( $migration );
 					}

@@ -418,7 +418,7 @@ class Overview {
 
 		global $wpdb;
 
-		if ( ! $events || ! is_object( $wpdb ) ) {
+		if ( ! $events || ! is_object( $wpdb ) || Events_Table::storage_unavailable( $wpdb ) ) {
 			return array();
 		}
 

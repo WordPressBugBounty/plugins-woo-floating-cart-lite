@@ -21,7 +21,7 @@ $sync_desktop_values_to_other = array(
     'cart_shortcode_badge_bg_color',
 );
 
-$options = $customizer->get_options();
+$options = $customizer->get_options() ?: array();
 
 foreach ( $sync_desktop_values_to_other as $key) {
 

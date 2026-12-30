@@ -519,6 +519,7 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 
                             $classes = $this->get_message_classes($unique_id);
                             if ( ! $this->to_stack( $type, $message ) ) {
+                                self::print_assets();
                                 echo wp_kses_post($this->get_backend_message_output($type, $message, $classes));
                             }
 
@@ -1088,6 +1089,61 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 			add_action( 'wp_ajax_xtfw_dismiss_notice', array( __CLASS__, 'ajax_dismiss' ) );
 			add_action( 'admin_notices', array( __CLASS__, 'render_deactivated_notice' ), 5 );
 			add_filter( 'removable_query_args', array( __CLASS__, 'removable_query_args' ) );
+			add_action( 'in_admin_header', array( __CLASS__, 'watch_licensing_notices' ) );
+		}
+
+		/**
+		 * Load the notices' style and script on this screen, just before one is printed.
+		 *
+		 * @since 3.0.0.61.1
+		 */
+		public static function print_assets() {
+
+			wp_enqueue_script( self::MESSAGE_ID_GET_NAME );
+			wp_enqueue_style( self::MESSAGE_ID_GET_NAME );
+			wp_enqueue_style( 'xtfw' );
+
+			// Inside the notification stack the output is collected, not printed: the footer prints the files.
+			if ( class_exists( '\\XTFW\\Notices\\Stack' ) && \XTFW\Notices\Stack::collecting() ) {
+				return;
+			}
+
+			foreach ( array( 'xtfw', self::MESSAGE_ID_GET_NAME ) as $handle ) {
+				if ( wp_style_is( $handle, 'registered' ) && ! wp_style_is( $handle, 'done' ) ) {
+					wp_print_styles( $handle );
+				}
+			}
+		}
+
+		/**
+		 * The licensing service prints its own notices: load the style when one of an XT plugin's is
+		 * about to show outside the notification stack.
+		 *
+		 * @since 3.0.0.61.1
+		 */
+		public static function watch_licensing_notices() {
+
+			if ( ! class_exists( 'XTFW_Framework' ) || ! method_exists( 'XTFW_Framework', 'loaded_instances' ) ) {
+				return;
+			}
+
+			foreach ( (array) XTFW_Framework::loaded_instances() as $instance ) {
+
+				$fs = is_object( $instance ) && $instance->is_freemius() ? $instance->access_manager() : null;
+
+				if ( is_object( $fs ) && method_exists( $fs, 'add_filter' ) ) {
+					$fs->add_filter(
+						'show_admin_notice',
+						function ( $show ) {
+							if ( true === $show ) {
+								self::print_assets();
+							}
+							return $show;
+						},
+						30 // After Quiet and the notification stack.
+					);
+				}
+			}
 		}
 
 		/**
@@ -1163,6 +1219,7 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 			);
 
 			if ( ! $notices->to_stack( 'success', $message ) ) {
+				self::print_assets();
 				echo wp_kses_post( $notices->get_backend_message_output( 'success', $message ) );
 			}
 		}
@@ -1230,8 +1287,14 @@ if ( ! class_exists( 'XTFW_Notices' ) ) {
 
         public function enqueue_backend_assets() {
 
-            wp_enqueue_style( self::MESSAGE_ID_GET_NAME, xtfw_dir_url( XTFW_DIR_NOTICES_ASSETS ) . '/css/backend-notices.css', array(), XTFW_VERSION );
-            wp_enqueue_script( self::MESSAGE_ID_GET_NAME, xtfw_dir_url(XTFW_DIR_NOTICES_ASSETS) . '/js/admin-notices' . XTFW_SCRIPT_SUFFIX . '.js', array( 'jquery', 'wp-a11y' ), XTFW_VERSION, true );
+            // Registered here, loaded on XT screens and where one of these notices is printed (print_assets()).
+            wp_register_style( self::MESSAGE_ID_GET_NAME, xtfw_dir_url( XTFW_DIR_NOTICES_ASSETS ) . '/css/backend-notices.css', array(), XTFW_VERSION );
+            wp_register_script( self::MESSAGE_ID_GET_NAME, xtfw_dir_url(XTFW_DIR_NOTICES_ASSETS) . '/js/admin-notices' . XTFW_SCRIPT_SUFFIX . '.js', array( 'jquery', 'wp-a11y' ), XTFW_VERSION, true );
+
+			if ( class_exists( 'XTFW_Framework' ) && XTFW_Framework::is_xt_screen() ) {
+				wp_enqueue_style( self::MESSAGE_ID_GET_NAME );
+				wp_enqueue_script( self::MESSAGE_ID_GET_NAME );
+			}
 
 			// Freemius notices of XT plugins take the same look; the script gives them the plugin's icon.
 			if ( ! self::$icons_printed && class_exists( 'XTFW_Framework' ) ) {

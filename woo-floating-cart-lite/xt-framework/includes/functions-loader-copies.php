@@ -58,3 +58,23 @@ if ( ! function_exists( 'xtfw_newer_active_copy' ) ) {
         return $best;
     }
 }
+
+if ( ! function_exists( 'xtfw_old_copy_notice' ) ) {
+    /**
+     * An XT plugin with a copy up to 2.5.17 still loads before the newest one: the order can't be changed (it is
+     * active for the whole network, for example). Nothing to say when the newest is first now and runs next time.
+     */
+    function xtfw_old_copy_notice() {
+        global $xtfw_active_plugins;
+
+        $plugin = isset( $xtfw_active_plugins->newest ) ? $xtfw_active_plugins->newest->plugin_path : '';
+        $active = array_merge( array_keys( is_multisite() ? (array) get_site_option( 'active_sitewide_plugins', array() ) : array() ), (array) get_option( 'active_plugins', array() ) );
+        if ( '' === $plugin || reset( $active ) === $plugin || ! current_user_can( 'activate_plugins' ) ) {
+            return;
+        }
+
+        $data = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin, false, false );
+        /* translators: %s: plugin name. */
+        printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html( sprintf( __( '%s needs a newer XT Framework: update your other XT plugins.', 'xt-framework' ), $data['Name'] ) ) );
+    }
+}

@@ -61,4 +61,14 @@ class Events_Table extends Table {
   KEY user_id (user_id)
 ) " . $this->charset_collate() . ';';
 	}
+
+	/**
+	 * The database refused one of the two events tables: nothing to read or roll up until the next try.
+	 *
+	 * @param object|null $db Database (default: global $wpdb).
+	 * @return bool
+	 */
+	public static function storage_unavailable( $db = null ) {
+		return ( new self( $db ) )->unavailable() || ( new Days_Table( $db ) )->unavailable();
+	}
 }

@@ -7,6 +7,8 @@
 
 namespace XTFW\Admin;
 
+use XTFW\Events\Days_Table;
+use XTFW\Events\Events_Table;
 use XTFW\Preview\Url_Resolver;
 use XTFW\Settings\Store;
 
@@ -70,6 +72,7 @@ class Status {
 		$checks[] = $this->theme();
 		$checks[] = $this->page_cache();
 		$checks[] = $this->template_overrides();
+		$checks[] = $this->events_tables();
 
 		$checks = array_values( array_filter( $checks ) );
 
@@ -150,6 +153,31 @@ class Status {
 				'url'   => admin_url( 'plugins.php' ),
 			)
 		);
+	}
+
+	/**
+	 * The database refused an events table (nothing is shown while all is well).
+	 *
+	 * @return array|null
+	 */
+	protected function events_tables() {
+
+		foreach ( array( new Events_Table(), new Days_Table() ) as $table ) {
+
+			$error = $table->last_failure();
+
+			if ( '' !== $error ) {
+				return $this->check(
+					'events_tables',
+					__( 'Database tables', 'xt-framework' ),
+					'error',
+					/* translators: 1: table name, 2: the database's own error message. */
+					sprintf( __( 'The database could not create or update the table %1$s, so activity is not counted. The plugin tries again every few minutes. Your host can check that the database user may create and alter tables. Message: %2$s', 'xt-framework' ), $table->table_name(), $error )
+				);
+			}
+		}
+
+		return null;
 	}
 
 	/**

@@ -215,7 +215,7 @@ class Reports {
 	 */
 	protected function rows( $query ) {
 
-		if ( ! $query ) {
+		if ( ! $query || Events_Table::storage_unavailable( $this->db() ) ) {
 			return array();
 		}
 

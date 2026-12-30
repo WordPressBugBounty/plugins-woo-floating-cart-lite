@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var string
  */
-$this_fw_version = '3.0.0.59'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Read by other framework copies (first 450 bytes of this file); keep name and position.
+$this_fw_version = '3.0.0.67'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Read by other framework copies (first 450 bytes of this file); keep name and position.
 
 /**
  * Special logic to make sure that every XT plugin framework
@@ -42,6 +42,11 @@ if ( ! function_exists( 'xtfw_find_caller_plugin_file' ) ) {
     require_once dirname( __FILE__ ) . '/includes/functions-loader.php';
 }
 
+/*
+ * Copies up to 2.5.17 name their class XT_Framework. When one of them loaded first, the XTFW_ constants are its
+ * own and this copy can't load beside it: its plugin moves to the front of the list and it runs from the next request.
+ */
+$xtfw_is_loaded = class_exists( 'XTFW_Framework' ) || class_exists( 'XT_Framework' );
 
 $xtfw_file_path      = xtfw_normalize_path( __FILE__ );
 $xtfw_root_path = dirname( $xtfw_file_path );
@@ -167,7 +172,7 @@ if ( ! isset( $xtfw_active_plugins->newest ) ) {
      */
     xtfw_update_fw_newest_version( $xtfw_this_fw_relative_path, $xtfw_active_plugins->plugins[ $xtfw_this_fw_relative_path ]->plugin_path );
 
-    if ( class_exists( 'XTFW_Framework' ) ) {
+    if ( $xtfw_is_loaded ) {
         // Older FW version was already loaded.
 
         if ( ! $xtfw_active_plugins->newest->in_activation ) {
@@ -196,7 +201,8 @@ if ( ! isset( $xtfw_active_plugins->newest ) ) {
         }
 
         if(empty($xtfw_network_activated_plugins)) {
-            if ( $xtfw_can_refresh ) {
+            // Copies up to 2.5.17 can take the record back on every request: no refresh beside them here, it could repeat.
+            if ( $xtfw_can_refresh && class_exists( 'XTFW_Framework' ) ) {
                 xtfw_redirect( xtfw_get_refresh_url() );
             }
         }
@@ -243,7 +249,7 @@ if ( ! isset( $xtfw_active_plugins->newest ) ) {
     } else {
         if ( $xtfw_this_fw_relative_path == $xtfw_active_plugins->newest->fw_path &&
             ( $xtfw_active_plugins->newest->in_activation ||
-                ( class_exists( 'XTFW_Framework' ) && ( ! defined( 'XTFW_VERSION' ) || version_compare( XTFW_VERSION, $this_fw_version, '<' ) ) )
+                ( $xtfw_is_loaded && ( ! defined( 'XTFW_VERSION' ) || version_compare( XTFW_VERSION, $this_fw_version, '<' ) ) )
             )
 
         ) {
@@ -268,7 +274,7 @@ if ( ! isset( $xtfw_active_plugins->newest ) ) {
                 update_option( 'xtfw_takeover_at', array_values( $xtfw_takeovers ), true );
 
                 // Refresh page after re-order to make sure activated plugin loads newest FW.
-                if ( class_exists( 'XTFW_Framework' ) && $xtfw_can_refresh ) {
+                if ( $xtfw_is_loaded && $xtfw_can_refresh ) {
                     xtfw_redirect( xtfw_get_refresh_url() );
                 }
             }
@@ -283,17 +289,20 @@ if ( ! isset( $xtfw_active_plugins->newest ) ) {
  * their start.php (the record can be stale right after an update). Older copies (< 3.0.0.45) that load
  * first can't do this: for them the reorder and one-time refresh above still apply.
  */
-if ( ! class_exists( 'XTFW_Framework' ) ) {
+if ( ! $xtfw_is_loaded ) {
     require_once dirname( __FILE__ ) . '/includes/functions-loader-copies.php';
 
     $xtfw_newer_copy = xtfw_newer_active_copy( $xtfw_this_fw_relative_path, $this_fw_version );
     if ( '' !== $xtfw_newer_copy ) {
         require_once $xtfw_newer_copy;
     }
+} elseif ( ! class_exists( 'XTFW_Framework' ) && is_admin() ) {
+    require_once dirname( __FILE__ ) . '/includes/functions-loader-copies.php';
+    add_action( 'all_admin_notices', 'xtfw_old_copy_notice' );
 }
 
 // If FW not already loaded, Load It.
-if ( ! class_exists( 'XTFW_Framework' ) ) {
+if ( ! class_exists( 'XTFW_Framework' ) && ! class_exists( 'XT_Framework' ) ) {
 
     if ( ! defined( 'XTFW_VERSION' ) ) {
         define( 'XTFW_VERSION', $this_fw_version );

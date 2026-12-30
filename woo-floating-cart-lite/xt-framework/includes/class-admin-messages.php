@@ -104,6 +104,7 @@ if ( !class_exists( 'XTFW_Admin_Messages' ) ) {
                 );
             }
             wp_enqueue_style( 'xtfw-pro-strip' );
+            wp_enqueue_style( 'xtfw' );
         }
 
     }
